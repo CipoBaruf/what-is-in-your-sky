@@ -35,6 +35,7 @@
   "screens": {
     "first-pass": {"route": "detail", "extras": []},
     "first-live": {"route": "live", "extras": []},
+    "first-sheet": {"route": "live", "extras": []},
     "settings": {"route": "settings", "extras": []},
     "guide": {"route": "detail", "extras": []},
     "polar": {"route": "detail", "extras": []},

@@ -648,6 +648,15 @@ const REACH: Record<string, Reach> = {
     await fromExample(page, width, theme, locale, '#live');
   },
 
+  /** R227 (FR-LAND-4, D-1245): the compact sheet's head for the example — its place line and `[ change ]`. */
+  async 'first-sheet'(page, width, theme, locale) {
+    await fromExample(page, width, theme, locale, '#live');
+    await openSheet(page);
+    await expect(page.getByTestId('live-sheet')).toHaveAttribute('data-open', 'true');
+    await blurFocus(page);
+    await page.mouse.move(0, 0);
+  },
+
 
   async guide(page, width, theme, locale) {
     await openChart(page, width, theme, locale, 'dome');

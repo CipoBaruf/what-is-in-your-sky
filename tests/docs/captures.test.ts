@@ -45,8 +45,9 @@ describe('the v1 capture set', () => {
     expect(captureSet()).toHaveLength(SCREENS.reduce((total, screen) => total + screen.widths.length * (screen.themes ?? THEMES).length * (screen.locales ?? LOCALES).length * (screen.view ? 2 : 1), 0));
     // R202 (FR-OPEN-11): the first visit's states are shot in both languages and the dark theme, the example alone in both themes.
     // R203 (FR-OPEN-7): the pages the example opens, the same way. R212 (D-1245): the first visit's home states left.
+    // R227 (FR-LAND-4, D-1245): and the compact sheet's head for the example.
     expect(SCREENS.filter((screen) => screen.themes ?? screen.locales).map((screen) => [screen.name, screen.themes, screen.locales])).toEqual(
-      ['first-pass', 'first-live'].map((name) => [name, ['dark'], undefined]),
+      ['first-pass', 'first-live', 'first-sheet'].map((name) => [name, ['dark'], undefined]),
     );
     /*
      * Every screen is on the phone and on the wide layout; nothing is desktop-only or phone-only.
@@ -92,7 +93,8 @@ describe('the v1 capture set', () => {
     // FR-FULL-9 names, upright and turned, and the card is the day's opening state upright (with the 360 beside the
     // 390) and turned; wide has no sheet and never asks, so a 1280 px file would be `live-watching`'s.
     const PHONE_TURNED: ReadonlyMap<string, readonly number[]> = new Map([
-      ['live-tonight', [360, 390, 844]],
+      // R227 (FR-NOW-3, D-1245): and at 1280 × 800, the desk's rail with nothing up.
+      ['live-tonight', [360, 390, 844, 1280]],
       ['live-sheet', [390, 844]],
       ['live-sheet-list', [390, 844]],
       // R165 (FR-CLEAN-9, D-1001): the pass detail's sheet, at the same two sizes (R222: the stars page's left with it).
@@ -121,7 +123,9 @@ describe('the v1 capture set', () => {
     // D-1245): R202's first-visit screens of the home left with it.
     const FIRST: ReadonlyMap<string, readonly number[]> = new Map([
       ['first-pass', [390, 1280]],
-      ['first-live', [390, 1280]],
+      // R227 (FR-LAND-4, D-1245): the header's place line at 1024 too, and the compact sheet's head.
+      ['first-live', [390, 1024, 1280]],
+      ['first-sheet', [390]],
     ]);
     expect(SCREENS.filter((screen) => screen.height !== undefined).map((screen) => [screen.name, screen.height])).toEqual([['guide-short', 667]]);
     for (const screen of SCREENS) {
@@ -213,7 +217,8 @@ describe('the v1 capture set', () => {
     // R222 (FR-LAND-3, D-1245): − 20 `stars`, − 4 `stars-whole`, − 8 `stars-globe`, − 4 each for the other four
     // `stars-globe-*`, − 4 `sky-stars-star-facts`, − 4 each for `stars-whole-following` and `stars-following`, − 8 each
     // for `stars-sheet` and `stars-zoom`, − 4 `first-stars`.
-    expect(captureSet()).toHaveLength(280);
+    // R227 (FR-LAND-4, FR-NOW-3, D-1245): + 2 `first-live` at 1024, + 2 `first-sheet` (390), + 4 `live-tonight` at 1280.
+    expect(captureSet()).toHaveLength(288);
   });
 
   it("FR-WIDE-12: the eight v2.14 desk screens at 1280 in the set's themes and languages, and polar a phone's", () => {
