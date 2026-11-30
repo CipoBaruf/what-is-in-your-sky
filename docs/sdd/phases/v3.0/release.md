@@ -1,7 +1,9 @@
 ## 31. v3.0 (spec §Phase 2z)
 
 Everything in `docs/RELEASE.md` and §30 still applies.
-v3.0 is "the sky first" (V30-1..V30-32): the live sky is the first page at both widths and the home is gone (FR-LAND-1, FR-LAND-2); the stars fold into live (FR-LAND-3); the place is one line in the header (FR-LAND-4); the next pass is a strip, not a question (FR-STRIP-1..6); the sky is dark at every hour and the sun glow goes (FR-DARK-1..4); every control is a primitive with one look per role (FR-CTRL-1..17, FR-DS-10..13); the rail has one order and `Up now` is rows (FR-NOW-1..3); a new version is looked for within minutes and said on every page (FR-UPD-1, FR-UPD-2) (US-62..US-66).
+v3.0 is "the sky first" (V30-1..V30-32): the live sky is the first page at both widths and the home is gone (FR-LAND-1, FR-LAND-2); the stars fold into live (FR-LAND-3); the place is one line in the header (FR-LAND-4);
+the next pass is a strip, not a question (FR-STRIP-1..6); the sky is dark at every hour and the sun glow goes (FR-DARK-1..4); every control is a primitive with one look per role (FR-CTRL-1..17, FR-DS-10..13);
+the rail has one order and `Up now` is rows (FR-NOW-1..3); a new version is looked for within minutes and said on every page (FR-UPD-1, FR-UPD-2) (US-62..US-66).
 `main` reads 3.0.0 once R227 merges; the capture set, the tag and the deploy are the owner's (§31.6).
 
 ### 31.1 The captures (FR-DS-14, D-1245)
@@ -11,10 +13,15 @@ The gallery (FR-DS-13) was re-shot by each design-system task and is on `main`: 
 
 **The set is 288 files, against 508 on 2.16.0** (`tests/e2e/captureSet.ts` against `v2.16.0`'s, 228 out, 8 in):
 
-- **The home goes (FR-LAND-1, R212), − 148:** `home` with its `-view` twins (48), `home-up-now`, `home-no-pass` and `home-daylight` (16 each), `location` (16) and `location-short` (2), `first-example` (12) and `first-example-short` (4), `first-wait`, `first-wait-short`, `first-place`, `first-place-short` and `first-noon` (2 each), `where-opened` (8). The pages the example opens stay (`first-pass`, `first-live`), opened by address.
-- **The stars fold into live (FR-LAND-3, R222), − 80:** `stars` (20), `stars-whole` (4), `stars-globe` (8), `stars-globe-stars`, `stars-globe-faint`, `stars-globe-place`, `stars-globe-named` (4 each), `sky-stars-star-facts` (4), `stars-whole-following` and `stars-following` (4 each), `stars-sheet` and `stars-zoom` (8 each), `first-stars` (4). Their layers and list are the live rail's and sheet's, in `sky-live-globe` and `live-sheet`.
-- **D-1245's new states, + 8 (R227):** FR-LAND-4's header with the example at 1024 (`first-live`, + 2; 1280 was there) and with a place (`live-watching` at 1024 and 1280, there already); the compact sheet's head with the example (`first-sheet` at 390, + 2) and with a place (`live-sheet` at 390, there already); FR-NOW-3's rail at 1280 × 800 with nothing up (`live-tonight` at 1280, + 4) and with a pass up (`sky-live-globe`, there already).
-- **Every file that stays moves**, and by more than one requirement: the controls' look (FR-CTRL-1..17, FR-DS-10..13) on every page; the dark sky at every hour (FR-DARK-1..4) in every chart; the header's place line (FR-LAND-4) and the update bar's slot (FR-UPD-2) in every header; the strip in place of the card (FR-STRIP-1, FR-STRIP-5) in `live-*` and `first-live`; the rail's order and `Up now`'s rows (FR-NOW-1..3) in every desk live file; one rhythm (FR-DS-12) in every list and group.
+- **The home goes (FR-LAND-1, R212), − 148:** `home` with its `-view` twins (48), `home-up-now`, `home-no-pass` and `home-daylight` (16 each), `location` (16) and `location-short` (2), `first-example` (12) and `first-example-short` (4), `first-wait`, `first-wait-short`, `first-place`, `first-place-short` and `first-noon` (2 each), `where-opened` (8).
+  The pages the example opens stay (`first-pass`, `first-live`), opened by address.
+- **The stars fold into live (FR-LAND-3, R222), − 80:** `stars` (20), `stars-whole` (4), `stars-globe` (8), `stars-globe-stars`, `stars-globe-faint`, `stars-globe-place`, `stars-globe-named` (4 each), `sky-stars-star-facts` (4), `stars-whole-following` and `stars-following` (4 each), `stars-sheet` and `stars-zoom` (8 each), `first-stars` (4).
+  Their layers and list are the live rail's and sheet's, in `sky-live-globe` and `live-sheet`.
+- **D-1245's new states, + 8 (R227):** FR-LAND-4's header with the example at 1024 (`first-live`, + 2; 1280 was there) and with a place (`live-watching` at 1024 and 1280, there already);
+  the compact sheet's head with the example (`first-sheet` at 390, + 2) and with a place (`live-sheet` at 390, there already); FR-NOW-3's rail at 1280 × 800 with nothing up (`live-tonight` at 1280, + 4) and with a pass up (`sky-live-globe`, there already).
+- **Every file that stays moves**, and by more than one requirement: the controls' look (FR-CTRL-1..17, FR-DS-10..13) on every page; the dark sky at every hour (FR-DARK-1..4) in every chart;
+  the header's place line (FR-LAND-4) and the update bar's slot (FR-UPD-2) in every header;
+  the strip in place of the card (FR-STRIP-1, FR-STRIP-5) in `live-*` and `first-live`; the rail's order and `Up now`'s rows (FR-NOW-1..3) in every desk live file; one rhythm (FR-DS-12) in every list and group.
   No file is expected under 0.1 %: a file that does not move is a finding.
 
 **The capture spec does not run on this tree.** Shot here for `dark, en` (75 tests, the Mac, a plain build), 44 passed and 31 failed, all but the three new states on screens 2.16.0 shot; the selectors drifted with R215, R219 and R222 and no CI job runs the spec:
@@ -31,7 +38,9 @@ The gallery (FR-DS-13) was re-shot by each design-system task and is on `main`: 
 ### 31.2 The budget (FR-LAND-3, FR-STRIP-1, D-178, D-1246)
 
 `npm run bundle:budget` on the branch, gzip level 9, beside `v2.16.0` built in the same run on the same machine, both plain.
-D-178 re-sets every row: the measure × 1.1, up to the next 5 KB line, floored at 10 and inside its ceiling. `stars` leaves with the page's chunk (R222); `catalog`, the star catalogue that row also matched, moves from `PHASE_BUDGETS` into the table; `live` counts `UpFrom-*.js` (D-1295) and `globe` no longer has `GlobeRail-*.js`. The budget column is `scripts/bundle-budget.ts`'s rows; `tests/docs/accuracy.test.ts` checks it against them:
+D-178 re-sets every row: the measure × 1.1, up to the next 5 KB line, floored at 10 and inside its ceiling.
+`stars` leaves with the page's chunk (R222); `catalog`, the star catalogue that row also matched, moves from `PHASE_BUDGETS` into the table; `live` counts `UpFrom-*.js` (D-1295) and `globe` no longer has `GlobeRail-*.js`.
+The budget column is `scripts/bundle-budget.ts`'s rows; `tests/docs/accuracy.test.ts` checks it against them:
 
 | Chunk | gzip KB | Budget KB | `v2.16.0` | Change |
 |---|---|---|---|---|
