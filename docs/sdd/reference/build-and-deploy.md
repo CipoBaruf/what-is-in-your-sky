@@ -85,6 +85,7 @@
 The release re-sets the rows by D-178.
 *(R135, V26-14, D-875)* The release measured `main` at 177.5 after D-882, and the owner raised its ceiling and budget to **180**; `chart` 110 and `astronomy` 30 by D-178, the rest unmoved.
 *(v0.18, R161, V210-16, D-995)* The release measured `main` at 180.3 and the owner raised its ceiling and budget to **185**; `stars` 35, `window` 15 and `stars-deep` 50 by D-178, the rest unmoved.
+*(R227, V30-33, D-1322)* The release measured `main` at 192.1 and the owner raised its ceiling and budget to **195**; `live` 20 and `catalog` 30 by D-178 (D-1246), the rest unmoved.
 
 ### 11.1 Runtime dependencies
 

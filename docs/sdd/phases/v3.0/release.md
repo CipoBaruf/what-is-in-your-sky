@@ -44,7 +44,7 @@ The budget column is `scripts/bundle-budget.ts`'s rows; `tests/docs/accuracy.tes
 
 | Chunk | gzip KB | Budget KB | `v2.16.0` | Change |
 |---|---|---|---|---|
-| main | **192.1** | 185 (**over**, §31.4) | 195.2 | −3,148 bytes |
+| main | **192.1** | **195** (was 185, V30-33) | 195.2 | −3,148 bytes |
 | chart (`SkyDome`) | 97.0 | 110 | 97.1 | −56 bytes |
 | stars-deep (`deep`) | 41.8 | 50 | 41.8 | 0 |
 | worker | 36.1 | 40 | 36.1 | 0 |
@@ -59,7 +59,7 @@ The budget column is `scripts/bundle-budget.ts`'s rows; `tests/docs/accuracy.tes
 | settings | 1.1 | 10 | 1.2 | −44 bytes |
 
 **`live` is the one row over 2.16.0's by more than 1 KB, a named reason (D-1246):** 11,868 → 15,170 bytes, the stars' groups and list (`GlobeRail` and the stars page's wiring, FR-LAND-3) and the strip (FR-STRIP-1) load with the live page, which is the first page now; × 1.1 = 16.3, so 20, under its 40 ceiling.
-**`main` is −3,148 bytes** (199,836 → 196,688): the home, its doors, the example band, the first-pass dialog and the status line went (FR-LAND-1, FR-STRIP-5, FR-NOW-3), and the primitives, the place dialog, the strip's words and the update bar came; the row stays over its 185 line as on 2.15.0 and 2.16.0 (V214-20), the rule's 211 past the ceiling.
+**`main` is −3,148 bytes** (199,836 → 196,688): the home, its doors, the example band, the first-pass dialog and the status line went (FR-LAND-1, FR-STRIP-5, FR-NOW-3), and the primitives, the place dialog, the strip's words and the update bar came; over its 185 line as on 2.15.0 and 2.16.0 (V214-20), the rule's 211 past the ceiling, so the owner raised the ceiling and the budget to 195 (V30-33, D-1322).
 **`globe`** gives back what `GlobeRail` was (1,236 bytes) and 200 more; **`catalog`** is unchanged, now a row of its own at 25.7 by the rule, so 30. The stars page's own chunk (7,881 bytes on 2.16.0) is gone; its code is in `live`, `main` and the shared lazy chunks (`starGlyphs.module`, `starSource`, `starsPageT`), unbudgeted as every shared lazy chunk is.
 
 ### 31.3 What the phase removed
@@ -76,7 +76,8 @@ Changed lines per task, from each squash merge (+ / −): R206 1,089 / 649, R207
 
 ### 31.4 What the owner decides
 
-- [ ] `main` is 192.1 KB against its 185 budget and ceiling, under 2.16.0's 195.2: raise the ceiling to the measure, or leave the row warning.
+- [x] `main` is 192.1 KB against its 185 budget and ceiling, under 2.16.0's 195.2: raise the ceiling to the measure, or leave the row warning.
+  Raised to 195, ceiling with it (V30-33, D-1322, 2026-11-30).
 - [ ] The capture spec's repair (§31.1): a task in the next phase, or by hand before `captures.yml`; the set cannot be shot until it is done.
 - [ ] The captures of §31.1, compared: `captures.yml`'s diff against `v2.16.0`, every file moved.
 
