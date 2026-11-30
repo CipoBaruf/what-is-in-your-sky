@@ -353,3 +353,15 @@ describe('RELEASE.md is the procedure only (FR-SDD-9, US-51 AC4, R176)', () => {
     }
   });
 });
+
+describe('the 3.0.0 record names how a look change is checked (FR-DS-14, D-1245, R227)', () => {
+  it('FR-DS-14: §31.1 leaves the set to the owner\'s captures.yml run and names the gallery, and §31.5 lists the pages to check by hand', () => {
+    const text = record('v3.0');
+    const captures = text.split('### 31.1')[1]?.split('### 31.2')[0] ?? '';
+    const device = text.split('### 31.5')[1]?.split('### 31.6')[0] ?? '';
+    expect(captures).toContain('`captures.yml`');
+    expect(captures).toContain('`docs/screenshots/design/`');
+    expect(device).toContain('**The gallery:**');
+    expect(device).toContain('(FR-DS-14)');
+  });
+});
