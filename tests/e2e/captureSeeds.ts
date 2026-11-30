@@ -102,15 +102,14 @@ export async function readinessShown(page: Page): Promise<void> {
 
 /**
  * The list, settled, asked in neither language: a card is up, the 72 h search
- * has stopped (nothing is left `aria-busy`) and the passes are grouped by
- * night. Every wait here is on a `data-testid` or an ARIA state, so the
+ * has stopped (nothing is left `aria-busy`). v3.0 repair: no longer asks for a
+ * night group, which a one-night list does not draw (D-146). Every wait here is on a `data-testid` or an ARIA state, so the
  * English and the Spanish run take the same path. P8: it waited for the ISS's
  * `Next` tag until the showcase night, which has no ISS pass (FR-SHOW-9).
  */
 export async function listSettled(page: Page, ready: (page: Page) => Promise<void> = readinessShown): Promise<void> {
   await expect(page.locator('article[data-pass-card]').first()).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 60_000 });
-  expect(await page.getByTestId('night-group').count()).toBeGreaterThan(0);
   // The finished run stored (FR-OFF-4), a beat after the search itself ends: without this wait two
   // runs of the same capture disagree about whether the location block has a line under it. R135:
   // `ready` is how a caller reads it where the line is folded away (`v1-captures.spec.ts`).
