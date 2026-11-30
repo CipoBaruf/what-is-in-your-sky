@@ -59,7 +59,7 @@ import { GLOBE_KEY_STEP_DEG } from '../../src/ui/components/guide/skychart/globe
 import { CAPTURE_DIR, captureSet, SCREENS, VIEWPORTS, type CaptureLocale, type CaptureTheme, type CaptureWidth } from './captureSet';
 // P4 (D-653): the night, the seed and the two waits are `captureSeeds.ts`'s, shared with the recording run.
 import { CLOCK, DAY_MS, SHOWN_PASS, guide, listSettled as settledList, readinessShown, OPEN_GUIDE, pinnedAt, seedPage, SHOWN, TICK_MS, type SeedPrefs } from './captureSeeds';
-import { closeSheet, domeDrawn, enterScrubbing, openLegend, openSettings, openSheet, shownOnTrack, stripFilled, stubNetwork } from './liveHelpers';
+import { closeSheet, domeDrawn, enterScrubbing, openLegend, openSheet, shownOnTrack, stripFilled, stubNetwork } from './liveHelpers';
 // Bariloche is the place picker's observer for the geocoder's first answer, at its 839 m (FR-SHOW-9), which is
 // what the stored Bariloche run and `SHOWN_PASS`'s id were computed at. Neuquén is only the second row of the
 // saved places.
@@ -143,7 +143,11 @@ async function settled(page: Page): Promise<void> {
   const first = await text();
   await page.clock.runFor(FRAME_MS);
   const second = await text();
-  if (first !== second) throw new Error('the frame did not settle: the document text changed between two ticks');
+  if (first !== second) {
+    let at = 0;
+    while (first[at] === second[at]) at++;
+    throw new Error(`the frame did not settle: the document text changed between two ticks, at «${first.slice(Math.max(0, at - 40), at + 40)}» → «${second.slice(Math.max(0, at - 40), at + 40)}»`);
+  }
 }
 
 /**
@@ -347,8 +351,8 @@ async function liveOpened(page: Page, width: CaptureWidth, theme: CaptureTheme, 
   // reveal is one of the timers the paused clock is holding until `liveDrawn` ticks it.
   const view = await liveDrawn(page);
   // R149 (FR-FULL-2, FR-FULL-4): on compact the place is the sheet head's, in the tree with the sheet closed (D-932);
-  // R219 (FR-LAND-4): the name inside its place line.
-  const place = (await page.getByTestId('live-place').count()) > 0 ? page.getByTestId('live-place') : page.getByTestId('sheet-place').getByTestId('place-name');
+  // R219 (FR-LAND-4): the name inside its place line — the header's on a desk, the sheet head's on a phone (v3.0 repair).
+  const place = page.getByTestId('place-name').first();
   await expect(place).toHaveText(BARILOCHE.label);
   if ((await page.getByTestId('time-track').count()) > 0) {
     await expect(page.getByTestId('time-track').locator('[data-pass-tick]').first()).toBeAttached({ timeout: 30_000 });
@@ -413,15 +417,20 @@ async function liveOpening(page: Page, width: CaptureWidth, theme: CaptureTheme,
       return (await strip.count()) > 0 ? strip.getAttribute('data-kind') : null;
     }, { timeout: 30_000 })
     .toBe('next');
-  await expect(strip.getByTestId('strip-text')).toHaveText(STRIP_NEXT);
-  await expect(page.getByTestId('shown-chip')).toHaveAttribute('data-kind', 'now');
+  // V30-30: on a desk the strip is the rail's head, a block with no one-line `strip-text`; the line is the phone's.
+  const stripLine = strip.getByTestId('strip-text');
+  const oneLine = (await stripLine.count()) > 0;
+  if (oneLine) await expect(stripLine).toHaveText(STRIP_NEXT);
+  // R213 (FR-DARK-3): a desk's head in daylight is the daytime line, with no shown-time chip.
+  const headTime = (await page.getByTestId('shown-time').count()) > 0;
+  if (headTime) await expect(page.getByTestId('shown-chip')).toHaveAttribute('data-kind', 'now');
   await stripFilled(page);
   if (view === 'window') await expect(page.getByTestId('sky-chart').locator('[data-look-az]').first()).toBeAttached({ timeout: 30_000 });
   await page.clock.runFor(1000);
   await pinnedAt(page, DAYLIGHT);
   await expect(strip).toHaveAttribute('data-kind', 'next');
-  await expect(strip.getByTestId('strip-text')).toHaveText(STRIP_NEXT);
-  await expect(page.getByTestId('shown-time')).toContainText(localHhmmss(DAYLIGHT));
+  if (oneLine) await expect(stripLine).toHaveText(STRIP_NEXT);
+  if (headTime) await expect(page.getByTestId('shown-time')).toContainText(localHhmmss(DAYLIGHT));
   await page.mouse.move(0, 0);
 }
 
@@ -621,10 +630,20 @@ type ExamplePage = '#pass' | '#live';
  */
 async function fromExample(page: Page, width: CaptureWidth, theme: CaptureTheme, locale: CaptureLocale, hash: ExamplePage): Promise<void> {
   await firstVisit(page, width, theme, locale, CLOCK, hash);
-  await ticked(page, page.getByTestId('header').first());
+  // v3.0 repair (FR-LAND-2): the phone's live page is the sky alone, with no `header`; the page itself is awaited there.
+  await ticked(page, page.locator('[data-testid="header"], [data-testid="live-page"]').first());
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 60_000 });
   // The page's chunk and its drawing are lazy, and the paused clock holds their reveals (R32).
-  await ticked(page, page.locator('svg[data-globe][viewBox], svg[data-drawing], [data-testid="sky-chart"] [data-star]'));
+  await ticked(page, page.locator('svg[data-globe][viewBox], [data-drawing], [data-testid="sky-chart"] [data-star], article[data-pass-card]'));
+  // v3.0 repair: the satellites page is shot once its search has finished, not mid-count (no `aria-busy` marks it).
+  if (hash === '#pass') {
+    await expect
+      .poll(async () => {
+        await page.clock.runFor(200);
+        return page.getByText(/^(Computing passes|Calculando los pases)…/).count();
+      }, { timeout: 60_000 })
+      .toBe(0);
+  }
   await page.clock.runFor(1000);
   // R213 (FR-STRIP-5): the live page asks nothing; it is settled once its strip has the passes.
   const strip = page.getByTestId('live-strip');
@@ -752,7 +771,10 @@ const REACH: Record<string, Reach> = {
      * of the places in place, which is what makes it a different picture from the settings page's
      * full-page one.
      */
-    await openSettings(page);
+    // v3.0 repair: the settings chunk's reveal is a timer the paused clock holds; the list is settled, so ticking is safe here.
+    await page.getByTestId('settings-link').hover();
+    await page.getByTestId('settings-link').click();
+    await ticked(page, page.getByTestId('location-actions'));
     await expect(page.getByTestId('favourite')).toHaveCount(2);
     await page.getByTestId('favourites').scrollIntoViewIfNeeded();
     await page.mouse.move(0, 0);
@@ -769,7 +791,8 @@ const REACH: Record<string, Reach> = {
     // R115 (FR-DESK-4 as amended v2.4): `s` for the stars page and that page's two key rows, 8 → 11.
     // R127 (FR-DESK-4 as amended v2.5): `f`, the window turned to the pass, 11 → 12.
     // R189 (FR-WIDE-9): the desk sky keys (g w d , . t Space a, `f` now full screen) and the box zoom and reset, 12 → 22.
-    await expect(overlay.locator('kbd')).toHaveCount(22);
+    // R222 (FR-LAND-3): `s` went with the stars page, 22 → 21.
+    await expect(overlay.locator('kbd')).toHaveCount(21);
     await expect(page.getByRole('main')).toHaveAttribute('inert', '');
   },
 
@@ -977,6 +1000,9 @@ const REACH: Record<string, Reach> = {
   /** R188 (FR-FACT-2): `sky-pass-globe` with `This satellite` in the rail, scrolled into view. */
   async 'sky-pass-facts'(page, width, theme, locale) {
     await openChart(page, width, theme, locale, 'globe');
+    // v3.0 repair: the pass page plays its pass on a desk (R223); paused, the frame holds still for the shot.
+    const play = page.getByTestId('live-play');
+    if ((await play.count()) > 0 && (await play.getAttribute('data-playing')) === 'true') await play.click();
     await factsShown(page, page.getByTestId('pass-group'));
     await blurFocus(page);
   },

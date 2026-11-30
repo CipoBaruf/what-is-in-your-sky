@@ -31,7 +31,9 @@ The gallery (FR-DS-13) was re-shot by each design-system task and is on `main`: 
 - `live-tonight` and `live-twilight` at 1280: `listSettled` wants a `night-group` on the satellites page, which a desk no longer draws.
 - `shortcuts`: 21 keys, not 22 (`s` went with the stars page, FR-LAND-3). `favourites` at 1280: `openSettings`' link. `sky-pass-facts` at 1280: the frame did not settle between two ticks.
 
-- [ ] A follow-up task repairs `tests/e2e/v1-captures.spec.ts` for the four causes above, before the run below (§31.4).
+- [x] A follow-up task repairs `tests/e2e/v1-captures.spec.ts` for the four causes above, before the run below (§31.4).
+  Repaired by hand on 2026-11-30, with three more causes found on the way: the desk strip has no one-line text (V30-30), the daylight head has no chip (FR-DARK-3), and the pass page plays on a desk (R223).
+  The example's satellites page is now shot after its search has finished. 288 of 288 pass on the Mac.
 - [ ] `captures.yml` against `v2.16.0`: the set is 288 files; every file of 2.16.0 that stays moves, the 228 above are gone, and the 8 new files are FR-LAND-4's and FR-NOW-3's states.
 - [ ] A second `captures.yml` run on the same SHA agrees with the first (FR-CAP-5).
 
@@ -44,7 +46,7 @@ The budget column is `scripts/bundle-budget.ts`'s rows; `tests/docs/accuracy.tes
 
 | Chunk | gzip KB | Budget KB | `v2.16.0` | Change |
 |---|---|---|---|---|
-| main | **192.1** | 185 (**over**, §31.4) | 195.2 | −3,148 bytes |
+| main | **192.1** | **195** (was 185, V30-33) | 195.2 | −3,148 bytes |
 | chart (`SkyDome`) | 97.0 | 110 | 97.1 | −56 bytes |
 | stars-deep (`deep`) | 41.8 | 50 | 41.8 | 0 |
 | worker | 36.1 | 40 | 36.1 | 0 |
@@ -59,7 +61,8 @@ The budget column is `scripts/bundle-budget.ts`'s rows; `tests/docs/accuracy.tes
 | settings | 1.1 | 10 | 1.2 | −44 bytes |
 
 **`live` is the one row over 2.16.0's by more than 1 KB, a named reason (D-1246):** 11,868 → 15,170 bytes, the stars' groups and list (`GlobeRail` and the stars page's wiring, FR-LAND-3) and the strip (FR-STRIP-1) load with the live page, which is the first page now; × 1.1 = 16.3, so 20, under its 40 ceiling.
-**`main` is −3,148 bytes** (199,836 → 196,688): the home, its doors, the example band, the first-pass dialog and the status line went (FR-LAND-1, FR-STRIP-5, FR-NOW-3), and the primitives, the place dialog, the strip's words and the update bar came; the row stays over its 185 line as on 2.15.0 and 2.16.0 (V214-20), the rule's 211 past the ceiling.
+**`main` is −3,148 bytes** (199,836 → 196,688): the home, its doors, the example band, the first-pass dialog and the status line went (FR-LAND-1, FR-STRIP-5, FR-NOW-3), and the primitives, the place dialog, the strip's words and the update bar came; over its 185 line as on 2.15.0 and 2.16.0 (V214-20), the rule's 211 past the ceiling,
+so the owner raised the ceiling and the budget to 195 (V30-33).
 **`globe`** gives back what `GlobeRail` was (1,236 bytes) and 200 more; **`catalog`** is unchanged, now a row of its own at 25.7 by the rule, so 30. The stars page's own chunk (7,881 bytes on 2.16.0) is gone; its code is in `live`, `main` and the shared lazy chunks (`starGlyphs.module`, `starSource`, `starsPageT`), unbudgeted as every shared lazy chunk is.
 
 ### 31.3 What the phase removed
@@ -76,8 +79,10 @@ Changed lines per task, from each squash merge (+ / −): R206 1,089 / 649, R207
 
 ### 31.4 What the owner decides
 
-- [ ] `main` is 192.1 KB against its 185 budget and ceiling, under 2.16.0's 195.2: raise the ceiling to the measure, or leave the row warning.
-- [ ] The capture spec's repair (§31.1): a task in the next phase, or by hand before `captures.yml`; the set cannot be shot until it is done.
+- [x] `main` is 192.1 KB against its 185 budget and ceiling, under 2.16.0's 195.2: raise the ceiling to the measure, or leave the row warning.
+  Raised to 195, the ceiling with it (V30-33, 2026-11-30): the next 5 KB line, as V25-20, V26-14 and V210-16 did.
+- [x] The capture spec's repair (§31.1): a task in the next phase, or by hand before `captures.yml`; the set cannot be shot until it is done.
+  By hand, 2026-11-30 (§31.1).
 - [ ] The captures of §31.1, compared: `captures.yml`'s diff against `v2.16.0`, every file moved.
 
 ### 31.5 The run on a device
