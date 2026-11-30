@@ -3,7 +3,8 @@ import type { CaptureScreen } from './captureSet';
 /**
  * R203 (FR-OPEN-7, D-1205): the example's pages of the capture set — the pass, live and stars pages for the example,
  * at 390 and 1280. R212 (FR-LAND-1, D-1245): the home's first-visit screens left with the home; these are opened by
- * address now. `captureSet.ts` spreads them first.
+ * address now. `captureSet.ts` spreads them first. R227 (FR-LAND-4, D-1245): `first-live` at 1024 too and `first-sheet`, the
+ * header's place line and the compact sheet's head with the example; `live-watching` and `live-sheet` show them with a place.
  */
 export const FIRST_VISIT: readonly CaptureScreen[] = [
   {
@@ -14,8 +15,14 @@ export const FIRST_VISIT: readonly CaptureScreen[] = [
   },
   {
     name: 'first-live',
-    widths: [390, 1280],
+    widths: [390, 1024, 1280],
     themes: ['dark'],
-    what: "The live page — on a phone the sky screen — opened for the example at `/` (FR-OPEN-7, FR-LAND-1): the example's sky, the line under the head (390) or the header (1280), and no \"The live sky needs a place.\"",
+    what: "The live page — on a phone the sky screen — opened for the example at `/` (FR-OPEN-7, FR-LAND-1): the example's sky, and no \"The live sky needs a place.\" At 1024 and 1280 the header's place line, `Buenos Aires · example` and `[ change ]` (FR-LAND-4, D-1245); `live-watching` is the same header with a place.",
+  },
+  {
+    name: 'first-sheet',
+    widths: [390],
+    themes: ['dark'],
+    what: "The compact live page for the example with `[ controls ]` pressed (FR-LAND-4, D-1245): the sheet's head, its first line `Buenos Aires · example` with `[ change ]` and the `×`, then `satellites` and `[ settings ]`; `live-sheet` is the same head with a place.",
   },
 ];

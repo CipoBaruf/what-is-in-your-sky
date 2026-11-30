@@ -258,17 +258,14 @@ describe('the release budget table (FR-STAR-9, D-759, R118; FR-SKY-10, D-799, R1
   // R176: §25 is `docs/sdd/phases/v2.12/release.md`; the next release task points this at its own record.
   // R191: §26.2 (`docs/sdd/phases/v2.14/release.md`) is that table now, `facts` among its rows; §25.2 is v2.12's as it was measured.
   // R203: §30.2 (`docs/sdd/phases/v2.16/release.md`) is that table now, `zones` among its rows; §26.2 is v2.14's as it was measured.
-  it("§30.2's budget column is the script's rows, one row each and no other", () => {
-    const budget = record('v2.16').split('### 30.2')[1]?.split('### 30.3')[0] ?? '';
+  // R227: §31.2 (`docs/sdd/phases/v3.0/release.md`) is that table now, `catalog` among its rows and `stars` gone (D-1246); §30.2 is v2.16's as it was measured.
+  it("§31.2's budget column is the script's rows, one row each and no other", () => {
+    const budget = record('v3.0').split('### 31.2')[1]?.split('### 31.3')[0] ?? '';
     const rows = budget
       .split('\n')
       .filter((line) => line.startsWith('| ') && !line.startsWith('| Chunk'))
       .map((line) => line.split('|').map((cell) => cell.trim()));
-    // R222 (D-1246): the `stars` row left `BUDGETS` with its chunk; R227's record drops it.
-    const LEFT = ['stars'];
-    const table = rows
-      .map((cells) => ({ name: (cells[1] ?? '').replace(/\s*\(.*$/, ''), limitKb: Number(/\d+/.exec(cells[3] ?? '')?.[0]) }))
-      .filter(({ name }) => !LEFT.includes(name));
+    const table = rows.map((cells) => ({ name: (cells[1] ?? '').replace(/\s*\(.*$/, ''), limitKb: Number(/\d+/.exec(cells[3] ?? '')?.[0]) }));
     expect(table).toEqual(expect.arrayContaining(BUDGETS.map(({ name, limitKb }) => ({ name, limitKb }))));
     expect(table).toHaveLength(BUDGETS.length);
   });
@@ -354,5 +351,17 @@ describe('RELEASE.md is the procedure only (FR-SDD-9, US-51 AC4, R176)', () => {
       expect(body(record(version)), `${version} body`).toBe(body(parentSection(number)));
       expect(release).toContain(`| §${number} | ${version} | \`docs/sdd/phases/${version}/release.md\` |`);
     }
+  });
+});
+
+describe('the 3.0.0 record names how a look change is checked (FR-DS-14, D-1245, R227)', () => {
+  it('FR-DS-14: §31.1 leaves the set to the owner\'s captures.yml run and names the gallery, and §31.5 lists the pages to check by hand', () => {
+    const text = record('v3.0');
+    const captures = text.split('### 31.1')[1]?.split('### 31.2')[0] ?? '';
+    const device = text.split('### 31.5')[1]?.split('### 31.6')[0] ?? '';
+    expect(captures).toContain('`captures.yml`');
+    expect(captures).toContain('`docs/screenshots/design/`');
+    expect(device).toContain('**The gallery:**');
+    expect(device).toContain('(FR-DS-14)');
   });
 });

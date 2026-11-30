@@ -407,6 +407,7 @@
 | FR-DS-11 | `tests/styles/controls.test.ts` |
 | FR-DS-12 | `src/ui/components/primitives/SettingRow.test.tsx`, `src/ui/components/primitives/Stack.test.tsx`, `tests/e2e/rhythm.spec.ts` |
 | FR-DS-13 | `src/ui/components/primitives/manifest.test.ts` |
+| FR-DS-14 | `tests/docs/accuracy.test.ts` |
 | FR-FACT-1 | `src/lib/orbitHeight.test.ts`, `src/state/slices/elements.test.ts`, `src/ui/components/sky/facts/FactsGroup.test.tsx` |
 | FR-FACT-2 | `src/ui/components/sky/facts/FactsGroup.test.tsx`, `tests/e2e/live.spec.ts` |
 | FR-FACT-3 | `src/lib/riseSet.test.ts`, `src/ui/components/sky/facts/FactsGroup.test.tsx`, `tests/e2e/live-layers.spec.ts` |

@@ -422,7 +422,7 @@ R222 D-1295..D-1297, R223 D-1298..D-1300, R224 D-1301..D-1303, R225 D-1304..D-13
   - **Out of scope:** the version, the budget and the record (R227).
   - **Done when:** `tests/docs/stale.test.ts` green and failing on a planted `#stars`; `npm run check:sdd` and `tests/docs/**` green.
 
-- [ ] **R227 — 3.0.0**
+- [x] **R227 — 3.0.0**
   - **Lane:** docs
   - **Tier:** standard
   - **Turns:** 300
