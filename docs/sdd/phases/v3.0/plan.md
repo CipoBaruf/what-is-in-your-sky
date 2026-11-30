@@ -368,4 +368,3 @@ After R227: the `captures.yml` run that shoots the set (D-1245), the gallery and
 R214 D-1271..D-1273, R215 D-1274..D-1276, R216 D-1277..D-1279, R217 D-1280..D-1282, R218 D-1283..D-1285, R219 D-1286..D-1288, R220 D-1289..D-1291, R221 D-1292..D-1294,
 R222 D-1295..D-1297, R223 D-1298..D-1300, R224 D-1301..D-1303, R225 D-1304..D-1306, R226 D-1307..D-1308, R227 D-1309..D-1311.**
 D-1224..D-1246 are this plan's.
-- **D-1322 — The owner accepts 3.0.0’s measured size: `main` and its §11 ceiling go to 195.** (V30-33; D-178, D-995.) R227 left `main` at 192.1 against a 185 that was both its budget and its ceiling; the owner raised both to the next 5 KB line.
