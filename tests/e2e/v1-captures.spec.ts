@@ -634,7 +634,16 @@ async function fromExample(page: Page, width: CaptureWidth, theme: CaptureTheme,
   await ticked(page, page.locator('[data-testid="header"], [data-testid="live-page"]').first());
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 60_000 });
   // The page's chunk and its drawing are lazy, and the paused clock holds their reveals (R32).
-  await ticked(page, page.locator('svg[data-globe][viewBox], [data-drawing], [data-testid="sky-chart"] [data-star]'));
+  await ticked(page, page.locator('svg[data-globe][viewBox], [data-drawing], [data-testid="sky-chart"] [data-star], article[data-pass-card]'));
+  // v3.0 repair: the satellites page is shot once its search has finished, not mid-count (no `aria-busy` marks it).
+  if (hash === '#pass') {
+    await expect
+      .poll(async () => {
+        await page.clock.runFor(200);
+        return page.getByText(/^(Computing passes|Calculando los pases)…/).count();
+      }, { timeout: 60_000 })
+      .toBe(0);
+  }
   await page.clock.runFor(1000);
   // R213 (FR-STRIP-5): the live page asks nothing; it is settled once its strip has the passes.
   const strip = page.getByTestId('live-strip');
