@@ -50,6 +50,11 @@ Phase file of PLAN.md (FR-SDD-3); ids resolve through `docs/sdd/ids.md`.
   The keyboard walk (`focus-walk.spec.ts`) runs in R239, after every screen task, so it measures the last tree.
 - **D-1331 — The release is 3.0.1, measured against 3.0.0.**
   (V301-1.) The release task re-shoots the capture set with `captures.yml` against `f7ca9988` as the base, names every moved capture by requirement, lists F-104..F-106 as open, sets `package.json` to 3.0.1, and leaves the tag `v3.0.1` and the deploy to the owner.
+- **D-1335 — Row 1 names the place, and row 2 gives by whole parts.** *(R229)*
+  (FR-STRIP-1 as amended, FR-STRIP-7, D-1323.) With a place set, row 1 is the place's name and the lead (`Neuquén · Next`), the name plain text; while the example is the observer it is the `[example] <city>` link. Row 2 wraps into a hidden second line, so the rise time is read whole or not at all, never `20:2…`.
+  The parts give in this order (`data-give`): the countdown or the look, with an ellipsis; the time, whole; the lead; the place's name. The tag, the example's city link and the pass's name never give; the name is clamped at `STRIP_NAME_MAX_CH` instead.
+- **D-1336 — `live-strip-watch` is shot paused, at 390 alone.** *(R229)*
+  (US-67 AC3, FR-CAP-1.) A playing frame never settles, so the capture presses `▶ watch` under reduced motion, where it lands paused at the watch's start (D-1268): the strip's two rows with `● back to live` in `▶ watch`'s place. A desk's strip is the rail's head, which `live-tonight` at 1280 already shows; the e2e spec, not the capture, proves the strip while playing.
 
 ### 8.23 The review's fixes *(v3.0.1, FR-STRIP, FR-PHONE-17, FR-REV, FR-DS-12, FR-CTRL-17, FR-I18N-4)*
 

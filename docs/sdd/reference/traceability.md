@@ -416,7 +416,7 @@
 | FR-FAIL-4 | `src/state/effects.test.ts`, `src/state/workerClient.test.ts`, `src/ui/components/passes/PassList.test.tsx`, `tests/e2e/failure-line.spec.ts` |
 | FR-FAIL-5 | `src/ui/RootBoundary.test.tsx` |
 | FR-FAIL-6 | `src/ui/screens/Live.test.tsx`, `tests/e2e/live-failures.spec.ts` |
-| FR-FAINT-1 | `src/lib/faint.test.ts` |
+| FR-FAINT-1 | `src/lib/faint.test.ts`, `src/lib/nextPassStrip.test.ts` |
 | FR-FAINT-2 | `src/ui/components/passes/PassList.faint.test.tsx` |
 | FR-FAINT-3 | `src/data/localPrefs.test.ts`, `tests/e2e/faint.spec.ts` |
 | FR-FIRST-1 | `src/ui/components/location/WherePlace.test.tsx`, `tests/e2e/live-failures.spec.ts` |
@@ -608,6 +608,8 @@
 | FR-PUB-14 | `tests/docs/readme.test.ts` |
 | FR-PUB-15 | `tests/docs/readme.test.ts` |
 | FR-PUB-16 | `tests/docs/public.test.ts` |
+| FR-REV-4 | `src/lib/nextPassStrip.test.ts`, `tests/e2e/live-strip.spec.ts` |
+| FR-REV-14 | `src/ui/components/live/NextPassStrip.test.tsx` |
 | FR-ROUTE-1 | `src/ui/App.structure.test.tsx`, `tests/e2e/structure.spec.ts` |
 | FR-ROUTE-3 | `src/ui/App.wide.test.tsx`, `tests/e2e/structure.spec.ts` |
 | FR-SAT-1 | `src/data/catalog/catalog.test.ts` |
@@ -693,6 +695,7 @@
 | FR-STRIP-4 | `src/ui/components/sky/time/usePlayback.test.tsx`, `src/ui/screens/Live.test.tsx`, `src/ui/screens/PassDetail.test.tsx`, `tests/e2e/landing.spec.ts`, `tests/e2e/pass-page.spec.ts` |
 | FR-STRIP-5 | `src/ui/screens/Live.test.tsx`, `tests/docs/ci-graph.test.ts`, `tests/e2e/live-strip.spec.ts` |
 | FR-STRIP-6 | `src/ui/components/live/ShownTime.test.tsx`, `src/ui/components/live/TimeTaps.test.tsx`, `tests/e2e/live-tonight.spec.ts`, `tests/styles/controlRows.test.ts`, `tests/styles/sheetRows.test.ts` |
+| FR-STRIP-7 | `src/ui/components/live/NextPassStrip.test.tsx`, `src/ui/screens/Live.test.tsx`, `tests/e2e/live-strip.spec.ts` |
 | FR-TAB-1 | `tests/e2e/shapes.spec.ts`, `tests/styles/breakpoint.test.ts` |
 | FR-TAB-2 | `tests/e2e/shapes.spec.ts`, `tests/styles/breakpoint.test.ts` |
 | FR-TAB-3 | `tests/docs/captures.test.ts` |
@@ -787,3 +790,4 @@
 | US-64 | `src/ui/screens/Settings.test.tsx` |
 | US-65 | `tests/e2e/location.spec.ts`, `tests/e2e/one-scroll.spec.ts`, `tests/e2e/pass-list.spec.ts`, `tests/e2e/place-search.spec.ts`, `tests/e2e/rhythm.spec.ts` |
 | US-66 | `tests/e2e/update-banner.spec.ts` |
+| US-67 | `src/ui/screens/Live.test.tsx`, `tests/e2e/live-strip.spec.ts` |
