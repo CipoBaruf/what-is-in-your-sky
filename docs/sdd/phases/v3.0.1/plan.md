@@ -61,6 +61,12 @@ Phase file of PLAN.md (FR-SDD-3); ids resolve through `docs/sdd/ids.md`.
   (FR-PHONE-17's "focus on `[ allow ]`", D-1324.) The question now opens at a tap's lift, and the browser's compatibility `mousedown` that follows the lift lands on the freshly drawn overlay and blurs `[ allow ]` to the body.
   `AskDialog`'s overlay prevents the default of a `mousedown` whose target is the overlay itself, so focus stays on `[ allow ]`; a press on the frame or a button is the browser's as before. This is the only change outside the brief's scope, and the dialog's look is unchanged.
   `follow-ask.spec.ts` checks the question by its test id, not by `role="dialog"`: the pass detail is itself a dialog.
+- **D-1332 — The ring moves by two global classes.** *(R228; FR-REV-9, D-1330.)*
+  A primitive marks its hit box `ring-host` and its drawn box `ring-box`; `global.css` drops the outline on a focused host and draws the one ring on its box, so the ring stays one rule in one sheet (D-704) and a module restates nothing. `TextButton`'s boxed forms (the plain and accent box, `pressed`), `OptionToggle`, `Disclosure`, `Close` and `ZoomKeys` carry the pair; `link`, `bare` and `note` have no inner box and keep the ring on the element. The global sheet's literal count rises by the three outline lines.
+- **D-1333 — A scroller's start has room for the hanging block too, given back as a margin.** *(R228; FR-REV-9, FR-DS-12.)*
+  `--ring-room` alone would clip an on option's block, which hangs `--control-pad` past the column: the controls sheet's body, the rail and the wide settings `main` take `--ring-room` on every edge and a cell more at the inline start, with the same negative margin, so the column does not move. They write `--cell`, not `--control-pad`, which only primitives read (FR-DS-10). The first option is `.option:not(.inRow):first-child`: a group with a prefix and a dense row keep their starts.
+- **D-1334 — Only a card that is a control loses its frame.** *(R228; FR-REV-17.)*
+  FR-REV-17 names `emphasis`'s `--edge` frame and the accent on hover; a `button` or `a` card now draws no frame and takes `--hover-ground` under the pointer. A card that is no control (the next event's `section`, the place group) keeps its `--rule` frame: a divider, not a control's edge. `ZoomKeys`' disabled face is dashed on its own edges; its end edge is the next key's start edge and stays solid.
 
 ### 8.23 The review's fixes *(v3.0.1, FR-STRIP, FR-PHONE-17, FR-REV, FR-DS-12, FR-CTRL-17, FR-I18N-4)*
 
