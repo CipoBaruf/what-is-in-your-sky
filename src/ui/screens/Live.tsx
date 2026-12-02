@@ -1048,8 +1048,7 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
     ) : null;
   const drawing = (
     <div className={styles.dome} data-testid="live-dome" data-stripe-under={false} ref={domeRef}>
-      {/* R77 (FR-WATCH-3, FR-MOON-3 as amended v2.0): `moonPhase` is the compact page's alone — the phase and the illumination
-          its conditions line gave up. The wide page leaves the legend's plain Moon line. R61 (D-312) → R132: on wide the box is
+      {/* R61 (D-312) → R132: on wide the box is
           cut inside the drawing slot (`stacked`, `measureBox`); the rail is the layout's, not the frame's. */}
           <SkyChart
             passes={chartPasses}
@@ -1063,8 +1062,6 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
             fill
             initialFacingAzDeg={0}
             {...(compact ? { legendOpen: true } : {})}
-            moonPhase={compact}
-            legendUpOnly={!compact}
             chartHand={chartHand}
             scene={scene}
             facingPassId={highlighted?.id ?? null}

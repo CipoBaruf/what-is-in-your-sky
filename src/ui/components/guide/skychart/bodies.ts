@@ -2,8 +2,7 @@ import type { MoonPhaseName, MoonState } from '../../../../model';
 
 /**
  * FR-DOME-6 (R22): the Sun's and the Moon's *reading* — when each one is
- * drawn, when the Sun has its legend line, and which glyph carries
- * the phase — in one pure module both views import, so the dome and the polar
+ * drawn and which glyph carries the phase — in one pure module both views import, so the dome and the polar
  * chart tell the same story (FR-DOME-7) rather than each inventing its own
  * thresholds. The shapes themselves belong to the views: the dome builds
  * polygons in `dome/domeGeometry.ts`, the polar chart SVG in `SkyPolar.tsx`.
@@ -12,12 +11,6 @@ import type { MoonPhaseName, MoonState } from '../../../../model';
  * (`lib/skyBodies.ts` evaluates them, D-80), so this file stays in the main
  * chunk and `astronomy-engine` does not.
  */
-
-/** FR-DOME-6, FR-LEG-3: the Sun keeps its legend line down to here, the end of astronomical twilight. */
-const SUN_LINE_MIN_ALT_DEG = -18;
-
-/** Whether the Sun has its line in the legend (D-1262): through twilight too, when the drawing has no dot. */
-export const sunListed = (sun: { altDeg: number }): boolean => sun.altDeg > SUN_LINE_MIN_ALT_DEG;
 
 /** FR-DARK-2 (D-1262): the dome and the polar chart draw the Sun's dot while its centre is up, as they do the Moon. */
 export const sunVisible = (sun: { altDeg: number }): boolean => sun.altDeg > 0;

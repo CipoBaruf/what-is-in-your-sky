@@ -662,14 +662,12 @@ describe('<LivePage>', () => {
     });
     expect(heading).toHaveTextContent(`${word} (5)`);
     expect(screen.getByTestId('chart-legend-slot').querySelectorAll('[data-pass-id]')).toHaveLength(5);
-    // An empty sky: `(0)`, and the list says so in a line of its own rather than standing blank.
+    // An empty sky: `(0)`, and the list says so in its first line (FR-NOW-2, D-1326) rather than standing blank.
     act(() => {
       appStore.setState({ passes: { ...IDLE_PASSES, jobId: 'job-3', status: 'done', observer, passes: [], hasDarkness: true } });
     });
     expect(heading).toHaveTextContent(`${word} (0)`);
-    const empty = screen.getByTestId('legend-empty');
-    expect(empty).toHaveTextContent(m.chart.legend.empty);
-    expect(within(empty).getByRole('status')).toBeInTheDocument();
+    expect(screen.getByTestId('legend-up-none')).toHaveTextContent(m.chart.legend.upNone);
     expect(screen.getByTestId('chart-legend-slot').querySelectorAll('[data-pass-id]')).toHaveLength(0);
   });
 
