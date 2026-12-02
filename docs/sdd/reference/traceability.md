@@ -559,7 +559,7 @@
 | FR-NOW-1 | `src/ui/components/sky/SkyViewLayout.test.tsx`, `src/ui/screens/Live.test.tsx`, `tests/e2e/live-rail.spec.ts` |
 | FR-NOW-2 | `src/lib/legend.test.ts`, `src/ui/components/guide/skychart/Legend.test.tsx`, `tests/e2e/live-rail.spec.ts` |
 | FR-NOW-3 | `tests/e2e/live-rail.spec.ts` |
-| FR-OFF-1 | `src/ui/components/common/UpdateBanner.test.tsx` |
+| FR-OFF-1 | `src/ui/components/common/UpdateBanner.test.tsx`, `tests/e2e/update-banner.spec.ts` |
 | FR-OFF-2 | `src/state/effects.test.ts` |
 | FR-OFF-3 | `src/data/weatherCache.test.ts`, `src/lib/cloudVerdict.test.ts` |
 | FR-OFF-4 | `src/i18n/messages.test.ts`, `src/ui/components/common/ReadinessLine.test.tsx`, `src/ui/components/elements/ElementsLine.test.tsx`, `tests/e2e/offline.spec.ts` |
@@ -610,6 +610,7 @@
 | FR-PUB-16 | `tests/docs/public.test.ts` |
 | FR-REV-4 | `src/lib/nextPassStrip.test.ts`, `tests/e2e/live-strip.spec.ts` |
 | FR-REV-14 | `src/ui/components/live/NextPassStrip.test.tsx` |
+| FR-REV-15 | `tests/e2e/update-banner.spec.ts` |
 | FR-ROUTE-1 | `src/ui/App.structure.test.tsx`, `tests/e2e/structure.spec.ts` |
 | FR-ROUTE-3 | `src/ui/App.wide.test.tsx`, `tests/e2e/structure.spec.ts` |
 | FR-SAT-1 | `src/data/catalog/catalog.test.ts` |

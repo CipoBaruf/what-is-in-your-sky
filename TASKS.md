@@ -234,7 +234,7 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Out of scope:** spelled-out compass names (already translated).
   - **Done when:** `compass.test.ts` (16 points × 2 languages); a component test of the strip and a card in Spanish; `npm run check` green.
 
-- [ ] **R240 — The update bar with a real worker**
+- [x] **R240 — The update bar with a real worker** — Chromium routes `sw.js`'s registration fetch but not its update check, so the real-worker case skips with that reason and the faked worker covers all three pages at both sizes (D-1368).
   - **Lane:** data
   - **Tier:** light
   - **Turns:** 300
