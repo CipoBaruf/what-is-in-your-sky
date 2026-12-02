@@ -77,6 +77,11 @@ for (const capture of designCaptureSet()) {
     // FR-CTRL-17 as amended: a disabled edge is dashed; FR-REV-16: the zoom keys take it, and hover's dim edge.
     await expect(cell('TextButton', 'disabled').locator('> span')).toHaveCSS('border-top-style', 'dashed');
     await expect(cell('ZoomKeys', 'disabled').locator('> span')).toHaveCSS('border-top-style', 'dashed');
+    // Its end edge is the next key's start border: dashed with it, so all four of its sides are.
+    const disabledKeys = column.locator('[data-primitive="ZoomKeys"] [data-state="disabled"] button');
+    const disabledAt = await disabledKeys.evaluateAll((els) => els.findIndex((el) => (el as HTMLButtonElement).disabled));
+    expect(disabledAt, 'the disabled cell has a disabled key with a key after it').toBeGreaterThanOrEqual(0);
+    await expect(disabledKeys.nth(disabledAt + 1).locator('> span')).toHaveCSS('border-left-style', 'dashed');
     const keyEdge = await cell('ZoomKeys', 'rest').locator('> span').evaluate((el) => getComputedStyle(el).borderTopColor);
     await expect(cell('ZoomKeys', 'hover').locator('> span')).not.toHaveCSS('border-top-color', keyEdge);
     // FR-REV-17: the card has no frame, and hover is the raised ground.

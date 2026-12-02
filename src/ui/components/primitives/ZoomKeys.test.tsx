@@ -66,6 +66,13 @@ describe('<ZoomKeys> in its stylesheet (R228)', () => {
     for (const [selector] of css.matchAll(/[^{}]*:hover[^{}]*(?=\{)/g)) expect(selector).toContain(':not(:disabled)');
   });
 
+  it('FR-REV-16: a face’s end edge is the next key’s start border, so a disabled or hovered key draws it in its state too', () => {
+    const afterDisabled = rule('.key:disabled + .key > .face');
+    expect(afterDisabled).toMatch(/border-inline-start-style:\s*dashed/);
+    expect(afterDisabled).toMatch(/border-inline-start-color:\s*var\(--fg-dim\)/);
+    expect(rule('.key:is(:hover, :active):not(:disabled) + .key > .face')).toMatch(/border-inline-start-color:\s*var\(--fg-dim\)/);
+  });
+
   it('FR-REV-9: each key wears the ring on its face', () => {
     render(<ZoomKeys onIn={vi.fn()} onOut={vi.fn()} onReset={vi.fn()} names={names} />);
     for (const key of screen.getAllByRole('button')) {

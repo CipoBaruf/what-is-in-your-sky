@@ -39,6 +39,12 @@
   border-color: var(--fg-dim);
 }
 
+/* A face's end edge is the next key's start border, so a hovered key's state is drawn there too: all four of its
+   sides take the dim edge. */
+.key:is(:hover, :active):not(:disabled) + .key > .face {
+  border-inline-start-color: var(--fg-dim);
+}
+
 /* FR-CTRL-17, FR-REV-16 (D-1330): at an end of the range the key keeps its shape, its edges `TextButton`'s
    disabled ones — dashed in `--fg-dim` — and no hover. A face shares its end edge with the next key's start. */
 .key:disabled {
@@ -48,4 +54,10 @@
 .key:disabled > .face {
   border-style: dashed;
   border-color: var(--fg-dim);
+}
+
+/* The disabled face's end edge is the next key's start border: dashed with it, so all four sides are. */
+.key:disabled + .key > .face {
+  border-inline-start-style: dashed;
+  border-inline-start-color: var(--fg-dim);
 }
