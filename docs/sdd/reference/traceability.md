@@ -559,7 +559,7 @@
 | FR-NOW-1 | `src/ui/components/sky/SkyViewLayout.test.tsx`, `src/ui/screens/Live.test.tsx`, `tests/e2e/live-rail.spec.ts` |
 | FR-NOW-2 | `src/lib/legend.test.ts`, `src/ui/components/guide/skychart/Legend.test.tsx`, `tests/e2e/live-rail.spec.ts` |
 | FR-NOW-3 | `tests/e2e/live-rail.spec.ts` |
-| FR-OFF-1 | `src/ui/components/common/UpdateBanner.test.tsx` |
+| FR-OFF-1 | `src/ui/components/common/UpdateBanner.test.tsx`, `tests/e2e/update-banner.spec.ts` |
 | FR-OFF-2 | `src/state/effects.test.ts` |
 | FR-OFF-3 | `src/data/weatherCache.test.ts`, `src/lib/cloudVerdict.test.ts` |
 | FR-OFF-4 | `src/i18n/messages.test.ts`, `src/ui/components/common/ReadinessLine.test.tsx`, `src/ui/components/elements/ElementsLine.test.tsx`, `tests/e2e/offline.spec.ts` |
@@ -609,6 +609,7 @@
 | FR-PUB-15 | `tests/docs/readme.test.ts` |
 | FR-PUB-16 | `tests/docs/public.test.ts` |
 | FR-REV-9 | `src/ui/components/primitives/Close.test.tsx`, `src/ui/components/primitives/Disclosure.test.tsx`, `src/ui/components/primitives/OptionToggle.test.tsx`, `src/ui/components/primitives/TextButton.test.tsx`, `src/ui/components/primitives/ZoomKeys.test.tsx`, `tests/e2e/focus.spec.ts` |
+| FR-REV-15 | `tests/e2e/update-banner.spec.ts` |
 | FR-REV-16 | `src/ui/components/primitives/ZoomKeys.test.tsx` |
 | FR-REV-17 | `src/ui/components/primitives/Card.test.tsx` |
 | FR-ROUTE-1 | `src/ui/App.structure.test.tsx`, `tests/e2e/structure.spec.ts` |

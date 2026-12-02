@@ -61,6 +61,10 @@ Phase file of PLAN.md (FR-SDD-3); ids resolve through `docs/sdd/ids.md`.
   (FR-PHONE-17's "focus on `[ allow ]`", D-1324.) The question now opens at a tap's lift, and the browser's compatibility `mousedown` that follows the lift lands on the freshly drawn overlay and blurs `[ allow ]` to the body.
   `AskDialog`'s overlay prevents the default of a `mousedown` whose target is the overlay itself, so focus stays on `[ allow ]`; a press on the frame or a button is the browser's as before. This is the only change outside the brief's scope, and the dialog's look is unchanged.
   `follow-ask.spec.ts` checks the question by its test id, not by `role="dialog"`: the pass detail is itself a dialog.
+- **D-1368 — Chromium does not route the update check of `sw.js`, so the real-worker case skips.** *(R240)*
+  (FR-REV-15, D-1329.) Under Playwright 1.62's Chromium, `context.route('**/sw.js')` sees the registration's fetch but not the fetch `registration.update()` makes, which the browser process makes on its own; neither `page.route` nor a browser-level CDP `Fetch.enable` sees it either, so the second, changed `sw.js` can never be served.
+  The real-worker case checks this with one unchanged `update()` before the release and skips with that reason when the route count does not move; it stays in the spec, so a browser that does route the check runs it.
+  The faked `navigator.serviceWorker` fallback runs on `#live`, `#pass` and `#settings` at both sizes (R220's coverage), and both cases now expect every sky box to start at or below the bar's bottom edge.
 - **D-1332 — The ring moves by two global classes.** *(R228; FR-REV-9, D-1330.)*
   A primitive marks its hit box `ring-host` and its drawn box `ring-box`; `global.css` drops the outline on a focused host and draws the one ring on its box, so the ring stays one rule in one sheet (D-704) and a module restates nothing.
   `TextButton`'s boxed forms (the plain and accent box, `pressed`), `OptionToggle`, `Disclosure`, `Close` and `ZoomKeys` carry the pair; `link`, `bare` and `note` have no inner box and keep the ring on the element.
