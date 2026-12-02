@@ -37,32 +37,51 @@
   grid-column: 1 / -1;
 }
 
+/* Row 2 wraps into a hidden second line: a part with no room left on the first goes whole rather than cut, so the
+   rise time is either read or gone, never `20:2…`. The countdown (or the look) takes what is left, with an ellipsis. */
 .passLine {
   grid-row: 2;
   grid-column: 1;
+  flex-wrap: wrap;
+  block-size: var(--row);
+  overflow: hidden;
 }
 
-/* Row 1: the tag and the city never give (G70; the example's city is short), the lead does. */
-.place {
+/* Row 1: the tag and the example's city link never give (G70; the example's city is short); the lead gives before
+   a place's name. */
+.place,
+.separator,
+.time {
   flex: none;
+}
+
+.place {
   pointer-events: auto;
 }
 
-.separator {
-  flex: none;
-}
-
 .lead,
-.tail,
-.message {
-  flex: 0 1 auto;
+.city,
+.message,
+.rest {
   min-inline-size: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Row 2: the name whole up to its clamp (`STRIP_NAME_MAX_CH`, set on the root), an ellipsis past it; the tail
-   alone gives, from its end, so the rise time is the last of it to go. */
+.lead {
+  flex: 0 1000 auto;
+}
+
+.city {
+  flex: 0 1 auto;
+}
+
+.message,
+.rest {
+  flex: 1 1 0;
+}
+
+/* Row 2: the name whole up to its clamp (`STRIP_NAME_MAX_CH`, set on the root), an ellipsis past it. */
 .name {
   flex: 0 0 auto;
   max-inline-size: calc(var(--strip-name-max) * 1ch);

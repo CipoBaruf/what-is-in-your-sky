@@ -1419,7 +1419,7 @@ describe('<LivePage>', () => {
       expect(screen.queryByTestId('live-now')).toBeNull();
       if (shell === 'compact') {
         expect(strip.closest('[data-slot]')).toHaveAttribute('data-slot', 'overlay');
-        expect(screen.getByTestId('strip-lead').textContent).toBe('Next');
+        expect(screen.getByTestId('strip-lead').textContent).toBe(`${observer.label} · Next`);
         expect(screen.getByTestId('strip-pass').textContent).toBe('Tiangong · 12:48 UTC · in 3 h 00');
         expect(chip()).toHaveAttribute('data-kind', 'now');
         expect(shownAt()).toBe(T);
@@ -1518,7 +1518,7 @@ describe('<LivePage>', () => {
       withSky([over, beyond]);
       open();
       expect(screen.getByTestId('live-strip')).toHaveAttribute('data-kind', 'none');
-      if (shell === 'compact') expect(screen.getByTestId('strip-text')).toHaveTextContent(/^No visible pass in the next 24 h$/);
+      if (shell === 'compact') expect(screen.getByTestId('strip-pass')).toHaveTextContent(/^No visible pass in the next 24 h$/);
       expect(screen.queryByTestId('live-watch')).toBeNull();
     });
 

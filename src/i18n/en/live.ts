@@ -219,7 +219,7 @@ export const live = {
     /** R213 (FR-DARK-3): the context line's end while the Sun is up. */
     daytime: 'Daytime · satellites show after dusk',
     /**
-     * R213 (FR-STRIP-1..3): the next-pass strip, `[example] Salta · Next  ISS · 20:50 · in 1 h 10`. Its countdown
+     * R213 (FR-STRIP-1..3): the next-pass strip, `[example] Salta · Next` over `ISS · 20:50 · in 1 h 10` (R229). Its countdown
      * leaves `min` off after hours, as US-63 writes it. The glyphs are the component's, the words are here.
      */
     nextPass: {
@@ -230,7 +230,10 @@ export const live = {
       separator: ' · ',
       next: 'Next',
       upNow: 'Up now',
-      ahead: (p: { time: string; hours: number; minutes: number }) => `${p.time} · in ${stripSpan(p)}`,
+      /** R229 (D-1323): row 2's tail in the parts that give way whole: the time stays, the countdown or the look goes first. */
+      countdown: (p: { hours: number; minutes: number }) => `in ${stripSpan(p)}`,
+      sets: (time: string) => `sets ${time}`,
+      look: (point: CompassPoint) => `look ${point}`,
       up: (p: { time: string; point: CompassPoint }) => `sets ${p.time} · look ${p.point}`,
       none: 'No visible pass in the next 24 h',
       watch: 'watch',

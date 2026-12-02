@@ -790,6 +790,7 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
       timeZone={observer.timeZone}
       form={compact ? 'row' : 'head'}
       exampleCity={compact && observer.source === 'example' ? observer.label : null}
+      placeName={compact && observer.source !== 'example' ? observer.label : null}
       pending={passesPending}
       showFaint={showFaint}
       openPlace={requestPlace}

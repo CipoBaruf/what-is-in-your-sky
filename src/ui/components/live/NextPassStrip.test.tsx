@@ -100,6 +100,22 @@ describe('<NextPassStrip> (FR-STRIP-1)', () => {
     expect(screen.queryByTestId('strip-place')).toBeNull();
   });
 
+  it('FR-STRIP-1 as amended: without the example the place’s name stands in for the tag and city, and is no link', () => {
+    render(element({ placeName: 'Neuquén' }));
+    expect(rows()).toEqual(['Neuquén · Next', `ISS · ${RISE} · in 1 h 10`]);
+    expect(screen.queryByTestId('strip-place')).toBeNull();
+  });
+
+  it('FR-STRIP-1 as amended: the parts give way in order — the tail’s end, its time, the lead, the place — never the tag or the name', () => {
+    const { rerender } = render(element({ placeName: 'Neuquén' }));
+    const order = (): string[] =>
+      [...strip().querySelectorAll('[data-give]')].sort((a, b) => Number(a.getAttribute('data-give')) - Number(b.getAttribute('data-give'))).map((el) => el.textContent ?? '');
+    expect(order()).toEqual([' · in 1 h 10', ` · ${RISE}`, 'Next', 'Neuquén']);
+    rerender(element({ strip: UP, t: DURING, exampleCity: 'Salta' }));
+    expect(order()).toEqual([` · look ${compassPoint(interpolateTrack(pass.track, DURING).azDeg)}`, ` · sets ${SET}`, 'Up now']);
+    for (const id of ['strip-name', 'strip-place']) expect(screen.getByTestId(id)).not.toHaveAttribute('data-give');
+  });
+
   it('D-1323: the name is clamped at STRIP_NAME_MAX_CH, not given first', () => {
     render(element({ exampleCity: 'Salta' }));
     expect(strip().style.getPropertyValue('--strip-name-max')).toBe(String(STRIP_NAME_MAX_CH));

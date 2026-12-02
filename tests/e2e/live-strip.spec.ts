@@ -1,26 +1,32 @@
 /**
  * R213 (FR-STRIP-1, FR-STRIP-2, FR-STRIP-3, FR-STRIP-5, FR-DARK-3; US-63 AC1..AC3, US-62 AC4; D-1232): the next-pass
  * strip on a phone and on a desk, by day at Neuquén with nothing up and tonight's passes ahead
- * (`live-tonight.spec.ts`'s seed).
+ * (`live-tonight.spec.ts`'s seed). R229 (FR-STRIP-1 as amended, FR-STRIP-7, US-67 AC3, AC5; D-1323): on a phone the
+ * strip is two rows, the name whole, idle and playing, in both languages; the example's city opens the place dialog.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { TONIGHT_LEAD_MS } from '../../src/lib/tonightJump';
-import { domeDrawn, NINE_DAYS_ON, openSheet, recomputeEnded, seedStoredRun, shownOnTrack, stripFilled } from './liveHelpers';
+import { domeDrawn, NINE_DAYS_ON, openSheet, recomputeEnded, seedStoredRun, shownOnTrack, stripFilled, stubNetwork } from './liveHelpers';
 
 /** 15:51 UTC, 12:51 at Neuquén. */
 const MIDDAY = NINE_DAYS_ON + 12 * 3_600_000;
+/**
+ * R229: 08:50 UTC the next morning, before dawn at Neuquén. Next rise: `Titan 4B R/B` (12 cells, faint at +4.5) at
+ * 09:04:09, and `SL-16 R/B (Cosmos 2369)` (bright, past the clamp) six seconds later.
+ */
+const DAWN = MIDDAY + (16 * 60 + 59) * 60_000;
 const SIZES = [
   { width: 390, height: 844 },
   { width: 1280, height: 800 },
 ] as const;
 
-async function openLive(page: Page): Promise<void> {
-  await seedStoredRun(page, { settled: true, prefs: { chartView: 'dome' } });
-  await page.clock.setFixedTime(MIDDAY);
+async function openLive(page: Page, { locale = 'en', at = MIDDAY, showFaint = false }: { locale?: 'en' | 'es'; at?: number; showFaint?: boolean } = {}): Promise<void> {
+  await seedStoredRun(page, { settled: true, locale, prefs: { chartView: 'dome', showFaint } });
+  await page.clock.setFixedTime(at);
   await page.reload();
   await recomputeEnded(page);
-  await page.clock.install({ time: MIDDAY });
-  await page.clock.pauseAt(MIDDAY + 1_000);
+  await page.clock.install({ time: at });
+  await page.clock.pauseAt(at + 1_000);
   await page.evaluate(() => {
     window.location.hash = '#live';
   });
@@ -60,9 +66,13 @@ for (const viewport of SIZES) {
         await expect(page.getByTestId('live-rail-head').getByTestId('live-strip')).toBeVisible();
         expect(strip.x, 'in the rail, beside the box').toBeGreaterThanOrEqual(box.x + box.width - 0.5);
       } else {
-        // One text row at the box's foot, its button a target that lies on the screen and is the top thing there.
-        expect(strip.height).toBeLessThanOrEqual(25);
-        expect(strip.y).toBeGreaterThan(box.y + box.height - 48);
+        // D-1323: two text rows at the box's foot, its button a target that lies on the screen and is the top thing there.
+        expect(strip.height).toBeLessThanOrEqual(49);
+        expect(strip.y).toBeGreaterThan(box.y + box.height - 72);
+        // What stands over the strip stands clear of it.
+        const controls = await page.getByTestId('live-controls').boundingBox();
+        if (!controls) throw new Error('no controls');
+        expect(controls.y + controls.height).toBeLessThanOrEqual(strip.y + 0.5);
         const watch = await page.getByTestId('live-watch').boundingBox();
         if (!watch) throw new Error('no watch');
         expect(watch.height).toBeGreaterThanOrEqual(43.5);
@@ -75,12 +85,15 @@ for (const viewport of SIZES) {
       await openLive(page);
       const strip = page.getByTestId('live-strip');
       if (wide) await expect(strip.getByTestId('next-event-label')).toHaveText(/^Next up · in /);
-      else await expect(strip.getByTestId('strip-text')).toHaveText(/^Next +.+ · \d\d:\d\d( UTC)? · in \d+ h \d\d$/);
+      else {
+        await expect(strip.getByTestId('strip-lead')).toHaveText('Next');
+        await expect(strip.getByTestId('strip-pass')).toHaveText(/^.+ · \d\d:\d\d( UTC)? · in \d+ h \d\d$/);
+      }
       const watch = strip.getByTestId('live-watch');
       await expect(watch).toHaveText('▶ watch');
-      // The rise the strip offers: the headline's `[ see this pass ]` on a desk, the track's first tick ahead on a phone.
-      const ticks = wide ? [] : await page.locator('[data-pass-tick]').evaluateAll((els) => els.map((el) => Number((el.getAttribute('data-pass-tick') ?? '').split('-')[1])));
-      const rise = wide ? Number(await page.getByTestId('next-event-see').getAttribute('data-rise')) : Math.min(...ticks.filter((t) => t > MIDDAY));
+      // The rise the strip offers (R229: the list's first bright one, FR-REV-4, so not the track's first tick).
+      const rise = Number(await strip.getAttribute('data-rise'));
+      expect(rise).toBeGreaterThan(MIDDAY);
 
       await watch.click();
       await expect(page.getByTestId('live-play')).toHaveAttribute('data-playing', 'true');
@@ -138,3 +151,110 @@ for (const viewport of SIZES) {
     });
   });
 }
+
+/** R229 (D-1323): the strip's rows and its name, measured in the page. */
+async function stripRows(page: Page): Promise<{ nameWhole: boolean; leadTop: number; passTop: number; leadHeight: number; passHeight: number; riseVisible: boolean; rise: string | null }> {
+  return page.evaluate(() => {
+    const q = (id: string): HTMLElement => {
+      const el = document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+      if (el === null) throw new Error(id);
+      return el;
+    };
+    const name = q('strip-name');
+    const [lead, pass] = [q('strip-lead').getBoundingClientRect(), q('strip-pass').getBoundingClientRect()];
+    const tail = q('strip-pass').lastElementChild as HTMLElement;
+    const text = tail.firstChild;
+    const match = /\d\d:\d\d/.exec(tail.textContent ?? '');
+    let riseVisible = false;
+    if (match !== null && text !== null) {
+      const range = document.createRange();
+      range.setStart(text, match.index);
+      range.setEnd(text, match.index + match[0].length);
+      // An ellipsis takes about a cell from the tail's end when it gives.
+      const room = tail.scrollWidth <= tail.clientWidth ? 0.5 : -range.getBoundingClientRect().width / 4;
+      riseVisible = range.getBoundingClientRect().right <= tail.getBoundingClientRect().right + room;
+    }
+    return { nameWhole: name.scrollWidth <= name.clientWidth, leadTop: lead.top, passTop: pass.top, leadHeight: lead.height, passHeight: pass.height, riseVisible, rise: match?.[0] ?? null };
+  });
+}
+
+const PHONES = [
+  { width: 390, height: 844 },
+  { width: 360, height: 740 },
+] as const;
+
+for (const viewport of PHONES) {
+  for (const locale of ['en', 'es'] as const) {
+    test.describe(`R229 ${locale} at ${String(viewport.width)} × ${String(viewport.height)}`, () => {
+      test.use({ viewport, hasTouch: true });
+
+      test('US-67 AC3 (FR-STRIP-1, D-1323): two rows, the name whole and the rise time visible, idle and playing', async ({ page }) => {
+        await openLive(page, { locale, at: DAWN, showFaint: true });
+        await expect(page.getByTestId('strip-name')).toHaveText('Titan 4B R/B');
+        const check = async (when: string): Promise<void> => {
+          const m = await stripRows(page);
+          expect(m.nameWhole, `${when}: the name whole`).toBe(true);
+          expect(m.rise, `${when}: a rise time`).not.toBeNull();
+          expect(m.riseVisible, `${when}: the rise time visible ${JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('[data-testid="live-strip"] *')].map((e) => [e.className, Math.round(e.getBoundingClientRect().left), Math.round(e.getBoundingClientRect().width), e.textContent?.slice(0, 20)])))}`).toBe(true);
+          // Two line boxes, one a row under the other.
+          expect(Math.max(m.leadHeight, m.passHeight), `${when}: a row each`).toBeLessThanOrEqual(25);
+          expect(m.passTop - m.leadTop, `${when}: two rows`).toBeGreaterThanOrEqual(m.leadHeight - 0.5);
+        };
+        await check('idle');
+        await page.getByTestId('live-watch').click();
+        await expect(page.getByTestId('live-play')).toHaveAttribute('data-playing', 'true');
+        await page.clock.runFor(200);
+        await expect(page.getByTestId('live-now')).toHaveText(locale === 'en' ? '● back to live' : '● volver a en vivo');
+        await expect(page.getByTestId('live-strip')).toHaveAttribute('data-kind', 'next');
+        await check('playing');
+      });
+    });
+  }
+}
+
+test.describe('R229 at 390 × 844', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test('FR-REV-4, D-1323: the strip skips the faint pass the list hides; a name past the clamp ends in an ellipsis at 14 cells', async ({ page }) => {
+    await openLive(page, { at: DAWN });
+    const name = page.getByTestId('strip-name');
+    await expect(name).toHaveText('SL-16 R/B (Cosmos 2369)');
+    const cut = await name.evaluate((el) => {
+      const probe = document.createElement('span');
+      probe.textContent = '0'.repeat(14);
+      el.parentElement?.append(probe);
+      const width = probe.getBoundingClientRect().width;
+      probe.remove();
+      return { box: el.getBoundingClientRect().width, cells: width, overflow: getComputedStyle(el).textOverflow };
+    });
+    expect(Math.abs(cut.box - cut.cells)).toBeLessThan(1);
+    expect(cut.overflow).toBe('ellipsis');
+    // The rise time beside it is still read.
+    expect((await stripRows(page)).riseVisible).toBe(true);
+  });
+});
+
+test.describe('R229 the example at 390 × 844', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: 'block', timezoneId: 'America/Argentina/Buenos_Aires' });
+
+  test('FR-STRIP-7, US-67 AC5: a tap on the example’s city opens the place dialog', async ({ page }) => {
+    await page.addInitScript(() => {
+      sessionStorage.setItem('wiys:followAsked:v1', '1');
+    });
+    await page.clock.setFixedTime(NINE_DAYS_ON);
+    await stubNetwork(page);
+    await page.route('**/e', (route) => route.fulfill({ status: 204 }));
+    await page.goto('/');
+    const place = page.getByTestId('strip-place');
+    await expect(place).toBeVisible({ timeout: 60_000 });
+    await expect(place).toHaveText(/^\[example\] \S/);
+    await place.tap();
+    await expect(page.getByTestId('place-dialog')).toBeVisible();
+  });
+
+  test('FR-STRIP-7: with a place set the strip’s place name is not a link', async ({ page }) => {
+    await openLive(page);
+    await expect(page.getByTestId('strip-lead')).toHaveText('Next');
+    await expect(page.getByTestId('strip-place')).toHaveCount(0);
+  });
+});
