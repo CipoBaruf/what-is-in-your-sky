@@ -4,3 +4,12 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* R231 (FR-REV-19, D-1373): `under` — after a control in a host whose rows are `--gap-row` apart, the line is pulled
+   up by the control's hit extension on compact, `(--tap − --control-h) / 2`, so it stands `--gap-row` under the drawn
+   box; on wide the control is its drawn box and nothing moves. */
+@media (width < 964px) {
+  .under {
+    margin-block-start: calc(-1 * (var(--tap) - var(--control-h)) / 2);
+  }
+}

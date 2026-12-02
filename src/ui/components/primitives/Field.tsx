@@ -19,9 +19,7 @@ import { VisuallyHidden } from './VisuallyHidden';
  * unit inside the input's box a cell after the value (`0 m`, FR-FIRST-2). The
  * input is the hit box and draws nothing; the box is the `frame` after it
  * (FR-CTRL-7, D-1226), as tall as a button's, since an input holds no element.
- * `box` is the phone's ruled box round an alternative (FR-FIRST-2 `boxed`),
- * half a row by a cell inside and a third of a row on a short screen
- * (D-574). `children` are the rows under the input — a validation message as
+ * R231 (FR-OPEN-5 as amended, V301-21) took the phone's ruled `box` away: no field is framed. `children` are the rows under the input — a validation message as
  * a `Line`, a status, a pick list — a row gap apart. `trailing` is a control
  * or a field on the input's row: a `Field` placed here joins this one's grid,
  * its control in the second column and its rows across both (the altitude
@@ -42,8 +40,6 @@ export interface FieldOwnProps {
   cells?: number;
   /** A unit drawn inside the input's box a cell after the value or the placeholder, `0 m`. */
   unit?: string;
-  /** A box ruled in `--rule` round the field, half a row by a cell inside (a third of a row on a screen shorter than 700 px). */
-  box?: boolean;
   /** A control or a field on the input's row: a `Field` here joins this one's grid, its control in the second column and its rows across both. */
   trailing?: ReactNode;
   /** The rows under the input: a validation message (a `Line`), a status, a pick list. */
@@ -56,10 +52,10 @@ export type FieldProps = FieldOwnProps & Omit<ComponentProps<'input'>, keyof Fie
 
 const join = (...names: (string | undefined)[]) => names.filter(Boolean).join(' ');
 
-export function Field({ id, label, labelHidden = false, size = 'body', cells, unit, box = false, trailing, children, className, type = 'text', value, placeholder, ...input }: FieldProps) {
+export function Field({ id, label, labelHidden = false, size = 'body', cells, unit, trailing, children, className, type = 'text', value, placeholder, ...input }: FieldProps) {
   // A slot holding `null` or `false` is an empty slot: no second column, no wrapper.
   const hasTrailing = trailing !== undefined && trailing !== null && trailing !== false;
-  const classes = join(styles.field, size === 'small' ? styles.small : undefined, box ? styles.box : undefined, hasTrailing ? styles.withTrailing : undefined, className);
+  const classes = join(styles.field, size === 'small' ? styles.small : undefined, hasTrailing ? styles.withTrailing : undefined, className);
   // The unit sits a cell after the value's last character, or the placeholder's, whichever is longer (CoordsInput, R76).
   const valueCells = unit === undefined ? 0 : Math.max(String(value ?? '').length, String(placeholder ?? '').length);
   const measures = {

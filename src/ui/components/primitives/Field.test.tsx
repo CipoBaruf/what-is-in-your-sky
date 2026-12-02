@@ -3,8 +3,8 @@
  * named by it, the input's attributes and ref passed through, the width in
  * cells as a custom property, the hidden label kept for assistive technology,
  * the unit box measuring the value or the placeholder, the rows under the
- * input in document order before the trailing slot, and the box, the size
- * and the trailing slot as classes and nothing else. R209 (FR-CTRL-7; D-1226):
+ * input in document order before the trailing slot, and the size and the
+ * trailing slot as classes and nothing else (R231 deleted the ruled `box`). R209 (FR-CTRL-7; D-1226):
  * the box is a frame after the input, drawn as a button's.
  */
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -59,16 +59,15 @@ describe.each(THEMES)('<Field> under data-theme=%s', (theme) => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('takes the column’s width without cells, and the small size and the box are classes', () => {
+  it('takes the column’s width without cells, and the small size is a class', () => {
     themed();
-    render(<Field id="f" label="Coordinates" size="small" box value="" onChange={vi.fn()} />);
+    render(<Field id="f" label="Coordinates" size="small" value="" onChange={vi.fn()} />);
     const input = screen.getByLabelText('Coordinates');
     const inputBox = input.parentElement as HTMLElement;
     expect(inputBox.className).not.toMatch(/sized/);
     expect(inputBox.style.getPropertyValue('--field-cells')).toBe('');
     const field = inputBox.parentElement;
     expect(field?.className).toMatch(/small/);
-    expect(field?.className).toMatch(/box/);
   });
 
   it('keeps a hidden label for assistive technology and draws the unit after the value or the placeholder', async () => {
@@ -161,6 +160,11 @@ describe('<Field> box in its stylesheet (R209)', () => {
     const focus = rule('.input:focus-visible:not(:disabled) + .frame');
     expect(focus).toMatch(/border-color:\s*var\(--mark\)/);
     expect(focus).toMatch(/box-shadow:\s*0 0 0 var\(--hairline\) var\(--mark\)/);
+  });
+
+  it('FR-OPEN-5 as amended, FR-DS-12: no ruled box round a field, and its rows --gap-row apart', () => {
+    expect(css).not.toMatch(/\.box\b/);
+    expect(rule('.field')).toMatch(/row-gap:\s*var\(--gap-row\)/);
   });
 
   it('FR-CTRL-17 as amended: disabled keeps the shape, dim words in a dashed --fg-dim edge', () => {

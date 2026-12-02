@@ -4,6 +4,7 @@
  */
 import { render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { StatusLine } from './StatusLine';
 
@@ -34,5 +35,18 @@ describe.each(THEMES)('<StatusLine> under data-theme=%s', (theme) => {
     expect(line.className).toMatch(look);
     expect(line.className).toMatch(/placed/);
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('<StatusLine under> (R231; FR-REV-19, D-1373)', () => {
+  it('FR-REV-19: under a control it is pulled up by the hit extension on compact, and only there', () => {
+    render(
+      <StatusLine tone="progress" under>
+        Finding your location…
+      </StatusLine>,
+    );
+    expect(screen.getByRole('status').className).toMatch(/under/);
+    const css = readFileSync('src/ui/components/primitives/StatusLine.module.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css).toMatch(/@media \(width < 964px\) \{\s*\.under \{\s*margin-block-start: calc\(-1 \* \(var\(--tap\) - var\(--control-h\)\) \/ 2\);/);
   });
 });
