@@ -226,6 +226,9 @@ for (const locale of LOCALES) {
  * phone's sheet — every group's first box stands at the column's left edge, and every run of rows (the `SettingRow`s
  * of one parent, the layer toggles) has equal heights and `--gap-row` between rows, to the pixel; a `SettingRow`'s
  * control stands `--label-col` right of its label, so the labels are one column.
+ *
+ * R228 (FR-DS-12 as amended, V301-16; D-1330): a group or a control that starts with an option is measured by the
+ * option's first word, not its box: an option that is on hangs its block `--control-pad` into the gutter.
  */
 interface OneRhythm {
   problems: string[];
@@ -248,12 +251,22 @@ async function oneRhythm(page: Page, column: { selector: string; up: number }, g
       const drawn = (b: Element): boolean => b.getBoundingClientRect().height > 0 && b.checkVisibility();
       const name = (b: Element): string => b.getAttribute('data-slot') ?? b.getAttribute('data-testid') ?? b.firstElementChild?.getAttribute('data-testid') ?? b.tagName.toLowerCase();
       const left = col.getBoundingClientRect().left + parseFloat(getComputedStyle(col).paddingLeft);
+      // FR-DS-12 as amended: where a box starts with an option, its x is the option's first word.
+      const OPTION = 'button[aria-pressed], button[aria-checked]';
+      const startX = (el: Element): number => {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent?.trim() && n.parentElement?.checkVisibility() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP) });
+        const text = walker.nextNode();
+        if (!text?.parentElement?.closest(OPTION) || !el.contains(text.parentElement.closest(OPTION))) return el.getBoundingClientRect().left;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        return range.getBoundingClientRect().left;
+      };
       const problems: string[] = [];
       for (const group of Array.from(col.querySelectorAll(groups)).filter(drawn)) {
         // A slot drawn as `display: contents` (the chart's view control) has no box: its children are the group's.
         const boxes = (el: Element): Element[] => Array.from(el.children).flatMap((c) => (getComputedStyle(c).display === 'contents' ? boxes(c) : [c]));
         const first = boxes(group).find(drawn);
-        const x = (first ?? group).getBoundingClientRect().left;
+        const x = startX(first ?? group);
         if (Math.abs(x - left) > 1) problems.push(`${name(group)} starts at ${x.toFixed(1)} px, the column at ${left.toFixed(1)} px`);
       }
       const runs = new Map<Element, Element[]>();
@@ -276,6 +289,8 @@ async function oneRhythm(page: Page, column: { selector: string; up: number }, g
           if (label === undefined || control === undefined) continue;
           if (Math.abs(control - label - labelCol) > 1) problems.push(`${name(row)}: the control stands ${(control - label).toFixed(1)} px right of its label, --label-col is ${String(labelCol)} px`);
           if (Math.abs(label - left) > 1) problems.push(`${name(row)}: the label starts at ${label.toFixed(1)} px, the column at ${left.toFixed(1)} px`);
+          const controlBox = row.children[1];
+          if (controlBox && Math.abs(startX(controlBox) - control) > 1) problems.push(`${name(row)}: the control's first word starts at ${startX(controlBox).toFixed(1)} px, its column at ${control.toFixed(1)} px`);
         }
       }
       return { problems, rows };
@@ -316,3 +331,55 @@ for (const size of RHYTHM_SIZES) {
     });
   }
 }
+
+/**
+ * R228 (FR-DS-12 as amended, V301-16; D-1330): an option alone on its row has its word at the row's start, on or off —
+ * `seguir el teléfono` and `Ocultos` in the phone's sheet — and in the settings page's browser group the first words of
+ * the two rows (`English` off, `Oscuro` on) share an x to the pixel.
+ */
+async function wordAt(locator: Locator): Promise<{ word: number; row: number; text: string }> {
+  return locator.evaluate((button) => {
+    const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent?.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP) });
+    const text = walker.nextNode();
+    if (!text) throw new Error('the option has no words');
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    const parent = button.parentElement;
+    if (!parent) throw new Error('the option has no row');
+    return { word: range.getBoundingClientRect().left, row: parent.getBoundingClientRect().left + parseFloat(getComputedStyle(parent).paddingLeft), text: text.textContent ?? '' };
+  });
+}
+
+test.describe('FR-DS-12 as amended at 390 × 844, es', () => {
+  test.use({ viewport: PHONE, hasTouch: true });
+
+  test('FR-DS-12: seguir el teléfono and Ocultos, alone on their rows, have their word at the row’s start, off and on', async ({ page }) => {
+    await openFlowPage(page, 'live', 'es', 'window');
+    const body = page.getByTestId('sheet-body');
+    for (const id of ['follow-toggle', 'live-hidden-toggle']) {
+      const toggle = body.getByTestId(id);
+      await toggle.scrollIntoViewIfNeeded();
+      for (const state of ['off', 'on'] as const) {
+        if (state === 'on') {
+          // A press of follow asks for the sensor; the state the word is measured in is what the press leaves.
+          await toggle.click();
+        }
+        const at = await wordAt(toggle);
+        expect(Math.abs(at.word - at.row), `${at.text} (${state}) starts ${(at.word - at.row).toFixed(1)} px from its row`).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  test('FR-DS-12: the settings browser group’s first words, English off and Oscuro on, share an x', async ({ page }) => {
+    await openFlowPage(page, 'settings', 'es');
+    const rows = page.locator('[data-testid="settings-browser"] [data-setting-row]');
+    const english = rows.getByRole('radio', { name: 'English', exact: true }).or(rows.getByRole('button', { name: 'English', exact: true })).first();
+    const dark = rows.getByRole('radio', { name: 'Oscuro', exact: true }).or(rows.getByRole('button', { name: 'Oscuro', exact: true })).first();
+    const on = (l: Locator): Promise<boolean> => l.evaluate((b) => (b.getAttribute('aria-checked') ?? b.getAttribute('aria-pressed')) === 'true');
+    expect(await on(english), 'English is off in Spanish').toBe(false);
+    expect(await on(dark), 'Oscuro is on, the default theme').toBe(true);
+    const [a, b] = [await wordAt(english), await wordAt(dark)];
+    expect(Math.abs(a.word - b.word), `English at ${a.word.toFixed(1)} px, Oscuro at ${b.word.toFixed(1)} px`).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(a.word - a.row)).toBeLessThanOrEqual(1);
+  });
+});

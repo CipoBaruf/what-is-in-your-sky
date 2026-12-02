@@ -175,7 +175,9 @@ test('Tab reaches every control on the Home screen in DOM order, then wraps to t
         // The focused control shows the accent ring (FR-X-5); a card's open control hands its ring to the card.
         const outlined = (node: Element): boolean => getComputedStyle(node).outlineStyle !== 'none' && getComputedStyle(node).outlineWidth !== '0px';
         const card = el.closest('article');
-        return { control: `${el.tagName.toLowerCase()}:${(el.textContent?.trim() || el.getAttribute('aria-label') || el.id).slice(0, 40)}`, ring: outlined(el) || (card !== null && outlined(card)) };
+        // R228 (FR-REV-9, D-1330): a primitive with a drawn box wears the ring on it.
+        const box = el.querySelector(':scope > .ring-box');
+        return { control: `${el.tagName.toLowerCase()}:${(el.textContent?.trim() || el.getAttribute('aria-label') || el.id).slice(0, 40)}`, ring: outlined(el) || (box !== null && outlined(box)) || (card !== null && outlined(card)) };
       }),
     );
   }

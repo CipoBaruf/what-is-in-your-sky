@@ -163,8 +163,8 @@ describe('<Field> box in its stylesheet (R209)', () => {
     expect(focus).toMatch(/box-shadow:\s*0 0 0 var\(--hairline\) var\(--mark\)/);
   });
 
-  it('FR-CTRL-17: disabled keeps the shape, dim words in the rule’s edge', () => {
+  it('FR-CTRL-17 as amended: disabled keeps the shape, dim words in a dashed --fg-dim edge', () => {
     expect(rule('.input:disabled')).toMatch(/color:\s*var\(--fg-dim\)/);
-    expect(rule('.input:disabled + .frame')).toMatch(/border-color:\s*var\(--rule\)/);
+    expect(rule('.input:disabled + .frame')).toMatch(/border:\s*var\(--hairline\) dashed var\(--fg-dim\)/);
   });
 });

@@ -78,6 +78,7 @@ The plain-character borders, the three radii, the one focus ring (`global.css`â€
 | `--radius-2` | `calc(var(--row) / 12)` | 2 px |
 | `--focus-ring` | `calc(var(--row) / 12)` | 2 px, the ring's width |
 | `--focus-offset` | `calc(var(--row) / 12)` | 2 px, the ring's offset |
+| `--ring-room` | `calc(var(--focus-ring) + var(--focus-offset))` | 4 px, R228 (D-1330): what a scroller leaves on each edge so no ring is clipped |
 | `--focus-offset-tight` | `var(--hairline)` | the two stripes' ring sits closer (TimeStripe, StripeOverview) |
 | `--weight-bold` | `700` |  |
 | `--window-fill-opacity` | `0.88` |  |

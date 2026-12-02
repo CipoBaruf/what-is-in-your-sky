@@ -21,8 +21,8 @@ export type DisclosureProps = DisclosureOwnProps & Omit<ComponentProps<'button'>
 
 export function Disclosure({ open, onToggle, label, count, className, ...rest }: DisclosureProps) {
   return (
-    <button type="button" className={[styles.disclosure, className].filter(Boolean).join(' ')} aria-expanded={open} onClick={() => onToggle()} {...rest}>
-      <span className={styles.line}>
+    <button type="button" className={[styles.disclosure, "ring-host", className].filter(Boolean).join(' ')} aria-expanded={open} onClick={() => onToggle()} {...rest}>
+      <span className={`${styles.line} ring-box`}>
         <span className={styles.arrow} aria-hidden="true">
           {open ? '▾' : '▸'}
         </span>{' '}

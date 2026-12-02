@@ -6,6 +6,7 @@
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Card } from './Card';
 
@@ -108,5 +109,17 @@ describe.each(THEMES)('<Card> under data-theme=%s', (theme) => {
       </Card>,
     );
     expect(screen.getByTestId('article').className).not.toMatch(/emphasis/);
+  });
+});
+
+describe('<Card> in its stylesheet (R228)', () => {
+  const css = readFileSync('src/ui/components/primitives/Card.module.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+
+  it('FR-REV-17: a card that is one control has no frame, and hover is the raised ground', () => {
+    expect(css).toMatch(/\n\.control \{\s*border: 0;\s*\}/);
+    expect(css).toMatch(/\.control:is\(:hover, :active\) \{\s*background: var\(--hover-ground\);\s*\}/);
+    // No frame comes back under the pointer or the focus: no --edge and no accent frame on emphasis.
+    expect(css).not.toMatch(/border-control/);
+    expect(css).not.toMatch(/\.emphasis[^{]*\{[^}]*border/);
   });
 });

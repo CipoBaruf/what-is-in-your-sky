@@ -59,10 +59,11 @@
   border-color: var(--fg-dim);
 }
 
-/* FR-CTRL-17: a disabled control keeps its shape. */
+/* FR-CTRL-17 as amended (V301-17, D-1330): a disabled control keeps its shape, its edge a dashed hairline in
+   `--fg-dim` — a change of shape, which `--rule` was not on the night ground. */
 .textButton:disabled > .buttonBox {
   color: var(--fg-dim);
-  border-color: var(--rule);
+  border: var(--hairline) dashed var(--fg-dim);
 }
 
 /* `bare`: the words without a box, in the accent, for the one glyph that stands
@@ -182,7 +183,7 @@
 
 .boxedNote:disabled {
   color: var(--fg-dim);
-  border-color: var(--rule);
+  border: var(--hairline) dashed var(--fg-dim);
 }
 
 /* `look="plain"`: the wide pane's look, 16 by 12 px inside and 4 px between the lines (board 1B). */

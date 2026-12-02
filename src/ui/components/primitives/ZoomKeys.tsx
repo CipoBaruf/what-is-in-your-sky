@@ -27,8 +27,8 @@ export function ZoomKeys({ onIn, onOut, onReset, names, end = null, className }:
   return (
     <span className={[styles.keys, className].filter(Boolean).join(' ')}>
       {keys.map(({ id, glyph, press }) => (
-        <button key={id} type="button" className={styles.key} data-zoom={id} aria-label={names[id]} disabled={end === id} onClick={() => press()}>
-          <span className={styles.face} aria-hidden="true">
+        <button key={id} type="button" className={`${styles.key} ring-host`} data-zoom={id} aria-label={names[id]} disabled={end === id} onClick={() => press()}>
+          <span className={`${styles.face} ring-box`} aria-hidden="true">
             {glyph}
           </span>
         </button>

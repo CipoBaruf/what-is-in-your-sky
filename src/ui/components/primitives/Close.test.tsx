@@ -59,6 +59,13 @@ describe('<Close> in its stylesheet', () => {
     expect(css).toMatch(/:hover[^{]*\{\s*background: var\(--hover-ground\);\s*color: var\(--fg\)/);
   });
 
+  it('FR-REV-9: wears the ring on its glyph, not on the --target hit box', () => {
+    render(<Close onClose={vi.fn()} label="Close the sheet" />);
+    const button = screen.getByRole('button', { name: 'Close the sheet' });
+    expect(button).toHaveClass('ring-host');
+    expect(button.firstElementChild).toHaveClass('ring-box');
+  });
+
   it('FR-CTRL-8: `danger` turns the × --danger on hover, and a plain close carries no such class', () => {
     expect(css).toMatch(/\.danger:is\(:hover, :active\)[^{]*> \.glyph \{\s*color: var\(--danger\)/);
     const { rerender } = render(<Close onClose={vi.fn()} danger label="Remove Bariloche" />);

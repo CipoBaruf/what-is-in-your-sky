@@ -106,6 +106,12 @@
     padding-bottom: var(--space-5);
     min-height: 0;
     overflow-y: auto;
+    /* R228 (FR-REV-9, D-1330): room for the ring at each side — `--ring-room`, and at the start an option's hanging
+       block too (FR-DS-12), a cell (`--control-pad`, which only primitives read) — given back as a negative margin, so the column stands where it stood; the block
+       paddings above are wider than the ring already. */
+    padding-inline: calc(var(--cell) + var(--ring-room)) var(--ring-room);
+    margin-inline: calc(-1 * (var(--cell) + var(--ring-room))) calc(-1 * var(--ring-room));
+    scroll-padding: var(--ring-room);
   }
 
   .page section {
