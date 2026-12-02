@@ -22,8 +22,8 @@ export type CloseProps = CloseOwnProps & Omit<ComponentProps<'button'>, keyof Cl
 export function Close({ onClose, label, danger = false, className, ...rest }: CloseProps) {
   const word = useContext(CloseNameContext);
   return (
-    <button type="button" className={[styles.close, danger ? styles.danger : undefined, className].filter(Boolean).join(' ')} aria-label={label ?? word} onClick={() => onClose()} {...rest}>
-      <span className={styles.glyph}>×</span>
+    <button type="button" className={[styles.close, "ring-host", danger ? styles.danger : undefined, className].filter(Boolean).join(' ')} aria-label={label ?? word} onClick={() => onClose()} {...rest}>
+      <span className={`${styles.glyph} ring-box`}>×</span>
     </button>
   );
 }

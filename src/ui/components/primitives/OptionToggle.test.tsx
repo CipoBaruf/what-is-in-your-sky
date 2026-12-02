@@ -97,6 +97,17 @@ describe('<OptionToggle> forms in its stylesheet (R206)', () => {
     expect(rule('.option:not([data-option]) + .option:not([data-option])')).toMatch(/margin-inline-start:\s*calc\(var\(--cell\) \/ 4\)/);
   });
 
+  it('FR-DS-12 as amended: the first option of a row hangs its padding into the gutter, so its word is on the column; a dense row keeps its ends', () => {
+    expect(rule('.option:not(.inRow):first-child')).toMatch(/margin-inline-start:\s*calc\(-1 \* var\(--control-pad\)\)/);
+  });
+
+  it('FR-REV-9: the ring is on the block, not on the hit box', () => {
+    render(<OptionToggle label="names" pressed={false} />);
+    const button = screen.getByRole('button', { name: 'names' });
+    expect(button).toHaveClass('ring-host');
+    expect(button.firstElementChild).toHaveClass('ring-box');
+  });
+
   it('FR-CTRL-17: disabled and on, the block keeps its shape', () => {
     expect(rule(`:is(button, summary):disabled:is([aria-pressed='true'], [aria-checked='true'])${boxes}`)).toMatch(/background:\s*var\(--hover-ground\)/);
   });

@@ -405,7 +405,7 @@
 | FR-DS-8 | `src/ui/components/guide/skychart/dome/palette.test.tsx`, `tests/styles/tokens.test.ts` |
 | FR-DS-10 | `tests/styles/tokens.test.ts` |
 | FR-DS-11 | `tests/styles/controls.test.ts` |
-| FR-DS-12 | `src/ui/components/primitives/SettingRow.test.tsx`, `src/ui/components/primitives/Stack.test.tsx`, `tests/e2e/rhythm.spec.ts` |
+| FR-DS-12 | `src/ui/components/primitives/OptionToggle.test.tsx`, `src/ui/components/primitives/SettingRow.test.tsx`, `src/ui/components/primitives/Stack.test.tsx`, `tests/e2e/rhythm.spec.ts` |
 | FR-DS-13 | `src/ui/components/primitives/manifest.test.ts` |
 | FR-DS-14 | `tests/docs/accuracy.test.ts` |
 | FR-FACT-1 | `src/lib/orbitHeight.test.ts`, `src/state/slices/elements.test.ts`, `src/ui/components/sky/facts/FactsGroup.test.tsx` |
@@ -609,8 +609,11 @@
 | FR-PUB-15 | `tests/docs/readme.test.ts` |
 | FR-PUB-16 | `tests/docs/public.test.ts` |
 | FR-REV-4 | `src/lib/nextPassStrip.test.ts`, `tests/e2e/live-strip.spec.ts` |
+| FR-REV-9 | `src/ui/components/primitives/Close.test.tsx`, `src/ui/components/primitives/Disclosure.test.tsx`, `src/ui/components/primitives/OptionToggle.test.tsx`, `src/ui/components/primitives/TextButton.test.tsx`, `src/ui/components/primitives/ZoomKeys.test.tsx`, `tests/e2e/focus.spec.ts` |
 | FR-REV-14 | `src/ui/components/live/NextPassStrip.test.tsx` |
 | FR-REV-15 | `tests/e2e/update-banner.spec.ts` |
+| FR-REV-16 | `src/ui/components/primitives/ZoomKeys.test.tsx` |
+| FR-REV-17 | `src/ui/components/primitives/Card.test.tsx` |
 | FR-ROUTE-1 | `src/ui/App.structure.test.tsx`, `tests/e2e/structure.spec.ts` |
 | FR-ROUTE-3 | `src/ui/App.wide.test.tsx`, `tests/e2e/structure.spec.ts` |
 | FR-SAT-1 | `src/data/catalog/catalog.test.ts` |

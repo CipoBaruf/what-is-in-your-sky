@@ -32,6 +32,14 @@ describe.each(THEMES)('<Disclosure> under data-theme=%s', (theme) => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('FR-REV-9: wears the ring on its line, not on the hit box', () => {
+    document.documentElement.setAttribute('data-theme', theme);
+    render(<Disclosure open={false} label="Tonight" onToggle={vi.fn()} />);
+    const button = screen.getByRole('button');
+    expect(button).toHaveClass('ring-host');
+    expect(button.firstElementChild).toHaveClass('ring-box');
+  });
+
   it('draws a count of none and no dot without a count', () => {
     document.documentElement.setAttribute('data-theme', theme);
     const { rerender } = render(<Disclosure open={false} onToggle={vi.fn()} label="Details" />);

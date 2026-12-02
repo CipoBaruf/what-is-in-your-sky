@@ -46,7 +46,7 @@ Every task updates the documents its change touches: `docs/sdd/map.md`, the refe
 Decision blocks (§16.2): R228 D-1332..D-1334, R229 D-1335..D-1337, R230 D-1338..D-1340, R231 D-1341..D-1343, R232 D-1344..D-1346, R233 D-1347..D-1349, R234 D-1350..D-1352,
 R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-1364, R239 D-1365..D-1367, R240 D-1368..D-1369, R241 D-1370..D-1372.
 
-- [ ] **R228 — The design system: option rows, the disabled edge, the ring**
+- [x] **R228 — The design system: option rows, the disabled edge, the ring**
   - **Lane:** ui
   - **Tier:** standard
   - **Turns:** 300

@@ -99,6 +99,13 @@
   min-block-size: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* R228 (FR-REV-9, D-1330): room for the ring on every edge — `--ring-room`, and at the start an option's hanging
+     block too (FR-DS-12), a cell (`--control-pad`, which only primitives read) — given back as a negative margin, so the column stands where it stood. */
+  padding: var(--ring-room);
+  padding-inline-start: calc(var(--cell) + var(--ring-room));
+  margin: calc(-1 * var(--ring-room));
+  margin-inline-start: calc(-1 * (var(--cell) + var(--ring-room)));
+  scroll-padding: var(--ring-room);
 }
 
 /* R216 (FR-NOW-1, D-1239): a group of the rail, its rows a group apart as the body's are. */

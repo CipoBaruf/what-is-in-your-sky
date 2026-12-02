@@ -16,16 +16,15 @@ import styles from './Card.module.css';
  * the same rule's `:where([data-card]:has(> button:focus-visible))` (D-704, D-719).
  *
  * R166 (FR-CLEAN-16): `emphasis` is the card as a page's main navigation — the
- * home's three doors on a desk: a control's frame (`--border-control`), a row
- * and two cells inside, and the frame in the accent on hover and focus, so the
- * box reads as a button. What the card holds keeps its own type.
+ * home's three doors on a desk: a row and two cells inside. R228 (FR-REV-17): a card that is
+ * one control has no frame, the raised ground under the pointer. What the card holds keeps its own type.
  */
 export interface CardOwnProps {
   /** The element: a pass's `article`, the next event's `section`, or the card as one `button` or `a`. */
   as?: 'article' | 'section' | 'button' | 'a';
   /** The frame's ink: the rule (a card among cards), or the accent (the phone's first card, FR-FIRST-4). */
   frame?: 'rule' | 'accent';
-  /** A link or button card that is a page's main navigation (FR-CLEAN-16, the home's doors on wide): framed as a control, padded a row by two cells, the frame in the accent on hover and focus. */
+  /** A link or button card that is a page's main navigation (FR-CLEAN-16, the home's doors on wide): padded a row by two cells; like every control card, no frame and the raised ground on hover (FR-REV-17). */
   emphasis?: boolean;
   children: ReactNode;
   /** Placement only — a grid area, a margin from the space scale (D-704). */

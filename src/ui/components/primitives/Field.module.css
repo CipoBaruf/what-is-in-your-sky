@@ -60,13 +60,13 @@
   box-shadow: 0 0 0 var(--hairline) var(--mark);
 }
 
-/* FR-CTRL-17: disabled, the same shape. */
+/* FR-CTRL-17 as amended (D-1330): disabled, the same shape, its edge dashed in `--fg-dim`. */
 .input:disabled {
   color: var(--fg-dim);
 }
 
 .input:disabled + .frame {
-  border-color: var(--rule);
+  border: var(--hairline) dashed var(--fg-dim);
 }
 
 .sized {

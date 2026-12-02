@@ -44,21 +44,21 @@
   padding-block: var(--space-2);
 }
 
-/* R166 (FR-CLEAN-16): `emphasis`, a page's main navigation (the home's doors on
-   a desk). A control's frame, at 3 : 1 (WCAG 1.4.11), a row and two cells
-   inside; on hover and focus the frame takes the accent, so the box reads as a
-   button. The focused link keeps its padding (the rule above is the plain card's). */
+/* R228 (FR-REV-17, V301-23; D-1330): a card that is one control has no frame — not the plain card's `--rule`,
+   not `emphasis`'s `--edge`, not the accent under the pointer: hover is the raised ground, as every pickable row
+   (FR-CTRL-15). A card that is no control keeps its `--rule` frame. */
+.control {
+  border: 0;
+}
+
+.control:is(:hover, :active) {
+  background: var(--hover-ground);
+}
+
+/* R166 (FR-CLEAN-16): `emphasis`, a page's main navigation (the home's doors on a desk): a row and two cells
+   inside. The focused link keeps its padding (the rule above is the plain card's). */
 .emphasis {
-  border: var(--border-control);
   padding: var(--space-3) calc(2 * var(--cell));
-}
-
-.emphasis.accent {
-  border-color: var(--accent);
-}
-
-.emphasis:is(:hover, :focus-visible) {
-  border-color: var(--accent);
 }
 
 .control.emphasis:focus-visible {

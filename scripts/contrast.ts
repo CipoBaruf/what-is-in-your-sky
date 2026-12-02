@@ -176,11 +176,13 @@ export function bandLightest(tokens: Map<string, string>): string {
 
 /**
  * FR-DS-10 (D-1225): the pairs the control tokens make — the words of what is
- * on, at text's 4.5 : 1, and a control's edge at WCAG 1.4.11's 3 : 1.
+ * on, at text's 4.5 : 1, and a control's edge at WCAG 1.4.11's 3 : 1. R228 (FR-CTRL-17 as amended,
+ * D-1330): a disabled control's dashed edge is `--fg-dim`, held at the same 3 : 1 on the ground in both themes.
  */
 export const CONTROL_PAIRS = [
   { fg: 'on-ink', bg: 'on-ground', min: 4.5 },
   { fg: 'control-edge', bg: 'bg', min: 3 },
+  { fg: 'fg-dim', bg: 'bg', min: 3 },
 ] as const;
 
 /** The colour a token ends at in one theme: an alias is followed through the sheet, a border to the colour it names last. */
