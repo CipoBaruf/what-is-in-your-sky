@@ -66,6 +66,7 @@ import type { HeaderPage } from '../../src/i18n/messages';
 import { decorations, rowCells, rowParts } from './cells';
 import { chipRows, contextRows, tapsRows } from './tonightRows';
 import { NextPassStrip } from '../../src/ui/components/live/NextPassStrip';
+import { STRIP_NAME_MAX_CH } from '../../src/lib/nextPassStrip';
 
 /** FR-COMP-4: a 390 px viewport at the default cell. */
 const BUDGET = 36;
@@ -796,19 +797,22 @@ describe.each(LOCALES)('FR-TONIGHT-4, FR-TONIGHT-7: the play and taps rows, the 
 });
 
 /**
- * R213 (FR-STRIP-1, FR-STRIP-3, G70, V30-32): what never gives on the strip's one row. The row is the box's width
+ * R213 (FR-STRIP-1, FR-STRIP-3, G70, V30-32) → R229: what never gives on the strip's two rows. The row is the box's width
  * less its half cell each side, the text at `--small`: the tag, its city and either button fit, so a phone never
  * shows the example unnamed.
  */
 describe.each(LOCALES)('FR-STRIP-1: the strip’s row in %s', (locale: Locale) => {
   const stripCells = (px: number): number => px / (CELL_ADVANCE_EM_MAX * BASE_FONT_PX) - 1;
 
-  it.each([true, false])('the tag, the city and the button fit at 390 px (live: %s)', (live) => {
+  it.each([true, false])('the tag, the city and the lead fit row 1, the clamped name and the button row 2, at 390 px (live: %s)', (live) => {
     const strip = createElement(NextPassStrip, { strip: { kind: 'next', pass }, t: pass.start.t - 3_600_000, timeZone: 'UTC', form: 'row', exampleCity: 'Salta', live, onWatch: noop, onLive: noop });
     render(createElement(I18nProvider, { locale, children: strip }));
     const named = `[${CATALOGS[locale].live.nextPass.example}] Salta`;
     expect(screen.getByTestId('strip-text').textContent?.startsWith(named)).toBe(true);
-    const button = within(screen.getByTestId('live-strip')).getByRole('button');
-    expect(named.length * (14 / 16) + 1 + rowCells(button, table)).toBeLessThanOrEqual(stripCells(390));
+    // R229 (D-1323, D-1335): two rows. Row 1 is the tag, the city and the lead; row 2 the name at its clamp and the button, which never give (the time gives whole).
+    const words = CATALOGS[locale].live.nextPass;
+    expect(`${named}${words.separator}${words.next}`.length * (14 / 16)).toBeLessThanOrEqual(stripCells(390));
+    const button = screen.getByTestId(live ? 'live-watch' : 'live-now');
+    expect(STRIP_NAME_MAX_CH * (14 / 16) + 1 + rowCells(button, table)).toBeLessThanOrEqual(stripCells(390));
   });
 });

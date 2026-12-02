@@ -226,7 +226,7 @@ export const live = {
       region: 'Next pass',
       example: 'example',
       /** R229 (FR-STRIP-7): the example city's link, named by its words first; it opens the place dialog. */
-      examplePlace: (city: string) => `[example] ${city}, set your place`,
+      examplePlace: (city: string) => `example ${city}, set your place`,
       separator: ' · ',
       next: 'Next',
       upNow: 'Up now',

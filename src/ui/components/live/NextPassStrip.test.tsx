@@ -91,7 +91,7 @@ describe('<NextPassStrip> (FR-STRIP-1)', () => {
   it('FR-STRIP-7: the example’s `[example] Salta` is one link that opens the place dialog; a place set has no link', () => {
     const onPlace = vi.fn();
     const { rerender } = render(element({ exampleCity: 'Salta', onPlace }));
-    const link = screen.getByRole('button', { name: '[example] Salta, set your place' });
+    const link = screen.getByRole('button', { name: 'example Salta, set your place' });
     expect(link).toHaveTextContent(/^\[example\] Salta$/);
     expect(link).toHaveAttribute('data-testid', 'strip-place');
     fireEvent.click(link);
@@ -162,7 +162,7 @@ describe('<NextPassStrip> (FR-STRIP-1)', () => {
   it('speaks Spanish (FR-I18N-2)', () => {
     const { rerender } = render(element({ exampleCity: 'Salta' }, 'es'));
     expect(rows()).toEqual(['[ejemplo] Salta · Próximo', `ISS · ${formatShortClock(pass.start.t, ZONE, 'es')} · en 1 h 10`]);
-    expect(screen.getByRole('button', { name: '[ejemplo] Salta, elegí tu lugar' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'ejemplo Salta, elegí tu lugar' })).toBeInTheDocument();
     expect(screen.getByTestId('live-watch')).toHaveTextContent(/^▶ ver$/);
     rerender(element({ strip: NONE, live: false }, 'es'));
     expect(line()).toHaveTextContent(/^Ningún pase visible en las próximas 24 h$/);

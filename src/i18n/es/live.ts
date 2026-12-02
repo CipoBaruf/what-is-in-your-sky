@@ -136,7 +136,7 @@ export const live: typeof EnLive = {
     nextPass: {
       region: 'Próximo pase',
       example: 'ejemplo',
-      examplePlace: (city) => `[ejemplo] ${city}, elegí tu lugar`,
+      examplePlace: (city) => `ejemplo ${city}, elegí tu lugar`,
       separator: ' · ',
       next: 'Próximo',
       upNow: 'Arriba ahora',
