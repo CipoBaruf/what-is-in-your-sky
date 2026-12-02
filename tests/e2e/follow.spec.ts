@@ -54,8 +54,10 @@ async function unasked(page: Page): Promise<void> {
   }, FOLLOW_ASKED_KEY);
 }
 
-/** The question's `[ allow ]` (FR-PHONE-17). */
-async function allowInQuestion(page: Page): Promise<void> {
+/** The question's `[ allow ]` (FR-PHONE-17), opened since v3.0.1 by a tap on the sky (FR-PHONE-17 as amended, D-1324). */
+async function allowInQuestion(page: Page, which: Which, sky: Locator): Promise<void> {
+  await expect(page.getByTestId('follow-ask')).toHaveCount(0);
+  await touchSky(page, which, sky);
   await page.getByTestId('follow-ask-allow').click();
   await expect(page.getByTestId('follow-ask')).toHaveCount(0);
 }
@@ -377,15 +379,15 @@ for (const size of SIZES) {
           await expect(w).toHaveAttribute('data-state', 'hand');
         });
 
-        /** FR-PHONE-2 as amended v2.14.2 (FR-PHONE-17): a saved grant — the question at load, one request inside its `[ allow ]`, following after; a touch asks nothing. */
-        test(`${which}: with a saved grant it asks in the question, once inside [ allow ], and follows; a touch asks nothing (FR-PHONE-17, FR-PHONE-2)`, async ({ page }) => {
+        /** FR-PHONE-2 as amended v2.14.2 (FR-PHONE-17): a saved grant — the question at the first tap, one request inside its `[ allow ]`, following after; a touch asks nothing. */
+        test(`${which}: with a saved grant the first tap opens the question, which asks once inside [ allow ], and follows; a touch asks nothing (FR-PHONE-17, FR-PHONE-2)`, async ({ page }) => {
           await stubOrientation(page, { answer: 'granted', readings: [aimedAt(200, 40)] });
           await unasked(page);
           const { root, sky } = await openPlain(page, which, locale, { followGranted: true });
           const control = shownBy(root, which);
           await expect(control).toHaveAttribute('aria-pressed', 'false');
           expect(await orientationAsks(page)).toBe(0);
-          await allowInQuestion(page);
+          await allowInQuestion(page, which, sky);
           await expect(control).toHaveAttribute('aria-pressed', 'true');
           expect(await orientationAsks(page)).toBe(1);
           const w = windowRoot(root);
@@ -401,8 +403,8 @@ for (const size of SIZES) {
         test(`${which}: a refusal in the question leaves it off with the line and clears the saved grant (FR-PHONE-17, FR-GYRO-3)`, async ({ page }) => {
           await stubOrientation(page, { answer: 'denied', readings: [aimedAt(200, 40)] });
           await unasked(page);
-          const { root } = await openPlain(page, which, locale, { followGranted: true });
-          await allowInQuestion(page);
+          const { root, sky } = await openPlain(page, which, locale, { followGranted: true });
+          await allowInQuestion(page, which, sky);
           await expect.poll(() => grantSaved(page)).toBeUndefined();
           expect(await orientationAsks(page)).toBe(1);
           const control = shownBy(root, which);

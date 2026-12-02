@@ -61,7 +61,9 @@ export function AskDialog({ question, yes, no, onYes, onNo, testId, yesTestId, n
   // After the effect above, so on close the document is no longer inert when the opener takes focus back.
   useOpenerFocus(first);
   return createPortal(
-    <div className={styles.overlay} data-testid={`${testId}-overlay`}>
+    // D-1340: a press on the backdrop keeps focus where it is; a tap that opens the dialog at its lift (D-1324) is
+    // followed by the browser's compatibility mousedown, which would otherwise land here and blur `[ allow ]`.
+    <div className={styles.overlay} data-testid={`${testId}-overlay`} onMouseDown={(event) => event.target === event.currentTarget && event.preventDefault()}>
       <div ref={root} role="dialog" aria-modal="true" aria-labelledby={questionId} className={styles.frame} data-testid={testId}>
         <p id={questionId} className={styles.question}>
           {question}

@@ -17,7 +17,10 @@ import { es } from '../../../i18n/es';
 import { I18nProvider } from '../../../i18n/useT';
 import type { Locale } from '../../../model';
 import { fireEvent } from '@testing-library/react';
+import { undoPhone, withPhone, type PhoneAnswer } from '../../../../tests/support/phone';
+import { resetOrientationAccess } from '../guide/skychart/window/orientationAccess';
 import { CORNERS, SkyViewChartSlot, SkyViewLayout, SLOT_ORDER, SLOT_RHYTHM, useChartSlot, type ChartSlotName, type SkyViewLayoutProps } from './SkyViewLayout';
+import { useFollow } from './useFollow';
 
 let media: MatchMediaStub | null = null;
 stubResizeObserver(390, 390);
@@ -172,6 +175,21 @@ describe('<SkyViewLayout> (FR-FLOW-4, D-842; FR-WIDE-1, FR-WIDE-5, D-1098)', () 
     media = stubMatchMedia(WIDE_PX);
     all();
     expect(screen.getByTestId('layout')).toHaveAttribute('data-shape', 'rail');
+  });
+
+  it('FR-CTRL-9 as amended (V301-22): the zoom keys are wide’s alone, and compact draws no zoom row in either shape', () => {
+    for (const [width, height] of [[COMPACT_PX, undefined], [844, 390]] as const) {
+      media = height === undefined ? stubMatchMedia(width) : stubMatchMedia(width, height);
+      all();
+      const layout = screen.getByTestId('layout');
+      expect(layout).toHaveAttribute('data-shape', 'full');
+      expect(layout.querySelector('[data-zoom-row]')).toBeNull();
+      cleanup();
+      media.restore();
+    }
+    media = stubMatchMedia(WIDE_PX);
+    all();
+    expect(screen.getByTestId('layout').querySelectorAll('[data-zoom-row]')).toHaveLength(1);
   });
 
   it('labels the rail’s view row `View` (`Vista`) on wide and not on compact (D-846)', () => {
@@ -377,6 +395,32 @@ describe('<SkyViewLayout> (FR-FLOW-4, D-842; FR-WIDE-1, FR-WIDE-5, D-1098)', () 
       media.restore();
       media = null;
     }
+  });
+
+  /** R230 (FR-PHONE-17 as amended, D-1324): compact's `onFirstTouch` is the hook's, and a tap's lift opens the question. */
+  it('FR-PHONE-17: on compact a drag opens nothing and the first tap opens the question, asking the system nothing', () => {
+    media = stubMatchMedia(COMPACT_PX);
+    sessionStorage.clear();
+    const request = vi.fn<() => Promise<PhoneAnswer>>().mockResolvedValue('granted');
+    withPhone(request);
+    function Page() {
+      const follow = useFollow(true);
+      return <SkyViewLayout data-testid="layout" onFirstTouch={follow.firstTouch} drawing={<div data-testid="box">{follow.asking ? 'asking' : 'sky'}</div>} />;
+    }
+    render(<Page />);
+    const box = screen.getByTestId('box');
+    expect(box).toHaveTextContent('sky');
+    fireEvent.pointerDown(box, { pointerId: 1, clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(box, { pointerId: 1, clientX: 160, clientY: 100 });
+    fireEvent.pointerUp(box, { pointerId: 1, clientX: 160, clientY: 100 });
+    expect(box).toHaveTextContent('sky');
+    fireEvent.pointerDown(box, { pointerId: 2, clientX: 100, clientY: 100 });
+    fireEvent.pointerUp(box, { pointerId: 2, clientX: 100, clientY: 100 });
+    expect(box).toHaveTextContent('asking');
+    expect(request).not.toHaveBeenCalled();
+    undoPhone();
+    resetOrientationAccess();
+    sessionStorage.clear();
   });
 });
 

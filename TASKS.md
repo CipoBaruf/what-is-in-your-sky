@@ -81,7 +81,7 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Out of scope:** the watch's pace (R235); the header and the day line (R232).
   - **Done when:** `live-strip.spec.ts` at 390 × 844 and 360 × 740, English and Spanish, idle and playing: the name's `scrollWidth ≤ clientWidth`, two line boxes, the rise time visible; a tap on the city opens the dialog; `nextPassStrip.test.ts`'s faint case; `npm run check` green.
 
-- [ ] **R230 — No question on opening**
+- [x] **R230 — No question on opening** — `SkyViewLayout.tsx` already listened on the full form, so only its comment changed; `Live.test.tsx` and `PassDetail.test.tsx` (tests, not the sources) now tap the sky before answering (D-1339); `AskDialog`'s backdrop keeps focus on `[ allow ]` after the opening tap (D-1340).
   - **Lane:** window
   - **Tier:** standard
   - **Turns:** 300

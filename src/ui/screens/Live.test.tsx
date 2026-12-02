@@ -1948,6 +1948,12 @@ describe('<LivePage>', () => {
     const unasked = (): void => {
       window.sessionStorage.removeItem(FOLLOW_ASKED_KEY);
     };
+    // R230 (FR-PHONE-17 as amended, D-1324): a tap on the sky, whose lift opens the question on compact.
+    const tapSky = (): void => {
+      const sky = screen.getByTestId('sky-chart');
+      fireEvent.pointerDown(sky, { pointerId: 1, pointerType: 'touch', clientX: 100, clientY: 100 });
+      fireEvent.pointerUp(sky, { pointerId: 1, pointerType: 'touch', clientX: 100, clientY: 100 });
+    };
     beforeEach(() => {
       resetOrientationAccess();
       window.sessionStorage.setItem(FOLLOW_ASKED_KEY, '1');
@@ -2220,7 +2226,7 @@ describe('<LivePage>', () => {
       expect(screen.queryByTestId('sky-corner-readout')).toBeNull();
     });
 
-    it('where nothing is asked, the first reading with a north opens the question; not now leaves the page as it opened (FR-PHONE-17, V214-43)', () => {
+    it('where nothing is asked, the first reading with a north opens nothing and the first tap on the sky opens the question; not now leaves the page as it opened (FR-PHONE-17 as amended, D-1324)', () => {
       withPhone();
       withSky([later, tomorrow]);
       media = stubMatchMedia(390, 844);
@@ -2237,6 +2243,8 @@ describe('<LivePage>', () => {
       });
       expect(screen.queryByTestId('follow-ask')).toBeNull();
       reading(90, 30);
+      expect(screen.queryByTestId('follow-ask')).toBeNull();
+      tapSky();
       const dialog = screen.getByTestId('follow-ask');
       expect(dialog).toHaveAttribute('role', 'dialog');
       expect(dialog).toHaveTextContent(en.sheet.followAsk.question);
@@ -2252,7 +2260,7 @@ describe('<LivePage>', () => {
       expect(screen.getByTestId('live-follow-control')).toHaveAttribute('aria-pressed', 'false');
     });
 
-    it('with a saved grant on iOS asks at load in the question, inside [ allow ], and follows; the first touch asks nothing (FR-PHONE-17, FR-PHONE-2)', async () => {
+    it('with a saved grant on iOS shows nothing at load; the first tap opens the question, asks inside [ allow ] and follows; the next touch asks nothing (FR-PHONE-17 as amended, FR-PHONE-2)', async () => {
       const requestPermission = vi.fn<() => Promise<'granted' | 'denied'>>().mockResolvedValue('granted');
       withPhone(requestPermission);
       withSky();
@@ -2263,6 +2271,8 @@ describe('<LivePage>', () => {
       });
       unasked();
       render(<LivePage link={null} />);
+      expect(screen.queryByTestId('follow-ask')).toBeNull();
+      tapSky();
       expect(requestPermission).not.toHaveBeenCalled();
       expect(screen.getByTestId('follow-ask')).toBeInTheDocument();
       fireEvent.click(screen.getByTestId('follow-ask-allow'));
@@ -2292,6 +2302,7 @@ describe('<LivePage>', () => {
       const { container } = render(<LivePage link={null} />);
       const overlay = container.querySelector('[data-slot="overlay"]') as HTMLElement;
       const sky = screen.getByTestId('sky-chart');
+      tapSky();
       fireEvent.click(screen.getByTestId('follow-ask-allow'));
       await flush();
       expect(screen.queryByTestId('follow-ask')).toBeNull();
