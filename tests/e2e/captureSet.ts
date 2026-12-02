@@ -355,7 +355,7 @@ export const SCREENS: readonly CaptureScreen[] = [
     name: 'live-strip-watch',
     touch: true,
     widths: [390],
-    what: "`live-tonight`'s phone with `▶ watch` pressed (FR-STRIP-1 as amended, FR-STRIP-6, US-67 AC3, R229, D-1323): the pass playing, the strip in two rows at the foot of the box — the place and `Next` over the name whole, its rise time and its countdown — with `● back to live` in `▶ watch`'s place, and `[ follow ]`, `[ controls ]` and the hint a row higher over it.",
+    what: "`live-tonight`'s phone with `▶ watch` pressed (FR-STRIP-1 as amended, FR-STRIP-6, US-67 AC3, R229, D-1323, D-1336): shot under reduced motion, so the watch lands paused at the pass's start (`live-play` not playing), the strip in two rows at the foot of the box — the place and `Next` over the name whole, its rise time and its countdown — with `● back to live` in `▶ watch`'s place, and `[ follow ]`, `[ controls ]` and the hint a row higher over it.",
   },
   {
     name: 'live-sheet',
