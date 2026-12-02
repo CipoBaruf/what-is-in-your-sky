@@ -357,10 +357,11 @@ describe('<LivePage>', () => {
     await act(async () => {
       await Promise.resolve();
     });
-    const moonLine = container.querySelector('[data-testid="chart-legend"] [data-body="moon"]');
-    if (moonLine !== null) expect(moonLine).toHaveTextContent(`${String(Math.round(expected.moon.illuminatedFraction * 100))} %`);
+    // R233 (FR-REV-2, D-1326): the legend's one form lists the Moon and the Sun at every altitude, as Up now rows.
+    expect(expected.sun.altDeg).toBeLessThan(0);
+    expect(container.querySelector('[data-testid="chart-legend"] [data-body="moon"]')?.textContent).toMatch(/^Moon[NESW]{1,3}\d+° (up|below)$/);
     // R45 (FR-DOME-6 as amended): the Sun is a legend line, not a caption in the drawing; FR-DARK-4: and no glow.
-    expect(container.querySelector('[data-testid="chart-legend"] [data-body="sun"]') !== null).toBe(expected.sun.altDeg > -18 && expected.sun.altDeg < 0);
+    expect(container.querySelector('[data-testid="chart-legend"] [data-body="sun"]')?.textContent).toMatch(/^Sun[NESW]{1,3}\d+° below$/);
     expect(figure.querySelector('[data-anchor="sun"]')).toBeNull();
     expect(await axe(container)).toHaveNoViolations();
     // R77 (FR-WATCH-4) → R144 (FR-TONIGHT-6): the stripe is wide's; the compact page has the track in both states.
@@ -2352,16 +2353,15 @@ describe('<LivePage>', () => {
     await act(async () => {
       await Promise.resolve();
     });
-    // R45 (FR-LEG-1): the reason is a legend row; the drawing carries the dimmed position and the row's key.
+    // R45 (FR-LEG-1): the drawing carries the dimmed position and its key.
     // R132 (D-842): the legend is the layout's `list` slot's, not the dome row's.
     const legend = screen.getByTestId('chart-legend');
     // R150 (FR-GYRO-10): on compact the list is the sheet's satellites, under the actions.
     expect(legend.closest('[data-testid="live-satellites"]')).not.toBeNull();
-    expect(within(legend).getByText('Envisat · in shadow')).toBeInTheDocument();
-    const tiangongKey = within(legend).getByText('Tiangong · too faint').closest('button')?.getAttribute('data-key');
-    expect(tiangongKey).toMatch(/^[A-Z]$/);
+    // R233 (FR-REV-2, D-1326): the legend is Up now alone, and a hidden object is not a visible satellite, so it has no row.
+    expect(within(legend).queryByText(/Envisat|Tiangong/)).toBeNull();
     expect(container.querySelectorAll('[data-marker="hidden"]')).toHaveLength(2);
-    expect(container.querySelector('[data-hidden-id="hidden-3"] [data-anchor="key"]')?.textContent).toBe(tiangongKey);
+    expect(container.querySelector('[data-hidden-id="hidden-3"] [data-anchor="key"]')?.textContent).toMatch(/^[A-Z]$/);
     expect(container.querySelector('[data-hidden-id="hidden-3"]')?.textContent).not.toContain('Tiangong');
     expect(container.querySelector(`[data-hidden-id="hidden-${String(pass.noradId)}"]`)).toBeNull();
     // Remembered (FR-LIVE-6 "off by default and remembered").
