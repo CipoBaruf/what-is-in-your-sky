@@ -76,7 +76,7 @@ async function dragSky(page: Page, root: Locator): Promise<void> {
 async function openedUnasked(page: Page, root: Locator, request: boolean): Promise<void> {
   await expect(control(root)).toBeAttached({ timeout: 30_000 });
   if (!request) await readingsPass(page);
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(question(page)).toHaveCount(0);
 }
 
 for (const locale of ['en', 'es'] as const) {
@@ -90,7 +90,7 @@ for (const locale of ['en', 'es'] as const) {
         const root = await openPage(page, which, locale);
         await openedUnasked(page, root, true);
         await dragSky(page, root);
-        await expect(page.getByRole('dialog')).toHaveCount(0);
+        await expect(question(page)).toHaveCount(0);
         expect(await orientationAsks(page)).toBe(0);
         await tapSky(page, root);
         const shown = page.getByRole('dialog', { name: words.question });
@@ -132,9 +132,9 @@ for (const locale of ['en', 'es'] as const) {
       await control(root).click();
       await expect(control(root)).toHaveAttribute('aria-pressed', 'true');
       expect(await orientationAsks(page)).toBe(1);
-      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await expect(question(page)).toHaveCount(0);
       await tapSky(page, root);
-      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await expect(question(page)).toHaveCount(0);
       expect(await orientationAsks(page)).toBe(1);
     });
 

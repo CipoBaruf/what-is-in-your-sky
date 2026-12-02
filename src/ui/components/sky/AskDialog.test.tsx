@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { AskDialog } from './AskDialog';
 
@@ -11,6 +11,13 @@ describe('<AskDialog> (FR-CTRL-16, FR-CTRL-17)', () => {
     render(<AskDialog question="Follow?" yes="Yes" no="No" onYes={vi.fn()} onNo={vi.fn()} testId="ask" yesTestId="ask-yes" noTestId="ask-no" />);
     expect(screen.getByTestId('ask-yes').className).toMatch(/accent/);
     expect(screen.getByTestId('ask-no').className).not.toMatch(/accent/);
+    expect(screen.getByTestId('ask-yes')).toHaveFocus();
+  });
+
+  it('FR-PHONE-17 (D-1340): a press on the backdrop keeps focus on the first answer; one on the frame is the browser’s', () => {
+    render(<AskDialog question="Follow?" yes="Yes" no="No" onYes={vi.fn()} onNo={vi.fn()} testId="ask" yesTestId="ask-yes" noTestId="ask-no" />);
+    expect(fireEvent.mouseDown(screen.getByTestId('ask-overlay'))).toBe(false);
+    expect(fireEvent.mouseDown(screen.getByTestId('ask'))).toBe(true);
     expect(screen.getByTestId('ask-yes')).toHaveFocus();
   });
 
