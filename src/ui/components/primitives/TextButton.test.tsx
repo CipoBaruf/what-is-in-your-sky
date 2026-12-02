@@ -231,6 +231,26 @@ describe('<TextButton> forms in its stylesheet (R206)', () => {
     expect(rule('.buttonBox')).toMatch(/margin-block:\s*calc\(var\(--control-h\) \/ -2\)/);
   });
 
+  it('FR-REV-9: a boxed form wears the ring on its box, a link and a bare glyph on themselves', () => {
+    render(
+      <>
+        <TextButton label="boxed" onClick={() => undefined} />
+        <TextButton label="on" pressed onClick={() => undefined} />
+        <TextButton label="retry" link onClick={() => undefined} />
+        <TextButton label="▶" bare onClick={() => undefined} />
+      </>,
+    );
+    for (const name of ['boxed', 'on']) {
+      const button = screen.getByRole('button', { name });
+      expect(button).toHaveClass('ring-host');
+      expect(button.firstElementChild).toHaveClass('ring-box');
+    }
+    for (const name of ['retry', '▶']) expect(screen.getByRole('button', { name })).not.toHaveClass('ring-host');
+    const global = readFileSync('src/ui/styles/global.css', 'utf8');
+    expect(global).toMatch(/\.ring-host:focus-visible \{\s*outline: none;\s*\}/);
+    expect(global).toMatch(/\.ring-host:focus-visible > \.ring-box \{\s*outline: var\(--focus-ring\) solid var\(--accent\);\s*outline-offset: var\(--focus-offset\);\s*\}/);
+  });
+
   it('FR-CTRL-1: hover and press lay the raised ground and the dim edge; the primary form’s edge is the mark', () => {
     const hover = rule('.textButton:is(:hover, :active):not(:disabled) > .buttonBox');
     expect(hover).toMatch(/background:\s*var\(--hover-ground\)/);
@@ -266,10 +286,11 @@ describe('<TextButton> forms in its stylesheet (R206)', () => {
     expect(rule('.summary.busy')).toMatch(/cursor:\s*default/);
   });
 
-  it('FR-CTRL-17: disabled keeps the shape, dim words in the rule’s edge, and no hover; the ring is the global one', () => {
+  it('FR-CTRL-17 as amended: disabled keeps the shape, dim words in a dashed --fg-dim edge, and no hover; the ring is the global one', () => {
     const disabled = rule('.textButton:disabled > .buttonBox');
     expect(disabled).toMatch(/color:\s*var\(--fg-dim\)/);
-    expect(disabled).toMatch(/border-color:\s*var\(--rule\)/);
+    expect(disabled).toMatch(/border:\s*var\(--hairline\) dashed var\(--fg-dim\)/);
+    expect(rule('.boxedNote:disabled')).toMatch(/border:\s*var\(--hairline\) dashed var\(--fg-dim\)/);
     for (const [selector] of css.matchAll(/[^{}]*:hover[^{}]*(?=\{)/g)) expect(selector).toContain(':not(:disabled)');
     expect(css).not.toMatch(/outline/);
   });
