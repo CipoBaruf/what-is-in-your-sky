@@ -61,7 +61,7 @@ describe('<Legend>: Up now, its one form (FR-NOW-2, FR-REV-2; D-1239, D-1326)', 
   const upLegend = (listed: LegendRow[], locale: 'en' | 'es' = 'en', lines: BodyLine[] = bodies) =>
     render(
       <I18nProvider locale={locale}>
-        <Legend rows={listed} bodies={lines} timeZone={null} highlightedPassId={null} onActivate={noop} onFocusRow={noop} />
+        <Legend rows={listed} bodies={lines} highlightedPassId={null} onActivate={noop} onFocusRow={noop} />
       </I18nProvider>,
     );
   const lineText = (el: Element): string[] => [...el.querySelectorAll('[class*="name"], [class*="point"], [class*="height"]')].map((cell) => cell.textContent);

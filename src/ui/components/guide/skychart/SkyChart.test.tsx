@@ -20,7 +20,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { goldenPassFixture } from '../../../../../tests/support/catalogFixtures';
 import type { Observer } from '../../../../model';
 import { appStore } from '../../../../state';
-import { en } from '../../../../i18n/en';
 import { MOON_FIXTURE } from '../../../../../tests/support/moonFixtures';
 import { stubMatchMedia, WIDE_PX } from '../../../../../tests/support/matchMedia';
 import { resetOrientationAccess } from './window/orientationAccess';
@@ -485,7 +484,7 @@ describe('the offered views, the page’s own view and the pinch handoff (R160)'
 });
 
 describe('the Sun (FR-DARK-2, FR-DARK-4)', () => {
-  it('is a dot while it is up and never a glow, and keeps its legend line through twilight', () => {
+  it('is a dot while it is up and never a glow, and keeps its legend line below the horizon', () => {
     const sun = { t: MOON_FIXTURE.t, azDeg: 285, altDeg: -8 };
     act(() => {
       appStore.getState().setChartView('polar');
@@ -499,22 +498,14 @@ describe('the Sun (FR-DARK-2, FR-DARK-4)', () => {
   });
 });
 
-describe('the legend’s Moon line (FR-MOON-3 as amended v2.0)', () => {
-  /**
-   * R77 (FR-WATCH-3, FR-MOON-3 as amended v2.0): the phase and the illumination are the *compact* live page's,
-   * which is the only caller of `moonPhase`. FR-MOON-3 leaves the Now panel and the wide live page unchanged,
-   * and the sky screen's own legend with them, so the plain line is what every other legend draws.
-   */
-  it('carries the Moon phase only where the page asks for it', () => {
-    const sun = { t: MOON_FIXTURE.t, azDeg: 285, altDeg: -8 };
-    const lit = render(<SkyChart passes={[pass]} observer={observer} highlightedPassId={pass.id} sun={sun} moon={MOON_FIXTURE} moonPhase />);
-    const litLine = within(lit.container).getByTestId('chart-legend').querySelector('[data-body="moon"]');
-    expect(litLine).toHaveTextContent(`Moon ${en.moon.phase.waningGibbous}, 72 %`);
-
-    const plain = render(<SkyChart passes={[pass]} observer={observer} highlightedPassId={pass.id} sun={sun} moon={MOON_FIXTURE} />);
-    const plainLine = within(plain.container).getByTestId('chart-legend').querySelector('[data-body="moon"]');
-    expect(plainLine).not.toHaveTextContent('72 %');
-    expect(plainLine).not.toHaveTextContent(en.moon.phase.waningGibbous);
-    expect(plainLine?.textContent).toMatch(/Moon · az /);
+describe('the legend’s Sun and Moon (FR-REV-2, D-1326)', () => {
+  it('FR-REV-2: lists both at every altitude, the Sun at −30° and the Moon below the horizon, in the one form', () => {
+    const sun = { t: MOON_FIXTURE.t, azDeg: 285, altDeg: -30 };
+    const moon = { ...MOON_FIXTURE, elDeg: -20 };
+    const { container } = render(<SkyChart passes={[pass]} observer={observer} highlightedPassId={pass.id} sun={sun} moon={moon} />);
+    const legend = within(container).getByTestId('chart-legend');
+    expect(legend.querySelector('[data-body="sun"]')?.textContent).toBe('SunWNW30° below');
+    expect(legend.querySelector('[data-body="moon"]')?.textContent).toMatch(/^Moon[A-Z]{1,3}20° below$/);
+    expect(legend.textContent).not.toMatch(/az |alt /);
   });
 });
