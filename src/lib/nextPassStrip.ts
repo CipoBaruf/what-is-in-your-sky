@@ -24,7 +24,10 @@ type FaintFacts = Pick<Pass, 'id' | 'noradId' | 'peakMagnitude' | 'moonGlare'>;
 
 /**
  * FR-REV-4: with `faint`, a faint pass is skipped unless the faint ones are shown, so the strip never offers a pass
- * the list hides. The list's other two exemptions (the next-event pass, the open pass) are not the strip's to read.
+ * the list hides. The list's other two exemptions (the next-event pass, the open pass) are not the strip's to read:
+ * exempting the next-event pass would make the strip name the first pass whatever its figures, which FR-REV-4's
+ * verification rules out. So a faint pass the list shows at its head only as the next-event pass (FR-FAINT-1) is
+ * one the strip skips; D-1323's "never disagree" holds for every other pass (see sdd-run/R229.fix.md).
  */
 export function nextPassStrip<P extends PassTimes & Partial<FaintFacts>>({
   passes,

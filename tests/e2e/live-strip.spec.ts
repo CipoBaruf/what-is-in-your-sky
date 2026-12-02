@@ -210,9 +210,11 @@ for (const viewport of PHONES) {
 test.describe('R229 at 390 × 844', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-  test('FR-REV-4, D-1323: the strip skips the faint pass the list hides; a name past the clamp ends in an ellipsis at 14 cells', async ({ page }) => {
+  test('FR-REV-4, D-1323: the strip skips a faint pass; a name past the clamp ends in an ellipsis at 14 cells', async ({ page }) => {
     await openLive(page, { at: DAWN, zoned: true });
     const name = page.getByTestId('strip-name');
+    // `Titan 4B R/B` (+4.5, 09:04) rises first and is faint, so the strip names the next bright pass. The list still
+    // shows Titan, untagged, as FR-FAINT-1's next-event pass: FR-REV-4 and that exemption part here (R229.fix.md).
     await expect(name).toHaveText('SL-16 R/B (Cosmos 2369)');
     const cut = await name.evaluate((el) => {
       const probe = document.createElement('span');
