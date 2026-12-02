@@ -159,13 +159,14 @@ for (const locale of LOCALES) {
           expect(await scrolls(page), 'the page scrolls').toBe(false);
           test.info().annotations.push({ type: 'chart-box', description: `${locale} ${view} ${String(width)}×${String(height)}: ${String(Math.round(chart.x))},${String(Math.round(chart.y))} ${String(Math.round(chart.width))}×${String(Math.round(chart.height))}` });
 
-          // FR-STRIP-1: nothing visible is up at the seed's instant, so the strip offers the pass, one text row at the box's foot.
+          // FR-STRIP-1: nothing visible is up at the seed's instant, so the strip offers the pass at the box's foot —
+          // since R229 two text rows (D-1323).
           await expect(page.getByTestId('live-strip')).toHaveAttribute('data-kind', 'next');
           const strip = await box(page, 'live-strip');
           expect(strip.x).toBeGreaterThanOrEqual(0);
           expect(strip.x + strip.width).toBeLessThanOrEqual(width + 0.5);
           expect(strip.y + strip.height).toBeLessThanOrEqual(height + 0.5);
-          expect(strip.height, 'one text row').toBeLessThanOrEqual(25);
+          expect(strip.height, 'two text rows').toBeLessThanOrEqual(50);
           // FR-FULL-3: with the sheet closed, the head, the button and the hint cover at most FULL_OVERLAY_MAX_SHARE.
           await expect(page.getByTestId('live-sheet')).toHaveAttribute('data-open', 'false');
           const parts = [await box(page, 'live-head'), await box(page, 'live-controls')];
