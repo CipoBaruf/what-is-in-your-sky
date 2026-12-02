@@ -25,6 +25,13 @@
   margin-inline-start: calc(var(--cell) / 4);
 }
 
+/* R228 (FR-DS-12 as amended, V301-16; D-1330): the first option of a row — alone, a layer row's first, a
+   group's first after no prefix — puts its word on the column, whether it is on or off: the block of one
+   that is on hangs `--control-pad` into the gutter. A dense row keeps its own ends (below). */
+.option:not(.inRow):first-child {
+  margin-inline-start: calc(-1 * var(--control-pad));
+}
+
 .optionBox,
 .denseBox {
   display: inline-block;

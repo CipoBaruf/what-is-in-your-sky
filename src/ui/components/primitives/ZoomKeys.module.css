@@ -36,9 +36,16 @@
 
 .key:is(:hover, :active):not(:disabled) > .face {
   background: var(--hover-ground);
+  border-color: var(--fg-dim);
 }
 
-/* FR-CTRL-17: at an end of the range the key keeps its shape. */
+/* FR-CTRL-17, FR-REV-16 (D-1330): at an end of the range the key keeps its shape, its edges `TextButton`'s
+   disabled ones — dashed in `--fg-dim` — and no hover. A face shares its end edge with the next key's start. */
 .key:disabled {
   color: var(--fg-dim);
+}
+
+.key:disabled > .face {
+  border-style: dashed;
+  border-color: var(--fg-dim);
 }

@@ -76,6 +76,8 @@ export function TextButton({ label, tone, pressed, busy = false, inline = false,
   const boxClass = pressed !== undefined ? optionStyles.optionBox : bare || link ? undefined : styles.buttonBox;
   const classes = [
     root,
+    // FR-REV-9 (D-1330): a boxed form wears the ring on its box (global.css `ring-host`, `ring-box`).
+    boxClass === undefined ? undefined : "ring-host",
     tone === undefined ? undefined : TONE[tone],
     inline || link ? 'inline-control' : undefined,
     inline || link ? styles.inline : undefined,
@@ -102,7 +104,7 @@ export function TextButton({ label, tone, pressed, busy = false, inline = false,
   ) : boxClass === undefined ? (
     words
   ) : (
-    <span className={boxClass}>{words}</span>
+    <span className={`${boxClass} ring-box`}>{words}</span>
   );
   // D-1256: busy is not `disabled`, which would dim the box and drop the focus; the press is swallowed instead, so a summary toggles nothing.
   const running = busy ? { 'data-motion': still ? 'reduce' : undefined, 'aria-busy': true, 'aria-disabled': true, onClick: (event: MouseEvent) => event.preventDefault() } : {};

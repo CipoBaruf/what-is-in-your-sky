@@ -184,6 +184,19 @@ p {
   outline: none;
 }
 
+/* R228 (FR-REV-9, D-1330): a primitive whose hit box holds a drawn box (`TextButton`'s box, an option's block,
+   `Disclosure`'s line, `Close`'s glyph, a zoom key's face) marks the two `ring-host` and `ring-box`, and the same
+   ring moves from the hit box to the drawn box, `--focus-offset` out from what the eye takes for the control.
+   It cannot reach a drawn box a primitive does not mark. */
+.ring-host:focus-visible {
+  outline: none;
+}
+
+.ring-host:focus-visible > .ring-box {
+  outline: var(--focus-ring) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
+
 /* v2.14.1 (FR-WIDE-14, V214-31; D-1141): a focused field draws one line — its own border in the ring's colour, and
    no ring round it. The ring above, two px out from the field's hairline border, read as a double line. Buttons,
    links and every other control keep the ring (D-704). No module restates this; `tokens.test.ts` holds the accent

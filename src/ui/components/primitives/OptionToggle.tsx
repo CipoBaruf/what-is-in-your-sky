@@ -38,11 +38,11 @@ export type OptionToggleProps = OptionToggleOwnProps & Omit<ComponentProps<'butt
 export function OptionToggle({ label, pressed, onPress, value, alone: _alone, inline = false, target = true, className, ...rest }: OptionToggleProps) {
   // R134 (FR-FLOW-11, D-851): a 44 px hit area at least, unless the caller's row is a `.target-row` (`ToggleGroup`'s `dense`), which passes `target={false}`.
   void _alone;
-  const classes = [styles.option, target ? 'target' : styles.inRow, inline ? 'inline-control' : undefined, inline ? styles.inline : undefined, className].filter(Boolean).join(' ');
+  const classes = [styles.option, "ring-host", target ? 'target' : styles.inRow, inline ? 'inline-control' : undefined, inline ? styles.inline : undefined, className].filter(Boolean).join(' ');
   const state = rest.role === 'radio' ? { 'aria-checked': pressed } : { 'aria-pressed': pressed };
   return (
     <button type="button" className={classes} {...state} {...(value === undefined ? {} : { 'data-option': value })} onClick={onPress} {...rest}>
-      <span className={target ? styles.optionBox : styles.denseBox}>{label}</span>
+      <span className={`${target ? styles.optionBox : styles.denseBox} ring-box`}>{label}</span>
     </button>
   );
 }

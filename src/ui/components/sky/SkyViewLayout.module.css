@@ -196,6 +196,13 @@
   overflow-x: hidden;
   overflow-y: auto;
   position: relative;
+  /* R228 (FR-REV-9, D-1330): room for the ring on every edge — `--ring-room`, and at the start an option's hanging
+     block too (FR-DS-12) — given back as a negative margin, so the column stands where it stood. */
+  padding: var(--ring-room);
+  padding-inline-start: calc(var(--control-pad) + var(--ring-room));
+  margin: calc(-1 * var(--ring-room));
+  margin-inline-start: calc(-1 * (var(--control-pad) + var(--ring-room)));
+  scroll-padding: var(--ring-room);
 }
 
 .rail > * {
