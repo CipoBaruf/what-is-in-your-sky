@@ -24,7 +24,8 @@ describe('FR-SDD-6: ids.md', () => {
     expect(index.get('R192')?.path).toBe('docs/sdd/phases/v2.14.2/tasks.md');
     expect(index.get('R193')?.path).toBe('docs/sdd/phases/v2.15/tasks.md');
     expect(index.get('R198')?.path).toBe('docs/sdd/phases/v2.16/tasks.md');
-    expect(index.get('R206')?.path).toBe('TASKS.md');
+    expect(index.get('R206')?.path).toBe('docs/sdd/phases/v3.0/tasks.md');
+    expect(index.get('R228')?.path).toBe('TASKS.md');
     expect(index.get('R182')?.path).toBe('docs/sdd/phases/v2.14/tasks.md');
     expect(index.get('SPEC §4.47')?.path).toBe('docs/sdd/phases/v2.5/spec.md');
     expect(index.get('PLAN §16.4')).toMatchObject({ path: 'docs/sdd/reference/delivery.md', anchor: '164-scriptssdd-runts' });
