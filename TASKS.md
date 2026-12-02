@@ -40,7 +40,7 @@ Each phase's header rows (status, inputs, scope) are in [`docs/sdd/reference/bre
 ## v3.0.1 tasks
 
 Cut 2026-12-02 from the phase folder `docs/sdd/phases/v3.0.1/` (`spec.md` Phase 2z.1; `plan.md` §2.56, §8.23, §9.20, §16.39).
-Spec Phase 2z.1, "the sky first, reviewed": the owner's design review of 3.0.0 on a phone, with the desk captured after; each finding the smallest change that meets 3.0's own rule, or an amendment where the rule was wrong (V301-1..V301-21).
+Spec Phase 2z.1, "the sky first, reviewed": the owner's design review of 3.0.0 on a phone, with the desk captured after; each finding the smallest change that meets 3.0's own rule, or an amendment where the rule was wrong (V301-1..V301-23; the controls addendum's V301-22..V301-23 and D-1373 fold into R228, R230, R231 and R239).
 Delivery is PLAN §16.39: fourteen tasks in six waves, the design system beside the two blockers in wave 1 (D-1322), every task on Opus but R240 on Sonnet, every task `Gate: auto` and merged by the driver; 3.0.0 is never tagged, and the tag `v3.0.1` and the deploy are the owner's.
 Every task updates the documents its change touches: `docs/sdd/map.md`, the reference pages, `docs/sdd/gotchas.md` for a new trap, both catalogs (D-1243).
 Decision blocks (§16.2): R228 D-1332..D-1334, R229 D-1335..D-1337, R230 D-1338..D-1340, R231 D-1341..D-1343, R232 D-1344..D-1346, R233 D-1347..D-1349, R234 D-1350..D-1352,
@@ -54,10 +54,10 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Review:** opus
   - **Gate:** auto
   - **Depends on:** —
-  - **Reads:** FR-DS-12, FR-CTRL-17, FR-REV-9, FR-DS-13, FR-DS-14; D-1322, D-1330
-  - **Goal:** on every page an option row's first word sits on the column, a disabled control has a dashed `--fg-dim` edge that shows on the night ground, and a focused control's ring is on its drawn box and never clipped by a scroller; the gallery shows all three in both themes.
-  - **Satisfies:** FR-DS-12 as amended, FR-CTRL-17 as amended, FR-REV-9
-  - **Scope:** `primitives/{OptionToggle,ToggleGroup,TextButton,Field}.*` (the first option's negative margin, the disabled edge, the ring moved to the inner box), `tokens.css` (`--ring-room`), `global.css`'s focus rule, `ControlsSheet.module.css` and the rail's scroller (`scroll-padding` and block padding of `--ring-room`), `dev/primitives.*`, `scripts/contrast.ts` (`--fg-dim` on `--bg`), D-1330.
+  - **Reads:** FR-DS-12, FR-CTRL-17, FR-REV-9, FR-REV-16, FR-REV-17, FR-DS-13, FR-DS-14; D-1322, D-1330
+  - **Goal:** on every page an option row's first word sits on the column, a disabled control has a dashed `--fg-dim` edge that shows on the night ground, and a focused control's ring is on its drawn box and never clipped by a scroller; the zoom keys hover and disable as a button does and `Card` has no frame; the gallery shows each in both themes.
+  - **Satisfies:** FR-DS-12 as amended, FR-CTRL-17 as amended, FR-REV-9's primitives and scrollers, FR-REV-16, FR-REV-17
+  - **Scope:** `primitives/{OptionToggle,ToggleGroup,TextButton,Field,Disclosure,Close,ZoomKeys,Card}.*` (the first option's negative margin, the disabled edge, the ring moved to the inner box, `ZoomKeys`' hover and disabled edges, `Card`'s frame gone), `tokens.css` (`--ring-room`), `global.css`'s focus rule, `ControlsSheet.module.css`, the rail's and the settings page's scrollers (`scroll-padding` and padding of `--ring-room` on every edge), `dev/primitives.*`, `scripts/contrast.ts` (`--fg-dim` on `--bg`), D-1330.
     `rhythm.spec.ts` measures an option row by its first word (the FR-DS-12 amendment's two cases); `focus.spec.ts` gains FR-REV-9's two checks.
   - **Deletes:** none
   - **Captures:** none (the `design` group is re-shot, its four files move)
@@ -89,10 +89,10 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Review:** sonnet
   - **Gate:** auto
   - **Depends on:** —
-  - **Reads:** FR-PHONE-17, FR-PHONE-2, FR-STRIP-5, US-67; D-1324, D-175, D-986
+  - **Reads:** FR-PHONE-17, FR-PHONE-2, FR-STRIP-5, FR-CTRL-9 as amended, US-67; D-1324, D-1273, D-175, D-986
   - **Goal:** a first visit on an iPhone opens on the sky with no dialog; the question comes at the first tap on the sky, and `follow` asks the system directly.
-  - **Satisfies:** FR-PHONE-17 as amended, US-67 AC1, US-62 AC4
-  - **Scope:** `components/sky/useFollow.ts` (`asking` false at mount, the compact arm, `follow`'s press), `components/sky/SkyViewLayout.tsx` (`onFirstTouch` on compact), D-1324; a `window` task crossing into `components/sky/` by name, never `Live.tsx` or `PassDetail.tsx`.
+  - **Satisfies:** FR-PHONE-17 as amended, US-67 AC1, US-62 AC4; FR-CTRL-9 as amended (its test)
+  - **Scope:** `components/sky/useFollow.ts` (`asking` false at mount, the compact arm, `follow`'s press), `components/sky/SkyViewLayout.tsx` (`onFirstTouch` on compact; `SkyViewLayout.test.tsx`'s case that compact draws no `[data-zoom-row]`), D-1324; a `window` task crossing into `components/sky/` by name, never `Live.tsx` or `PassDetail.tsx`.
   - **Deletes:** `useFollow.test.tsx`'s "shown at mount" and "shown at the first reading with a north" cases.
   - **Captures:** none
   - **Out of scope:** the dialog's look (unchanged).
@@ -106,14 +106,14 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Review:** sonnet
   - **Gate:** auto
   - **Depends on:** R228
-  - **Reads:** FR-OPEN-5, FR-LAND-4, FR-REV-3 (the settings part), FR-DS-12, FR-CTRL-1; D-1330
-  - **Goal:** the place dialog and the settings page show the same place group: the input in a `SettingRow`, then `Usar mi ubicación` (primary) and `lat, lon`, `continuar` at the edge, no frames; the place and browser groups are 36 px apart with or without saved places.
-  - **Satisfies:** FR-OPEN-5 and FR-LAND-4 as amended, FR-REV-3's settings clauses
-  - **Scope:** `location/{PlaceDialog,LocationInput,PlacePicker,CoordsInput}.*`, `primitives/Field.*` (the `box` look deleted), `Settings.tsx` (no empty saved-places slot), the catalogs' `Lugar` / `Place` label.
+  - **Reads:** FR-OPEN-5, FR-LAND-4, FR-REV-3 (the settings part), FR-REV-18, FR-REV-19, FR-DS-12, FR-CTRL-1, FR-CTRL-7; D-1330, D-1373
+  - **Goal:** the place dialog and the settings page show the same place group: the input in a `SettingRow`, then `Usar mi ubicación` (primary) and `lat, lon`, `continuar` at the edge, no frames; the place and browser groups are 36 px apart with or without saved places; the active suggestion has the option block's radius; progress and errors stand 6 px under the drawn box in both forms; `continuar`'s hit box is its own width.
+  - **Satisfies:** FR-OPEN-5 and FR-LAND-4 as amended, FR-REV-3's settings clauses, FR-REV-18, FR-REV-19
+  - **Scope:** `location/{PlaceDialog,LocationInput,PlacePicker,CoordsInput}.*`, `primitives/Field.*` (the `box` look deleted), `primitives/StatusLine.*` (D-1373), `Settings.tsx` (no empty saved-places slot), the catalogs' `Lugar` / `Place` label.
   - **Deletes:** `PlaceDialog.test.tsx`'s framed-field cases; `Field.test.tsx`'s `box` case.
-  - **Captures:** `place-dialog` (390 and 1280) and `settings-example` (390 and 1280: the example as the observer), both themes and languages, with their manifest rows.
+  - **Captures:** `place-dialog` (390 and 1280), `place-suggest` (390 and 1280: `Bue` typed, the second row active, the geocoder from a fixture) and `settings-example` (390 and 1280: the example as the observer), both themes and languages, with their manifest rows.
   - **Out of scope:** the place line's spaces (R234); the rail's gaps (R239).
-  - **Done when:** `PlaceDialog.test.tsx` (no framed field, `continuar`'s left at the group's edge, the three ways); `rhythm.spec.ts` on the dialog at 390 × 844 and 1280 × 800 and on settings with the example; `npm run check` green.
+  - **Done when:** `PlaceDialog.test.tsx` (no framed field, `continuar`'s left at the group's edge, the three ways); `PlacePicker.test.tsx`'s active row radius; `rhythm.spec.ts` on the dialog at 390 × 844 and 1280 × 800 and on settings with the example, with FR-REV-19's line gaps and `continuar`'s width; `npm run check` green.
 
 - [ ] **R232 — The phone's first screen: the header, the day line, the disclosure**
   - **Lane:** live
@@ -259,14 +259,14 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Review:** opus
   - **Gate:** auto
   - **Depends on:** R234, R236, R237, R238
-  - **Reads:** FR-REV-3, FR-DS-12, FR-NOW-1, FR-CTRL-10; D-1330
-  - **Goal:** the phone's sheet has `Vista` and `Hora` headings and every group 36 px apart; the desk's rail has every pair of groups 36 px apart, a pass up or not; every `Up now` and `Up from` row starts at the column's edge.
-  - **Satisfies:** FR-REV-3
-  - **Scope:** `components/sky/ControlsSheet.*` (the gap, the `View` and `Time` headings), the rail's slots and `Legend` and `UpFrom` row CSS (the `live` and `chart` files by name, alone in the wave), `rhythm.spec.ts` (FR-REV-3's measures at 390 × 844, 1024 × 768 and 1280 × 800, nothing up and a pass up).
+  - **Reads:** FR-REV-3, FR-REV-9, FR-DS-12, FR-NOW-1, FR-CTRL-10, FR-CTRL-17; D-1330, D-1373
+  - **Goal:** the phone's sheet has `Vista` and `Hora` headings and every group 36 px apart; the desk's rail has every pair of groups 36 px apart, a pass up or not; every `Up now` and `Up from` row starts at the column's edge; a keyboard walk of every page at both widths finds a whole ring on every control's drawn box, and reaches `controls` on the phone.
+  - **Satisfies:** FR-REV-3, FR-REV-9's walk
+  - **Scope:** `components/sky/ControlsSheet.*` (the gap, the `View` and `Time` headings), the rail's slots and `Legend` and `UpFrom` row CSS (the `live` and `chart` files by name, alone in the wave), `rhythm.spec.ts` (FR-REV-3's measures at 390 × 844, 1024 × 768 and 1280 × 800, nothing up and a pass up; the wide pass list's rows at `--control-h`); `focus-walk.spec.ts` (new: FR-REV-9's walk, fixing what it finds, `controls`' tab stop on compact `#live` included).
   - **Deletes:** none
   - **Captures:** `live-rail` (1024 and 1280: the whole rail scrolled, nothing up), both themes and languages, with its manifest row.
   - **Out of scope:** the release (R241).
-  - **Done when:** `rhythm.spec.ts` green on every new case; `one-scroll.spec.ts` still green; `npm run check` green.
+  - **Done when:** `rhythm.spec.ts` and `focus-walk.spec.ts` green on every case; `one-scroll.spec.ts` still green; `npm run check` green.
 
 - [ ] **R241 — 3.0.1**
   - **Lane:** docs

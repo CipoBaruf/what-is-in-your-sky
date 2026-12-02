@@ -2,7 +2,7 @@
 
 Phase file of PLAN.md (FR-SDD-3); ids resolve through `docs/sdd/ids.md`.
 
-### 2.56 v3.0.1 decisions (2026-12-02)
+### 2.56 v3.0.1 decisions (2026-12-02; D-1373 from the controls addendum)
 
 - **D-1322 — The design system's task runs beside the two blockers.**
   (FR-DS-14, V301-1, V301-2, V301-3.) R228 (the option row, the disabled edge, the ring) is wave 1's `ui` task and the only one to touch `src/ui/components/primitives/**` and `global.css`'s focus rule that wave.
@@ -40,8 +40,14 @@ Phase file of PLAN.md (FR-SDD-3); ids resolve through `docs/sdd/ids.md`.
   If it does not, the test skips with that reason, and the fake `navigator.serviceWorker` of 3.0 stays as the fallback case.
 - **D-1330 — An option row aligns its words; the ring is the drawn box's.**
   (FR-DS-12 as amended, FR-CTRL-17 as amended, FR-REV-9.) The first option of an `OptionToggle` row or a `ToggleGroup` has `margin-inline-start: calc(-1 * var(--control-pad))`, so its word sits on the column; `rhythm.spec.ts` measures an option row by its first word, not its first box.
-  `TextButton` and `OptionToggle` move the global ring from the element to their inner box (`:focus-visible > .box`); a new token `--ring-room` (`--focus-ring` + `--focus-offset`) is the block padding and `scroll-padding` of every scrolling container (`ControlsSheet`'s body, the rail).
+  Every primitive with an inner box moves the global ring from the element to that box (`:focus-visible > .box`): `TextButton`, `OptionToggle`, `ToggleGroup`, `Disclosure`, `Close`'s glyph, `ZoomKeys`' faces (FR-REV-9 as widened); the pass times' rows and `follow` take it through those primitives.
+  A new token `--ring-room` (`--focus-ring` + `--focus-offset`) is the padding on every edge and the `scroll-padding` of every scrolling container (`ControlsSheet`'s body, the rail, the settings page's `main`).
+  `ZoomKeys` takes `TextButton`'s hover and disabled edges (FR-REV-16) and `Card` loses its frame (FR-REV-17), in the same task, since both are primitives.
   The disabled edge is `1px dashed var(--fg-dim)`; `contrast.ts` checks `--fg-dim` on `--bg` at 3 : 1 in both themes.
+- **D-1373 — A status line measures from the drawn box.**
+  (FR-REV-19, FR-REV-18, V301-23.) `StatusLine` after a control pulls itself up by the control's hit extension (`calc(var(--gap-row) - (var(--tap) - var(--control-h)) / 2)` on compact, `--gap-row` where there is none), so the gap is the drawn box's on every form; a lone `TextButton` on its row is `justify-self: start`, so its hit box is its own width.
+  The place picker's active row takes `--control-radius`.
+  The keyboard walk (`focus-walk.spec.ts`) runs in R239, after every screen task, so it measures the last tree.
 - **D-1331 — The release is 3.0.1, measured against 3.0.0.**
   (V301-1.) The release task re-shoots the capture set with `captures.yml` against `f7ca9988` as the base, names every moved capture by requirement, lists F-104..F-106 as open, sets `package.json` to 3.0.1, and leaves the tag `v3.0.1` and the deploy to the owner.
 
@@ -66,14 +72,14 @@ Phase file of PLAN.md (FR-SDD-3); ids resolve through `docs/sdd/ids.md`.
   `SkyHead.test.tsx` and `Header.test.tsx` (the back's words, the page name's colour), `PlaceLine.test.tsx`, the primitives' disabled and focus forms.
 - **End to end.** `live-strip.spec.ts` (FR-STRIP-1's widths, languages and states; FR-STRIP-7; the watch's pace), `follow-ask.spec.ts` (no dialog on load), `live-compact.spec.ts` (the header, the place line's spaces),
   `dark-sky.spec.ts` (the day line in the box), `live-rail.spec.ts` (`Up now` at both widths, `Time`'s play at real time), `pass-page.spec.ts` (the back, share, the status line),
-  `rhythm.spec.ts` (FR-REV-3's measures and FR-DS-12's words), `focus.spec.ts` (FR-REV-9), `update-banner.spec.ts` (D-1329).
+  `rhythm.spec.ts` (FR-REV-3's measures and FR-DS-12's words), `focus.spec.ts` and `focus-walk.spec.ts` (FR-REV-9), `update-banner.spec.ts` (D-1329).
 - **Deleted.** `useFollow.test.tsx`'s at-mount cases, `Legend.test.tsx`'s compact-form cases, `live-strip.spec.ts`'s one-row assertions, `PlaceDialog.test.tsx`'s framed-field cases; each task names the files.
-- **Captures.** Six new entries in `tests/e2e/captureSet.ts`, each with its `scripts/captures/manifest.json` row:
+- **Captures.** Seven new entries in `tests/e2e/captureSet.ts`, each with its `scripts/captures/manifest.json` row:
   `live-first` (390, touch: a first visit as it opens, the header, the two-row strip), `live-strip-watch` (390, touch: a pass playing, `● volver a en vivo`),
   `live-day` (390 touch and 1280: noon, the day line), `place-dialog` (390 and 1280),
-  `settings-example` (390 and 1280: the settings page with the example as the observer) and `live-rail` (1024 and 1280: the whole rail scrolled, nothing up), each in both themes and both languages.
+  `settings-example` (390 and 1280: the settings page with the example as the observer), `place-suggest` (390 and 1280: `Bue` typed in the dialog, the second row active, the geocoder's answer from a fixture) and `live-rail` (1024 and 1280: the whole rail scrolled, nothing up), each in both themes and both languages.
 
-### 16.39 v3.0.1 delivery *(V301-1..V301-21, D-1322..D-1331)*
+### 16.39 v3.0.1 delivery *(V301-1..V301-23, D-1322..D-1331, D-1373)*
 
 The gate is v3.0's: every task `Gate: auto`, release preparation included, merged by the driver on CI green and a clean review; the tag `v3.0.1` and the deploy are the owner's, and 3.0.0 is never tagged (V301-1).
 Fourteen tasks in six waves, at most three a wave and one per lane (§16.1–§16.3); wave 1 is the design system beside the two blockers (D-1322).

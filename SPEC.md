@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | **Draft v3.0.1 — for review.** Phase v3.0.1 "the sky first, reviewed" (the owner's design review of 3.0.0 on a phone, the desk captured after: the strip in two rows, no question on opening, the phone's header and day line, one `Up now`, one rhythm, one place form, a slow watch, Spanish compass points; 3.0.0 is not tagged and the release is 3.0.1): FR-STRIP-7, FR-REV-1..15, FR-STRIP-1, FR-STRIP-2, FR-PHONE-17, FR-DARK-3, FR-OPEN-5, FR-LAND-4, FR-I18N-4, FR-DS-12, FR-CTRL-17, FR-LAND-3, FR-NOW-1 and FR-TONIGHT-5 amended, US-67, Decision Log V301-1..V301-21, in `docs/sdd/phases/v3.0.1/spec.md`. Every earlier status line, word for word, is in the [revision history](#revision-history). |
+| Status | **Draft v3.0.1 — for review.** Phase v3.0.1 "the sky first, reviewed" (the owner's design review of 3.0.0 on a phone, the desk captured after: the strip in two rows, no question on opening, the phone's header and day line, one `Up now`, one rhythm, one place form, a slow watch, Spanish compass points; 3.0.0 is not tagged and the release is 3.0.1): FR-STRIP-7, FR-REV-1..19, FR-STRIP-1, FR-STRIP-2, FR-PHONE-17, FR-DARK-3, FR-OPEN-5, FR-LAND-4, FR-I18N-4, FR-DS-12, FR-CTRL-9, FR-CTRL-17, FR-LAND-3, FR-NOW-1 and FR-TONIGHT-5 amended, US-67, Decision Log V301-1..V301-23, in `docs/sdd/phases/v3.0.1/spec.md`. Every earlier status line, word for word, is in the [revision history](#revision-history). |
 | Date | 2026-12-02 (v3.0.1). Earlier dates are in the [revision history](#revision-history). |
 | Owner | Ezequiel Baruf |
 | Scope of this document | Product + technical specification only. No implementation plan or task breakdown (requested as a separate step). |
@@ -69,7 +69,7 @@ The app predicts visible passes for the coming hours, ranks them by how good the
 
 After v3.0, which is on `main` as 3.0.0 and is never tagged; the owner's design review of 3.0.0 on a phone (2026-12-01), with the desk captured after, is the phase.
 Each finding is the smallest change that meets 3.0's own rule (§4.61–§4.67), or an amendment where the rule was wrong; nothing is redesigned.
-FR-STRIP-7, FR-REV-1..15, the amendments, US-67 and the debt F-104..F-106 are in [the phase spec](docs/sdd/phases/v3.0.1/spec.md); the decisions are V301-1..V301-21.
+FR-STRIP-7, FR-REV-1..19, the amendments, US-67 and the debt F-104..F-106 are in [the phase spec](docs/sdd/phases/v3.0.1/spec.md); the decisions are V301-1..V301-23.
 
 ### Previous phase — v3.0 ("the sky first", as decided 2026-11-21, V30-1)
 

@@ -2257,16 +2257,21 @@ FR-REV-12	docs/sdd/phases/v3.0.1/spec.md#focus-and-polish	Focus and polish
 FR-REV-13	docs/sdd/phases/v3.0.1/spec.md#the-desk-from-the-captures	The desk, from the captures
 FR-REV-14	docs/sdd/phases/v3.0.1/spec.md#the-desk-from-the-captures	The desk, from the captures
 FR-REV-15	docs/sdd/phases/v3.0.1/spec.md#the-desk-from-the-captures	The desk, from the captures
-D-1322	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
-D-1323	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
-D-1324	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
-D-1325	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
-D-1326	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
-D-1327	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
-D-1328	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
-D-1329	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
-D-1330	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
-D-1331	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
+FR-REV-16	docs/sdd/phases/v3.0.1/spec.md#the-control-styles-from-the-addendum	The control styles, from the addendum
+FR-REV-17	docs/sdd/phases/v3.0.1/spec.md#the-control-styles-from-the-addendum	The control styles, from the addendum
+FR-REV-18	docs/sdd/phases/v3.0.1/spec.md#the-control-styles-from-the-addendum	The control styles, from the addendum
+FR-REV-19	docs/sdd/phases/v3.0.1/spec.md#the-control-styles-from-the-addendum	The control styles, from the addendum
+D-1322	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02-d-1373-from-the-controls-addendum	2.56 v3.0.1 decisions (2026-12-02; D-1373 from the controls addendum)
+D-1323	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02-d-1373-from-the-controls-addendum	2.56 v3.0.1 decisions (2026-12-02; D-1373 from the controls addendum)
+D-1324	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02-d-1373-from-the-controls-addendum	2.56 v3.0.1 decisions (2026-12-02; D-1373 from the controls addendum)
+D-1325	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02-d-1373-from-the-controls-addendum	2.56 v3.0.1 decisions (2026-12-02; D-1373 from the controls addendum)
+D-1326	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02-d-1373-from-the-controls-addendum	2.56 v3.0.1 decisions (2026-12-02; D-1373 from the controls addendum)
+D-1327	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02-d-1373-from-the-controls-addendum	2.56 v3.0.1 decisions (2026-12-02; D-1373 from the controls addendum)
+D-1328	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02-d-1373-from-the-controls-addendum	2.56 v3.0.1 decisions (2026-12-02; D-1373 from the controls addendum)
+D-1329	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02-d-1373-from-the-controls-addendum	2.56 v3.0.1 decisions (2026-12-02; D-1373 from the controls addendum)
+D-1330	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02-d-1373-from-the-controls-addendum	2.56 v3.0.1 decisions (2026-12-02; D-1373 from the controls addendum)
+D-1373	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02-d-1373-from-the-controls-addendum	2.56 v3.0.1 decisions (2026-12-02; D-1373 from the controls addendum)
+D-1331	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02-d-1373-from-the-controls-addendum	2.56 v3.0.1 decisions (2026-12-02; D-1373 from the controls addendum)
 OQ-1	docs/sdd/decisions.md#12-decision-log	12. Decision Log
 OQ-3	docs/sdd/decisions.md#12-decision-log	12. Decision Log
 OQ-4	docs/sdd/decisions.md#12-decision-log	12. Decision Log
@@ -2695,6 +2700,8 @@ V301-18	docs/sdd/decisions.md#12-decision-log	12. Decision Log
 V301-19	docs/sdd/decisions.md#12-decision-log	12. Decision Log
 V301-20	docs/sdd/decisions.md#12-decision-log	12. Decision Log
 V301-21	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-22	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-23	docs/sdd/decisions.md#12-decision-log	12. Decision Log
 SPEC §1	SPEC.md#1-summary
 SPEC §2	SPEC.md#2-goals--non-goals
 SPEC §2.1	SPEC.md#21-goals-mvp
@@ -2961,10 +2968,10 @@ PLAN §8.22	docs/sdd/phases/v3.0/plan.md#822-the-sky-first-v30-fr-land-fr-strip-
 PLAN §9.19	docs/sdd/phases/v3.0/plan.md#919-v30-additions-fr-land-fr-strip-fr-dark-fr-ctrl-fr-ds-fr-now-fr-upd
 PLAN §11.11	docs/sdd/phases/v3.0/plan.md#1111-v30-build-fr-upd-1-fr-land-3
 PLAN §16.38	docs/sdd/phases/v3.0/plan.md#1638-v30-delivery-v30-1v30-32-d-1224d-1246
-PLAN §2.56	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02
+PLAN §2.56	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02-d-1373-from-the-controls-addendum
 PLAN §8.23	docs/sdd/phases/v3.0.1/plan.md#823-the-reviews-fixes-v301-fr-strip-fr-phone-17-fr-rev-fr-ds-12-fr-ctrl-17-fr-i18n-4
 PLAN §9.20	docs/sdd/phases/v3.0.1/plan.md#920-v301-additions-fr-strip-fr-phone-17-fr-rev-fr-ds-12-fr-ctrl-17-fr-i18n-4
-PLAN §16.39	docs/sdd/phases/v3.0.1/plan.md#1639-v301-delivery-v301-1v301-21-d-1322d-1331
+PLAN §16.39	docs/sdd/phases/v3.0.1/plan.md#1639-v301-delivery-v301-1v301-23-d-1322d-1331-d-1373
 SPEC §12	docs/sdd/decisions.md#12-decision-log
 PLAN §11	docs/sdd/reference/build-and-deploy.md#11-build-deploy-tooling
 PLAN §11.1	docs/sdd/reference/build-and-deploy.md#111-runtime-dependencies

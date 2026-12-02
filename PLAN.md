@@ -2,9 +2,9 @@
 
 | Field | Value |
 |---|---|
-| Status | **Draft v0.29 — for review.** Plans SPEC v3.0.1 "the sky first, reviewed": the decisions are §2.56 (D-1322..D-1331), the files §8.23, the tests §9.20 and the delivery §16.39 (fourteen tasks, R228..R241, six waves, the design system beside the two blockers first, every gate auto, no `fable`), in `docs/sdd/phases/v3.0.1/plan.md`. Every earlier status line, word for word, is in the [revision history](#revision-history). |
+| Status | **Draft v0.29 — for review.** Plans SPEC v3.0.1 "the sky first, reviewed": the decisions are §2.56 (D-1322..D-1331, D-1373), the files §8.23, the tests §9.20 and the delivery §16.39 (fourteen tasks, R228..R241, six waves, the design system beside the two blockers first, every gate auto, no `fable`), in `docs/sdd/phases/v3.0.1/plan.md`. Every earlier status line, word for word, is in the [revision history](#revision-history). |
 | Date | 2026-12-02 (v0.29). Earlier dates are in the [revision history](#revision-history). |
-| Input | `SPEC.md` v3.0.1: V301-1..V301-21 are fixed like the rows before them. Earlier inputs are in the [revision history](#revision-history). |
+| Input | `SPEC.md` v3.0.1: V301-1..V301-23 are fixed like the rows before them. Earlier inputs are in the [revision history](#revision-history). |
 | Scope | Architecture, project structure, module boundaries, data model, worker contract, testing strategy, the Task Zero physics spike, and how the tasks of every phase from v1 on are delivered (§16). **No task breakdown** — that is `sdd-breakdown`'s job. |
 
 ---

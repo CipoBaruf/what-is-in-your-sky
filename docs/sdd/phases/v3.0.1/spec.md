@@ -65,7 +65,7 @@ As a first-time visitor on a phone, I see what the app is, what is in the sky no
 - **FR-REV-3** *(V301-9; meets FR-DS-12, FR-NOW-1)* **One rhythm, measured where it broke.**
   The sheet's `View` and `Time` groups have their `SectionHeading` (`Vista`, `Hora`), and the sheet's groups are `--gap-group` apart, not `--space-3`.
   On wide every pair of rail groups is `--gap-group` apart, the strip with a pass up included (24 px today), and `Layers` → `Up now` and `Up now` → `Up from` (59 and about 48 + 54 px today).
-  A row of `Up now` and of `Up from` starts at the column's edge, its swatch first (9 px in today, against the `SettingRow` labels at the edge).
+  A row of `Up now` and of `Up from` starts at the column's edge, its swatch first (9 px in today, against the `SettingRow` labels at the edge); a row of the wide pass list is `--control-h` tall (30 px today).
   On the settings page the place group and the browser group are `--gap-group` apart whether or not saved places are drawn (an empty saved-places slot doubles it to 72 px today), and the place group's rows follow FR-OPEN-5 as amended.
   *Verification:* `rhythm.spec.ts` gains the compact sheet's group tops at 390 × 844, every consecutive group pair of the wide rail at 1280 × 800 and 1024 × 768 with nothing up and with a pass up, the first box of each `Up now` and `Up from` row at the column's edge, and the settings page with the example (no stored place) and with a place.
 
@@ -104,9 +104,11 @@ As a first-time visitor on a phone, I see what the app is, what is in the sky no
 #### Focus and polish
 
 - **FR-REV-9** *(V301-14; meets FR-CTRL-17)* **The focus ring is on the drawn box and never clipped.**
-  The global ring is drawn on a control's drawn box (`TextButton`'s and `OptionToggle`'s inner box), not on the 48 px hit box.
-  A scrolling container (the controls sheet's body, the wide rail) leaves room for the ring at its edges (`scroll-padding` and a block padding of at least `--focus-ring` + `--focus-offset`), so the first focused control's ring is whole.
+  The global ring is drawn on a control's drawn box, not on its hit box: `TextButton`'s box, the options of `OptionToggle` and `ToggleGroup`, `Disclosure`'s line, `follow`, `Close`'s glyph, `ZoomKeys`' faces and the pass times' rows (the controls addendum's walk found the ring 13–15 px outside the box on each).
+  A scrolling container (the controls sheet's body, the wide rail, the settings page's `main`) leaves room for the ring on every edge, the inline-start included (`scroll-padding` and a padding of at least `--focus-ring` + `--focus-offset`), so no ring is clipped (the walk found 20 clipped on wide `#live`, 12 on `#pass`, 24 in the phone's sheet).
+  Every control is reachable by `Tab`: on compact `#live` the walk went `▶ ver` → `follow` → the sky and back, never reaching `controls`.
   *Verification:* `focus.spec.ts` at 390 × 844: on opening the sheet the focused option's ring rectangle is inside the body's clip rectangle; on closing it, the ring around `controls` is its drawn box plus 4 px, not about 114 × 54.
+  `focus-walk.spec.ts` tabs through `#live`, `#pass` and `#settings` at 1280 × 800 and 390 × 844 (the sheet open and closed), fields excepted: every stop has a ring, the ring is within 6 px of the visible box, no scrolling ancestor clips it, and `controls` is a stop on compact `#live`.
 
 - **FR-REV-10** *(V301-15; meets FR-LAND-4)* **The place line's spaces.**
   The place line reads `<city> · ejemplo` / `<city> · example` with a space each side of `·`, in the header, the sheet and the satellites list's head.
@@ -153,6 +155,32 @@ As a first-time visitor on a phone, I see what the app is, what is in the sky no
   If the browser will not route a worker script, the test says so in a skip with that reason, and the fake stays as the fallback.
   *Verification:* `update-banner.spec.ts` at 390 × 844 and 1280 × 800.
 
+#### The control styles, from the addendum
+
+The review's addendum (2026-12-02) checked §4.64 and §4.66 on the pages and in the gallery (FR-DS-13) at 1280 × 800 and 390 × 844 in both themes.
+Hover, busy, saved places, picked rows, the standalone buttons and the controls ratchet hold (see *Checked and fine*); the focus walk's gaps are in FR-REV-9; these remain.
+
+- **FR-CTRL-9** *(amended v3.0.1, V301-22; before: the globe and the window carry the keys)*
+  The zoom keys are drawn on wide only, under the globe and the window, as D-1273 built them; on compact the window zooms by the pinch its hint names, and its box keeps the row.
+  *Verification:* `SkyViewLayout.test.tsx` — no `[data-zoom-row]` on compact; the wide case unchanged.
+
+- **FR-REV-16** *(V301-23; meets FR-CTRL-1, FR-CTRL-17)* **The zoom keys take the button's states.**
+  `ZoomKeys`' hover draws the edge in `--fg-dim` (it keeps `--edge` today) and its disabled key takes FR-CTRL-17's disabled edge as amended (it keeps `--edge` today).
+  *Verification:* `ZoomKeys.test.tsx` and the gallery's hover and disabled cells, in both themes.
+
+- **FR-REV-17** *(V301-23; meets FR-CTRL-15)* **`Card` has no frame.**
+  The `Card` primitive loses its 1 px `--edge` frame and its `--accent` frame on hover: hover is `--bg-raised`, as every pickable row (the pass cards' callers already draw none; the gallery's cell still does).
+  *Verification:* `Card.test.tsx`; the gallery's `Card` cells.
+
+- **FR-REV-18** *(V301-23; meets FR-CTRL-7, FR-CTRL-2)* **The active suggestion is FR-CTRL-2's block.**
+  The place picker's active row has `--radius-2`, as an option that is on (its radius is 0 today), in the dialog and on the settings page alike.
+  *Verification:* `PlacePicker.test.tsx` — the active row's radius; the `place-suggest` capture.
+
+- **FR-REV-19** *(V301-23; meets FR-CTRL-17)* **Feedback sits the same distance under its control.**
+  A `StatusLine` (progress, failure, empty) stands `--gap-row` under its control's drawn box on every form, not under the hit box: today it is 17 px under `Usar mi ubicación` on the settings page and 6 px in the dialog.
+  A button standing alone on its row (`continuar`) has a hit box its own width, not the row's (576 px around a 106 px box today).
+  *Verification:* `rhythm.spec.ts` — the progress and failure lines' gap to the drawn box is `--gap-row` in the dialog and on the settings page, at 390 × 844 and 1280 × 800; `continuar`'s hit box is within a cell of its drawn box's width.
+
 #### Debt, not 3.0 regressions
 
 Found in the same review and already in 2.16; listed, not in this phase's definition of done.
@@ -173,18 +201,23 @@ F-104, F-105 and F-106 are in the findings register (§4.20): the pass page's he
 - **FR-DS-12** *(amended v3.0.1, V301-16)*: an option row aligns its words.
 - **FR-CTRL-17** *(amended v3.0.1, V301-17)*: a dashed disabled edge.
 - **FR-LAND-3**, **FR-NOW-1** *(amended v3.0.1, V301-18)*: `faint` on the globe only.
+- **FR-CTRL-9** *(amended v3.0.1, V301-22)*: the zoom keys on wide only.
 
 #### Checked and fine
 
 Old `#stars` links open `#live`; the sky is dark at every hour with its stars by day; no pass card over the sky.
 Options are filled blocks with `aria-pressed`; `▶ ver` has the accent edge; a disabled `ahora` keeps its shape; tap targets are 48 px (the sheet's `×` 44 px, within `--target`); text contrast passes AA in both themes.
 The desk's place line is centred and clear of the title and tabs at 1024 and 1280; the tabs are FR-CTRL-5's; the rail is the desk's one scroll; the app picking Spanish from `en-US, es-US, es, en` is FR-I18N-1.
+From the addendum: FR-CTRL-1's boxes, hit areas and accent edges; FR-CTRL-2/3's blocks and `aria-pressed`; FR-CTRL-6's rules; FR-CTRL-11/13's links; FR-CTRL-12's `×`; FR-CTRL-14's tags; a disabled `ahora`'s shape.
+Hover at 1280 in both themes (buttons, off options, tabs, rows, `×`, no hover when disabled); FR-CTRL-4's busy form (fixed box and label, the pulse and its reduced-motion hold, `aria-busy`, one status line).
+FR-CTRL-7's field and list (edge, ring, width, ground, rows at `--target`), the same in both place forms; FR-CTRL-8's saved places; FR-CTRL-15's picked rows (pass list, `Up from`, the legend); FR-CTRL-17's one `role="alert"` line and its dim empty line, UseMyLocation's old error style gone.
+FR-CTRL-16's step buttons, full screen and share as outlined boxes (`reload` read in `UpdateBanner.tsx`); FR-DS-11's ratchet green with every allow file empty.
 
 #### Definition of done
 
-- FR-STRIP-1, FR-STRIP-2, FR-PHONE-17, FR-DARK-3, FR-OPEN-5, FR-LAND-4, FR-I18N-4, FR-DS-12, FR-CTRL-17, FR-LAND-3, FR-NOW-1 and FR-TONIGHT-5 as amended, FR-STRIP-7 and FR-REV-1..15 met, each by its verification; US-67 by its criteria.
-- The design system's changes (FR-DS-12's options, FR-CTRL-17's disabled edge, FR-REV-9's ring, `Field`'s `box` removed) merged first, the gallery re-shot (FR-DS-14).
-- The capture set re-shot with the captures this phase adds (`live-first`, `live-strip-watch`, `live-day`, `place-dialog`, `live-rail`, `settings-example`); the release record names every capture that moved and the requirement that moved it.
+- FR-STRIP-1, FR-STRIP-2, FR-PHONE-17, FR-DARK-3, FR-OPEN-5, FR-LAND-4, FR-I18N-4, FR-DS-12, FR-CTRL-17, FR-LAND-3, FR-NOW-1 and FR-TONIGHT-5 as amended, FR-CTRL-9 as amended, FR-STRIP-7 and FR-REV-1..19 met, each by its verification; US-67 by its criteria.
+- The design system's changes (FR-DS-12's options, FR-CTRL-17's disabled edge, FR-REV-9's ring, FR-REV-16, FR-REV-17, `Field`'s `box` removed) merged first, the gallery re-shot (FR-DS-14).
+- The capture set re-shot with the captures this phase adds (`live-first`, `live-strip-watch`, `live-day`, `place-dialog`, `place-suggest`, `live-rail`, `settings-example`); the release record names every capture that moved and the requirement that moved it.
 - `npm test` green; no bundle row over 3.0.0's by more than 1 KB without a named reason.
 - `package.json` reads 3.0.1; the tag `v3.0.1` and the deploy are the owner's; 3.0.0 is never tagged.
 - F-104..F-106 stay open, listed in the release record.
