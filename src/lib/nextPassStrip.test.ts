@@ -38,6 +38,26 @@ describe('nextPassStrip (FR-STRIP-1)', () => {
   });
 });
 
+describe('nextPassStrip (FR-REV-4)', () => {
+  const rated = (id: string, startMin: number, peakMagnitude: number, noradId = 1) => ({ ...pass(startMin), id, noradId, peakMagnitude, moonGlare: { glare: false, separationDeg: 90 } });
+  const ISS = 25544;
+  const faint = (showFaint: boolean) => ({ showFaint, isIss: (id: number) => id === ISS });
+
+  it('FR-REV-4: a faint pass before a bright one: the strip names the bright one, and the faint one once faint passes are shown', () => {
+    const passes = [rated('dim', 30, 4.2), rated('bright', 90, 1.0)];
+    const strip = (showFaint: boolean) => nextPassStrip({ passes, shownMs: NOW, nowMs: NOW, faint: faint(showFaint) });
+    expect(strip(false)).toEqual({ kind: 'next', pass: passes[1] });
+    expect(strip(true)).toEqual({ kind: 'next', pass: passes[0] });
+    // Up at the shown instant, the same rule.
+    expect(nextPassStrip({ passes, shownMs: NOW + 31 * MIN, nowMs: NOW, faint: faint(false) })).toEqual({ kind: 'next', pass: passes[1] });
+  });
+
+  it('FR-REV-4 (FR-FAINT-1): an ISS pass is never faint', () => {
+    const passes = [rated('iss', 30, 4.2, ISS), rated('bright', 90, 1.0)];
+    expect(nextPassStrip({ passes, shownMs: NOW, nowMs: NOW, faint: faint(false) })).toEqual({ kind: 'next', pass: passes[0] });
+  });
+});
+
 describe('watchInstant (FR-STRIP-2)', () => {
   it('FR-STRIP-2: is a minute before the rise', () => {
     expect(watchInstant(pass(70))).toBe(NOW + 69 * MIN);

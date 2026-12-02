@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useLocale, useT } from '../../../i18n/useT';
 import { compassPoint } from '../../../lib/compass';
-import type { NextPassStrip as StripFacts } from '../../../lib/nextPassStrip';
+import { STRIP_NAME_MAX_CH, type NextPassStrip as StripFacts } from '../../../lib/nextPassStrip';
 import { heldOffset } from '../../../lib/playback';
 import { interpolateTrack } from '../../../lib/skyGeometry';
 import { formatShortClock } from '../../../lib/timeFormat';
@@ -11,8 +11,10 @@ import { TextButton } from '../primitives/TextButton';
 import styles from './NextPassStrip.module.css';
 
 /**
- * R213 (FR-STRIP-1..3, D-1232): the next-pass strip, always drawn. `row` is the compact box's foot, one text row
- * that gives from the name; `head` is the wide rail's, the next-event block (`block`) with the buttons under it.
+ * R213 (FR-STRIP-1..3, D-1232): the next-pass strip, always drawn. `head` is the wide rail's, the next-event block
+ * (`block`) with the buttons under it. R229 (D-1323): `row` is the compact box's foot in two rows — the tag, the
+ * city (a link to the place dialog, FR-STRIP-7) and the lead; then the name, whole up to `STRIP_NAME_MAX_CH`, the
+ * tail, which alone gives, and the button. A city too long for row 1 is not cut: the example's is always short.
  */
 export interface NextPassStripProps {
   strip: StripFacts<Pass>;
@@ -24,6 +26,8 @@ export interface NextPassStripProps {
   block?: ReactNode;
   /** `row`: the example's city while the example is the observer (V30-32). */
   exampleCity?: string | null;
+  /** `row`: opens the place dialog from the example's city (FR-STRIP-7). */
+  onPlace?: () => void;
   /** The passes are still arriving, so `none` is not yet "no pass". */
   pending?: boolean;
   /** The shown instant is real time: no `● back to live`. */
@@ -32,7 +36,10 @@ export interface NextPassStripProps {
   onLive: () => void;
 }
 
-export function NextPassStrip({ strip, t: at, timeZone, form, block, exampleCity = null, pending = false, live, onWatch, onLive }: NextPassStripProps) {
+/** D-1323: the name's clamp, the lib's constant handed to the stylesheet. */
+const NAME_MAX = { ['--strip-name-max' as string]: String(STRIP_NAME_MAX_CH) } as CSSProperties;
+
+export function NextPassStrip({ strip, t: at, timeZone, form, block, exampleCity = null, onPlace, pending = false, live, onWatch, onLive }: NextPassStripProps) {
   const t = useT();
   const locale = useLocale();
   const words = t.live.nextPass;
@@ -52,33 +59,47 @@ export function NextPassStrip({ strip, t: at, timeZone, form, block, exampleCity
   const clock = (instant: EpochMs): string => formatShortClock(instant, timeZone, locale, timeZone === null);
   const upTail = strip.kind === 'up' ? words.up({ time: clock(strip.pass.end.t), point: compassPoint(interpolateTrack(strip.pass.track, at).azDeg) }) : null;
 
-  let line: ReactNode;
-  if (strip.kind === 'none') line = <span className={styles.name}>{pending ? t.nextEvent.pending : words.none}</span>;
-  else {
-    line = (
+  const lead = strip.kind === 'none' ? null : strip.kind === 'up' ? words.upNow : words.next;
+  const passLine: ReactNode =
+    strip.kind === 'none' ? (
+      <span className={styles.message}>{pending ? t.nextEvent.pending : words.none}</span>
+    ) : (
       <>
-        <span className={styles.lead}>{`${strip.kind === 'up' ? words.upNow : words.next}  `}</span>
-        <span className={styles.name}>{strip.pass.name}</span>
+        <span className={styles.name} data-testid="strip-name">
+          {strip.pass.name}
+        </span>
         <span className={styles.tail}>{`${words.separator}${upTail ?? words.ahead({ time: clock(strip.pass.start.t), ...heldOffset(strip.pass.start.t, at) })}`}</span>
       </>
     );
-  }
 
   return (
-    <div ref={root} className={row ? styles.row : styles.head} role="group" aria-label={words.region} tabIndex={-1} data-testid="live-strip" data-kind={strip.kind}>
+    <div ref={root} className={row ? styles.row : styles.head} style={row ? NAME_MAX : undefined} role="group" aria-label={words.region} tabIndex={-1} data-testid="live-strip" data-kind={strip.kind}>
       {row ? (
-        <p className={styles.text} data-testid="strip-text">
-          {exampleCity !== null && (
-            <>
-              <Tag tone="accent" className={styles.tag}>
-                {words.example}
-              </Tag>
-              <span className={styles.city}>{` ${exampleCity}`}</span>
-              <span className={styles.separator}>{words.separator}</span>
-            </>
-          )}
-          {line}
-        </p>
+        <div className={styles.text} data-testid="strip-text">
+          <p className={styles.leadLine} data-testid="strip-lead">
+            {exampleCity !== null && (
+              <span className={styles.place}>
+                <TextButton
+                  link
+                  label={
+                    <>
+                      <Tag tone="accent">{words.example}</Tag>
+                      {` ${exampleCity}`}
+                    </>
+                  }
+                  aria-label={words.examplePlace(exampleCity)}
+                  data-testid="strip-place"
+                  onClick={onPlace}
+                />
+              </span>
+            )}
+            {exampleCity !== null && lead !== null && <span className={styles.separator}>{words.separator}</span>}
+            {lead !== null && <span className={styles.lead}>{lead}</span>}
+          </p>
+          <p className={styles.passLine} data-testid="strip-pass">
+            {passLine}
+          </p>
+        </div>
       ) : (
         <>
           {block}

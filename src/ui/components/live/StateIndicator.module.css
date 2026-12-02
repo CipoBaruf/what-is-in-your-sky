@@ -15,3 +15,8 @@
 .indicator[data-state='held'] .word {
   color: var(--warn);
 }
+
+/* R229 (FR-REV-14): playing off real time, the offset in place of `held`, dim as the time line's. */
+.offset {
+  color: var(--fg-dim);
+}

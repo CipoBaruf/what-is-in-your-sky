@@ -2,6 +2,7 @@
 /**
  * R213 (FR-STRIP-1, FR-STRIP-2, FR-STRIP-3; US-63): the next-pass strip on its own: each kind in both forms, the
  * example's tag on compact, which of the two buttons stands, where the focus goes when one leaves, both languages.
+ * R229 (FR-STRIP-1 as amended, FR-STRIP-7, FR-REV-14; D-1323): the two rows, the city's link, the name's clamp, `held`.
  */
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { axe } from 'jest-axe';
@@ -9,7 +10,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { goldenPassFixture } from '../../../../tests/support/catalogFixtures';
 import { I18nProvider } from '../../../i18n/useT';
 import { compassPoint } from '../../../lib/compass';
-import type { NextPassStrip as StripFacts } from '../../../lib/nextPassStrip';
+import { STRIP_NAME_MAX_CH, type NextPassStrip as StripFacts } from '../../../lib/nextPassStrip';
+import { StateIndicator } from './StateIndicator';
 import { interpolateTrack } from '../../../lib/skyGeometry';
 import { formatShortClock } from '../../../lib/timeFormat';
 import type { Locale, Pass } from '../../../model';
@@ -36,15 +38,16 @@ const element = (over: Partial<NextPassStripProps>, locale: Locale = 'en') => (
 );
 const strip = (): HTMLElement => screen.getByTestId('live-strip');
 const line = (): HTMLElement => screen.getByTestId('strip-text');
+/** R229 (D-1323): the two rows, read apart. */
+const rows = (): [string, string] => [screen.getByTestId('strip-lead').textContent ?? '', screen.getByTestId('strip-pass').textContent ?? ''];
 const buttons = (): (string | null)[] => within(strip()).queryAllByRole('button').map((b) => b.getAttribute('data-testid'));
 
 describe('<NextPassStrip> (FR-STRIP-1)', () => {
-  it('reads `Next  ISS · HH:MM · in 1 h 10` with ▶ watch while nothing is up (US-63 AC1)', async () => {
+  it('reads `Next` over `ISS · HH:MM · in 1 h 10` with ▶ watch while nothing is up (US-63 AC1, D-1323)', async () => {
     const onWatch = vi.fn();
     const { container } = render(element({ onWatch }));
     expect(strip()).toHaveAttribute('data-kind', 'next');
-    // The two spaces after the lead are the spec's, so the text is read raw.
-    expect(line().textContent).toBe(`Next  ISS · ${RISE} · in 1 h 10`);
+    expect(rows()).toEqual(['Next', `ISS · ${RISE} · in 1 h 10`]);
     const watch = screen.getByRole('button', { name: 'watch: ISS, from a minute before its rise' });
     expect(watch).toHaveTextContent(/^▶ watch$/);
     expect(buttons()).toEqual(['live-watch']);
@@ -53,10 +56,10 @@ describe('<NextPassStrip> (FR-STRIP-1)', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('reads `Up now  ISS · sets HH:MM · look <direction>` while the pass is up, with no watch', () => {
+  it('reads `Up now` over `ISS · sets HH:MM · look <direction>` while the pass is up, with no watch', () => {
     render(element({ strip: UP, t: DURING }));
     expect(strip()).toHaveAttribute('data-kind', 'up');
-    expect(line().textContent).toBe(`Up now  ISS · sets ${SET} · look ${compassPoint(interpolateTrack(pass.track, DURING).azDeg)}`);
+    expect(rows()).toEqual(['Up now', `ISS · sets ${SET} · look ${compassPoint(interpolateTrack(pass.track, DURING).azDeg)}`]);
     expect(buttons()).toEqual([]);
   });
 
@@ -76,13 +79,31 @@ describe('<NextPassStrip> (FR-STRIP-1)', () => {
 
   it('starts with `[example] Salta` on compact while the example is the observer, whatever the kind (V30-32, G70)', () => {
     const { rerender } = render(element({ exampleCity: 'Salta' }));
-    expect(line().textContent).toBe(`[example] Salta · Next  ISS · ${RISE} · in 1 h 10`);
+    expect(rows()).toEqual(['[example] Salta · Next', `ISS · ${RISE} · in 1 h 10`]);
     rerender(element({ strip: NONE, exampleCity: 'Salta' }));
-    expect(line().textContent).toBe('[example] Salta · No visible pass in the next 24 h');
+    expect(rows()).toEqual(['[example] Salta', 'No visible pass in the next 24 h']);
     rerender(element({ strip: UP, t: DURING, exampleCity: 'Salta' }));
-    expect(line().textContent?.startsWith('[example] Salta · Up now  ISS')).toBe(true);
+    expect(rows()[0]).toBe('[example] Salta · Up now');
     rerender(element({}));
-    expect(line().textContent?.startsWith('Next')).toBe(true);
+    expect(rows()[0]).toBe('Next');
+  });
+
+  it('FR-STRIP-7: the example’s `[example] Salta` is one link that opens the place dialog; a place set has no link', () => {
+    const onPlace = vi.fn();
+    const { rerender } = render(element({ exampleCity: 'Salta', onPlace }));
+    const link = screen.getByRole('button', { name: '[example] Salta, set your place' });
+    expect(link).toHaveTextContent(/^\[example\] Salta$/);
+    expect(link).toHaveAttribute('data-testid', 'strip-place');
+    fireEvent.click(link);
+    expect(onPlace).toHaveBeenCalledTimes(1);
+    rerender(element({ onPlace }));
+    expect(screen.queryByTestId('strip-place')).toBeNull();
+  });
+
+  it('D-1323: the name is clamped at STRIP_NAME_MAX_CH, not given first', () => {
+    render(element({ exampleCity: 'Salta' }));
+    expect(strip().style.getPropertyValue('--strip-name-max')).toBe(String(STRIP_NAME_MAX_CH));
+    expect(screen.getByTestId('strip-name')).toHaveTextContent(/^ISS$/);
   });
 
   it('is the wide rail’s block with the button under it, and adds the sets and look line while up (V30-30)', () => {
@@ -124,10 +145,33 @@ describe('<NextPassStrip> (FR-STRIP-1)', () => {
 
   it('speaks Spanish (FR-I18N-2)', () => {
     const { rerender } = render(element({ exampleCity: 'Salta' }, 'es'));
-    expect(line().textContent).toBe(`[ejemplo] Salta · Próximo  ISS · ${formatShortClock(pass.start.t, ZONE, 'es')} · en 1 h 10`);
+    expect(rows()).toEqual(['[ejemplo] Salta · Próximo', `ISS · ${formatShortClock(pass.start.t, ZONE, 'es')} · en 1 h 10`]);
+    expect(screen.getByRole('button', { name: '[ejemplo] Salta, elegí tu lugar' })).toBeInTheDocument();
     expect(screen.getByTestId('live-watch')).toHaveTextContent(/^▶ ver$/);
     rerender(element({ strip: NONE, live: false }, 'es'));
     expect(line()).toHaveTextContent(/^Ningún pase visible en las próximas 24 h$/);
     expect(screen.getByRole('button', { name: 'volver a en vivo' })).toHaveTextContent(/^● volver a en vivo$/);
+  });
+});
+
+describe('the rail head’s word (FR-REV-14)', () => {
+  const indicator = (over: { held: boolean; offset?: string | null }, locale: Locale = 'en') => (
+    <I18nProvider locale={locale}>
+      <StateIndicator {...over} />
+    </I18nProvider>
+  );
+
+  it('FR-REV-14: playing off real time: no held, the offset; paused: held', () => {
+    const { rerender } = render(indicator({ held: true, offset: '+2 h 10 min' }));
+    expect(screen.getByTestId('live-indicator')).toHaveAttribute('data-playing', 'true');
+    expect(screen.getByTestId('live-indicator')).not.toHaveTextContent('held');
+    expect(screen.getByTestId('live-state-offset')).toHaveTextContent('+2 h 10 min');
+    rerender(indicator({ held: true, offset: '+2 h 10 min' }, 'es'));
+    expect(screen.getByTestId('live-indicator')).not.toHaveTextContent('fijado');
+    rerender(indicator({ held: true }, 'es'));
+    expect(screen.getByTestId('live-state-word')).toHaveTextContent(/^fijado$/);
+    rerender(indicator({ held: true }));
+    expect(screen.getByTestId('live-state-word')).toHaveTextContent(/^held$/);
+    expect(screen.queryByTestId('live-state-offset')).toBeNull();
   });
 });
