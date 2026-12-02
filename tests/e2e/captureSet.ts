@@ -352,6 +352,12 @@ export const SCREENS: readonly CaptureScreen[] = [
     what: "The phone's live page as it opens in the day (FR-FULL-10, US-43 AC5; v2.7's jumped state until R149): `#live` opened at 13:00 local with nothing up, so the page stays on real time, nothing playing, and asks with the card over the sky — \"Nothing visible up now.\", the evening's first visible pass with its rise and chip, `[ see next pass ]` (focused) and `[ see now ]` — above `[ controls ]`, the head's back control and time at the top. At 844 × 390 the same phone turned, the card centred across the box. Since R213 the card is the next-pass strip (FR-STRIP-1). R227 (FR-NOW-3, D-1245): at 1280 × 800 the desk's rail with nothing up — `Up now` empty but for its `Clouds` and `Moon` rows; `sky-live-globe` is the same rail with a pass up.",
   },
   {
+    name: 'live-strip-watch',
+    touch: true,
+    widths: [390],
+    what: "`live-tonight`'s phone with `▶ watch` pressed (FR-STRIP-1 as amended, FR-STRIP-6, US-67 AC3, R229, D-1323): the pass playing, the strip in two rows at the foot of the box — the place and `Next` over the name whole, its rise time and its countdown — with `● back to live` in `▶ watch`'s place, and `[ follow ]`, `[ controls ]` and the hint a row higher over it.",
+  },
+  {
     name: 'live-sheet',
     touch: true,
     widths: [390, 844],

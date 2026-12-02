@@ -45,6 +45,7 @@
     "live-watching": {"route": "live", "extras": []},
     "live-scrubbing": {"route": "live", "extras": []},
     "live-tonight": {"route": "live", "extras": []},
+    "live-strip-watch": {"route": "live", "extras": []},
     "live-sheet": {"route": "live", "extras": []},
     "live-sheet-list": {"route": "live", "extras": []},
     "live-following": {"route": "live", "extras": []},

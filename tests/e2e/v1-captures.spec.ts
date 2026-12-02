@@ -399,8 +399,8 @@ async function liveAt(page: Page, width: CaptureWidth, theme: CaptureTheme, loca
   await page.mouse.move(0, 0);
 }
 
-/** R213 (FR-STRIP-1): the strip's line while a pass is ahead, in both languages. */
-const STRIP_NEXT = /^(Next|Próximo) +.+ · \d\d:\d\d( UTC)? · (in|en) (\d+ h \d\d|\d+ min)$/;
+/** R213 (FR-STRIP-1) → R229 (D-1323): the strip's two rows while a pass is ahead, in both languages — the place and the lead, then the pass. */
+const STRIP_NEXT = /^(.+ · )?(Next|Próximo).+ · \d\d:\d\d( UTC)? · (in|en) (\d+ h \d\d|\d+ min)$/;
 
 /**
  * R149 (US-43 AC5) → R213 (FR-STRIP-1, FR-STRIP-5): the phone's opening state by day — `#live` opened at `DAYLIGHT`,
@@ -809,6 +809,18 @@ const REACH: Record<string, Reach> = {
   /** R149 → R213 (FR-STRIP-1): the phone's live page as it opens in the day — the sky at real time and the strip. */
   async 'live-tonight'(page, width, theme, locale) {
     await liveOpening(page, width, theme, locale);
+  },
+
+  /** R229 (FR-STRIP-1 as amended, D-1323): the same phone with `▶ watch` pressed — the pass playing, `● back to live` in the strip. */
+  async 'live-strip-watch'(page, width, theme, locale) {
+    await liveOpening(page, width, theme, locale);
+    await page.getByTestId('live-watch').click();
+    await expect(page.getByTestId('live-play')).toHaveAttribute('data-playing', 'true');
+    await page.clock.runFor(1000);
+    await expect(page.getByTestId('live-now')).toBeVisible();
+    await expect(page.getByTestId('strip-name')).not.toBeEmpty();
+    await blurFocus(page);
+    await page.mouse.move(0, 0);
   },
 
   /** R149 (FR-FULL-9): the sheet open over the sky, and the sheet with the list open. */
