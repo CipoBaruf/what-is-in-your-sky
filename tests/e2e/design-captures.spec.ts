@@ -70,7 +70,19 @@ for (const capture of designCaptureSet()) {
     }
     // The forced states are drawn, and the control tokens are this column's theme's.
     const cell = (name: string, state: string) => column.locator(`[data-primitive="${name}"] [data-state="${state}"] button`).first();
-    await expect(cell('TextButton', 'focus')).toHaveCSS('outline-style', 'solid');
+    // R228 (FR-REV-9, D-1330): the ring is on the drawn box, not the hit box.
+    await expect(cell('TextButton', 'focus')).toHaveCSS('outline-style', 'none');
+    await expect(cell('TextButton', 'focus').locator('> span')).toHaveCSS('outline-style', 'solid');
+    for (const name of ['OptionToggle', 'Disclosure', 'Close', 'ZoomKeys']) await expect(cell(name, 'focus').locator('> span'), name).toHaveCSS('outline-style', 'solid');
+    // FR-CTRL-17 as amended: a disabled edge is dashed; FR-REV-16: the zoom keys take it, and hover's dim edge.
+    await expect(cell('TextButton', 'disabled').locator('> span')).toHaveCSS('border-top-style', 'dashed');
+    await expect(cell('ZoomKeys', 'disabled').locator('> span')).toHaveCSS('border-top-style', 'dashed');
+    const keyEdge = await cell('ZoomKeys', 'rest').locator('> span').evaluate((el) => getComputedStyle(el).borderTopColor);
+    await expect(cell('ZoomKeys', 'hover').locator('> span')).not.toHaveCSS('border-top-color', keyEdge);
+    // FR-REV-17: the card has no frame, and hover is the raised ground.
+    await expect(cell('Card', 'rest')).toHaveCSS('border-top-width', '0px');
+    await expect(cell('Card', 'hover')).toHaveCSS('border-top-width', '0px');
+    await expect(cell('Card', 'hover')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(cell('TextButton', 'hover').locator('span')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     const ink = await column.evaluate((el) => getComputedStyle(el).color);
     await expect(cell('OptionToggle', 'on').locator('span')).toHaveCSS('background-color', ink);

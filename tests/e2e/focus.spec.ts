@@ -157,7 +157,7 @@ async function focusedRing(page: Page): Promise<Ring> {
 test.describe('FR-REV-9 at 390 × 844', () => {
   test.use({ viewport: PHONE, hasTouch: false });
 
-  test('FR-REV-9: the sheet's focused option keeps its ring inside the body; closed, controls' ring is its box plus 4 px', async ({ page }) => {
+  test('FR-REV-9: the sheet’s focused option keeps its ring inside the body; closed, controls’ ring is its box plus 4 px', async ({ page }) => {
     await openFlowPage(page, 'live', 'en', 'window');
     // Close from the keyboard: the focus goes back to controls, a keyboard's focus.
     await page.getByTestId('sheet-close').focus();
