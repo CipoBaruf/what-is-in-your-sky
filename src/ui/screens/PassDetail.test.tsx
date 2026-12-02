@@ -260,7 +260,8 @@ describe('<PassDetail> (US-6, FR-X-5)', () => {
       window.sessionStorage.clear();
       const { unmount } = detail();
       expect(requestPermission).not.toHaveBeenCalled();
-      const sky = (): HTMLElement => screen.getByTestId('pass-layout').querySelector('[data-slot="drawing"]') as HTMLElement;
+      expect(screen.queryByTestId('follow-ask')).toBeNull();
+      const sky =(): HTMLElement => screen.getByTestId('pass-layout').querySelector('[data-slot="drawing"]') as HTMLElement;
       fireEvent.pointerDown(sky(), { pointerId: 1, pointerType: 'touch' });
       fireEvent.pointerUp(sky(), { pointerId: 1, pointerType: 'touch' });
       expect(requestPermission).not.toHaveBeenCalled();
@@ -279,6 +280,10 @@ describe('<PassDetail> (US-6, FR-X-5)', () => {
       window.sessionStorage.clear();
       requestPermission.mockResolvedValue('denied');
       detail();
+      // R230 (FR-PHONE-17 as amended, D-1324): nothing at load; the first tap on the sky opens the question.
+      expect(screen.queryByTestId('follow-ask')).toBeNull();
+      fireEvent.pointerDown(sky(), { pointerId: 3, pointerType: 'touch' });
+      fireEvent.pointerUp(sky(), { pointerId: 3, pointerType: 'touch' });
       fireEvent.click(screen.getByTestId('follow-ask-allow'));
       await flush();
       expect(requestPermission).toHaveBeenCalledTimes(2);

@@ -182,7 +182,8 @@ export function SkyViewLayout({ describedBy, labelledBy, fill = false, readoutIn
    * drag, because WebKit grants the motion request only inside user activation: for a touch that is the lift of a
    * tap, so a request made at the press, or at a drag's lift, could be refused by the browser and read as the
    * reader's refusal, clearing the very grant FR-PHONE-2 saves. The slot is the one the shape draws, so a turn of the
-   * phone that swaps the form re-installs them there.
+   * phone that swaps the form re-installs them there. R230 (FR-PHONE-17 as amended, D-1324): on compact the page
+   * passes it while nothing has been asked this visit, and the tap opens the follow question instead of asking.
    */
   const firstTouch = useRef(onFirstTouch);
   useLayoutEffect(() => {

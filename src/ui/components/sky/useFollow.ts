@@ -53,12 +53,15 @@ export interface Follow {
   notNow: () => void;
   /** D-942: the window's drag or box key took the sky back; the window has already seeded the hand camera. */
   onFollowEnd: () => void;
-  /** D-963: `SkyViewLayout`'s `onFirstTouch` — `turnOn` while armed, nothing otherwise. */
+  /**
+   * D-963: `SkyViewLayout`'s `onFirstTouch` — `turnOn` while armed, nothing otherwise. On compact (D-1324) it opens
+   * the question while nothing has been asked this visit.
+   */
   firstTouch: (() => void) | undefined;
 }
 
-/** What the first reading with a north does: start following, open the question, or nothing (not waiting). */
-type Waiting = 'follow' | 'ask' | false;
+/** What the first reading with a north does: start following, or nothing (not waiting). */
+type Waiting = 'follow' | false;
 
 /**
  * R159 (FR-PHONE-1, FR-PHONE-2, FR-GYRO-1..3 as amended; US-45 AC1, AC2; PLAN D-962, D-963, D-986): the one owner of
@@ -75,10 +78,11 @@ type Waiting = 'follow' | 'ask' | false;
  * `on` false — nothing is asked at load (FR-WIN-4); else both start false, the first visit's rule. Without the sensor
  * everything is off and stays off.
  *
- * v2.14.2 (FR-PHONE-17, V214-40..V214-42; D-1143): on `compact`, unless the question was answered this visit
- * (`FOLLOW_ASKED_KEY`), the page asks first — where a request exists at mount, where none exists at that first
- * reading with a north (and only with no `followGranted` saved: an Android allow carries to the next visit). The
- * compact page is never armed: the question's `[ allow ]` is the visit's tap.
+ * v3.0.1 (FR-PHONE-17 as amended, V301-3; D-1324): on `compact`, unless the question was answered this visit
+ * (`FOLLOW_ASKED_KEY`), nothing is asked when the page opens: it waits for a gesture. The lift of the first tap on
+ * the sky (`firstTouch`, FR-PHONE-2's moment) opens the question, whose `[ allow ]` is the activation; a drag or a
+ * pinch does nothing; a press of `follow` asks the system itself and marks the visit asked. Where no request exists
+ * and an allow is saved (Android), the page follows from the first reading with a north, unasked.
  *
  * A page opened after this page session's grant (the request answered `granted` already, iOS answering a second
  * request from memory) starts on, with nothing to ask.
@@ -91,22 +95,24 @@ type Waiting = 'follow' | 'ask' | false;
  */
 export function useFollow(compact = false): Follow {
   const [sensor] = useState(() => typeof window !== 'undefined' && orientationApiPresent());
-  const [start] = useState((): { on: boolean; armed: boolean; waiting: Waiting; asking: boolean } => {
-    if (!sensor) return { on: false, armed: false, waiting: false, asking: false };
+  // `prompt` is compact's arming (D-1324): the first tap on the sky opens the question. `asking` is never true at mount.
+  const [start] = useState((): { on: boolean; armed: boolean; waiting: Waiting; prompt: boolean } => {
+    if (!sensor) return { on: false, armed: false, waiting: false, prompt: false };
     const granted = appStore.getState().followGranted;
     const ask = compact && !askedThisVisit();
     if (permissionRequest() === null) {
-      // On compact an Android page follows by default only after a saved allow; else it asks, or after `not now` waits for a press.
-      const waiting: Waiting = (granted || !compact) && FOLLOW_DEFAULT ? 'follow' : ask && !granted ? 'ask' : false;
-      return { on: false, armed: false, waiting, asking: false };
+      // On compact an Android page follows by default only after a saved allow; else the first tap asks, or after an answer this visit a press.
+      const follows = (granted || !compact) && FOLLOW_DEFAULT;
+      return { on: false, armed: false, waiting: follows ? 'follow' : false, prompt: !follows && ask };
     }
-    if (granted && orientationAnswer() === 'granted') return { on: true, armed: false, waiting: false, asking: false };
-    if (compact) return { on: false, armed: false, waiting: false, asking: ask };
-    return { on: false, armed: granted, waiting: false, asking: false };
+    if (granted && orientationAnswer() === 'granted') return { on: true, armed: false, waiting: false, prompt: false };
+    if (compact) return { on: false, armed: false, waiting: false, prompt: ask };
+    return { on: false, armed: granted, waiting: false, prompt: false };
   });
   const [on, setOn] = useState(start.on);
   const [armed, setArmed] = useState(start.armed);
-  const [asking, setAsking] = useState(start.asking);
+  const [prompt, setPrompt] = useState(start.prompt);
+  const [asking, setAsking] = useState(false);
   // FR-PHONE-1 (D-986): following by default starts at the first reading with a north; any press or drag first wins.
   const [waiting, setWaiting] = useState<Waiting>(start.waiting);
   useEffect(() => {
@@ -116,9 +122,7 @@ export function useFollow(compact = false): Follow {
       const reading = event as Event & { alpha?: number | null; absolute?: boolean; webkitCompassHeading?: number | null };
       if (deviceHeading({ alpha: reading.alpha ?? null, absolute: reading.absolute === true, webkitCompassHeading: reading.webkitCompassHeading ?? null }) === null) return;
       setWaiting(false);
-      // FR-PHONE-17: a question answered on another page of this visit meanwhile is not asked again.
-      if (waiting === 'ask') setAsking(!askedThisVisit());
-      else setOn(true);
+      setOn(true);
     };
     window.addEventListener(name, onReading);
     return () => {
@@ -135,6 +139,7 @@ export function useFollow(compact = false): Follow {
     // FR-GYRO-3: the refusal's line goes on the next press, whatever that press does.
     setRefused(false);
     setArmed(false);
+    setPrompt(false);
     setWaiting(false);
     setAsking(false);
     const press = (said.current += 1);
@@ -150,9 +155,11 @@ export function useFollow(compact = false): Follow {
       if (appStore.getState().followGranted) setFollowGranted(false);
     });
   }, [setFollowGranted]);
+  // D-1324: on compact `follow`'s press asks the system itself and answers the visit's question, so no dialog follows.
   const turnOn = useCallback(() => {
+    if (compact) markAsked();
     request(false);
-  }, [request]);
+  }, [compact, request]);
   const turnOff = useCallback(() => {
     said.current += 1;
     setWaiting(false);
@@ -171,6 +178,11 @@ export function useFollow(compact = false): Follow {
     setAsking(false);
     setWaiting(false);
   }, []);
+  // D-1324: the lift of compact's first tap; a question answered on another page of this visit meanwhile is not asked again.
+  const raise = useCallback(() => {
+    setPrompt(false);
+    setAsking(!askedThisVisit());
+  }, []);
   const onFollowEnd = useCallback(() => {
     said.current += 1;
     setWaiting(false);
@@ -179,8 +191,9 @@ export function useFollow(compact = false): Follow {
 
   // D-1144: the question is compact's; a page that crosses to wide stops showing it, unanswered.
   const shownAsking = asking && compact;
+  const firstTouch = compact ? (prompt && !shownAsking ? raise : undefined) : armed ? turnOn : undefined;
   return useMemo(
-    () => ({ sensor, on, armed, refused, asking: shownAsking, turnOn, turnOff, allow, notNow, onFollowEnd, firstTouch: armed && !shownAsking ? turnOn : undefined }),
-    [sensor, on, armed, refused, shownAsking, turnOn, turnOff, allow, notNow, onFollowEnd],
+    () => ({ sensor, on, armed, refused, asking: shownAsking, turnOn, turnOff, allow, notNow, onFollowEnd, firstTouch }),
+    [sensor, on, armed, refused, shownAsking, turnOn, turnOff, allow, notNow, onFollowEnd, firstTouch],
   );
 }

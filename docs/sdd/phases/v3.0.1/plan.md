@@ -50,6 +50,17 @@ Phase file of PLAN.md (FR-SDD-3); ids resolve through `docs/sdd/ids.md`.
   The keyboard walk (`focus-walk.spec.ts`) runs in R239, after every screen task, so it measures the last tree.
 - **D-1331 — The release is 3.0.1, measured against 3.0.0.**
   (V301-1.) The release task re-shoots the capture set with `captures.yml` against `f7ca9988` as the base, names every moved capture by requirement, lists F-104..F-106 as open, sets `package.json` to 3.0.1, and leaves the tag `v3.0.1` and the deploy to the owner.
+- **D-1338 — Compact's arm is its own flag, and it opens the question on every platform.** *(R230)*
+  (FR-PHONE-17 as amended, D-1324, D-986.) `useFollow` keeps `armed` as FR-PHONE-2's wide arm (a saved grant, `turnOn` at the first tap) and adds `prompt`, compact's arm: true at mount where the sensor passes, nothing was answered this visit and the page does not already follow (Android with a saved allow still follows from the first reading with a north, unasked).
+  `firstTouch` is `raise` on compact while `prompt` holds and `turnOn` on wide while `armed` holds; `raise` reads `FOLLOW_ASKED_KEY` again, so a question answered on another page of the visit meanwhile stays closed.
+  A phone with no request (Android, a touch laptop) is asked at its first tap too, since the amended text names no platform; a touch laptop is no longer asked by a reading it never sends.
+  `turnOn` marks the visit asked on compact only: on wide the question is never shown, and a desk press should not answer a later phone page's question.
+- **D-1339 — The pages' unit tests tap the sky before answering.** *(R230)*
+  `Live.test.tsx` and `PassDetail.test.tsx` (the tests, not the pages, which D-1324 keeps unchanged) now open the question with a pointer tap on the drawing, as `follow-ask.spec.ts` does with a touch tap; a drag is a CDP touch sequence.
+- **D-1340 — A press on the dialog's backdrop keeps focus where it is.** *(R230)*
+  (FR-PHONE-17's "focus on `[ allow ]`", D-1324.) The question now opens at a tap's lift, and the browser's compatibility `mousedown` that follows the lift lands on the freshly drawn overlay and blurs `[ allow ]` to the body.
+  `AskDialog`'s overlay prevents the default of a `mousedown` whose target is the overlay itself, so focus stays on `[ allow ]`; a press on the frame or a button is the browser's as before. This is the only change outside the brief's scope, and the dialog's look is unchanged.
+  `follow-ask.spec.ts` checks the question by its test id, not by `role="dialog"`: the pass detail is itself a dialog.
 - **D-1335 — Row 1 names the place, and row 2 gives by whole parts.** *(R229)*
   (FR-STRIP-1 as amended, FR-STRIP-7, D-1323.) With a place set, row 1 is the place's name and the lead (`Neuquén · Next`), the name plain text; while the example is the observer it is the `[example] <city>` link. Row 2 wraps into a hidden second line, so the rise time is read whole or not at all, never `20:2…`.
   The parts give in this order (`data-give`): the countdown or the look, with an ellipsis; the time, whole; the lead; the place's name. The tag, the example's city link and the pass's name never give; the name is clamped at `STRIP_NAME_MAX_CH` instead.
