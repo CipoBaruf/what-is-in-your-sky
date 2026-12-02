@@ -242,12 +242,17 @@ describe('useFollow on compact: the question (FR-PHONE-17; D-1143)', () => {
     appStore.setState({ followGranted: false });
   });
 
-  it('where a request exists asks at mount, never armed; allow asks exactly once inside the press and follows on a grant', async () => {
+  it('FR-PHONE-17 (D-1324): where a request exists nothing is shown at mount; the first tap opens it, and allow asks exactly once inside the press and follows on a grant', async () => {
     const request = vi.fn<() => Promise<PhoneAnswer>>().mockResolvedValue('granted');
     withPhone(request);
     appStore.getState().setFollowGranted(true);
     const { result } = renderHook(() => useFollow(true));
-    expect(result.current).toMatchObject({ asking: true, on: false, armed: false });
+    expect(result.current).toMatchObject({ asking: false, on: false, armed: false });
+    expect(request).not.toHaveBeenCalled();
+    act(() => {
+      result.current.firstTouch?.();
+    });
+    expect(result.current.asking).toBe(true);
     expect(result.current.firstTouch).toBeUndefined();
     expect(request).not.toHaveBeenCalled();
     act(() => {
@@ -287,29 +292,70 @@ describe('useFollow on compact: the question (FR-PHONE-17; D-1143)', () => {
     expect(renderHook(() => useFollow(true)).result.current).toMatchObject({ asking: false, on: false, armed: false });
   });
 
-  it('where none exists asks at the first reading with a north, not before, and not after not now', () => {
-    withPhone();
+  it('FR-PHONE-17 (D-1324): the first tap opens the question once; a mount after any answer this visit has no first touch', () => {
+    withPhone(() => Promise.resolve('granted'));
     const { result, unmount } = renderHook(() => useFollow(true));
-    expect(result.current.asking).toBe(false);
-    nullReading();
-    expect(result.current.asking).toBe(false);
-    northReading(90);
-    expect(result.current).toMatchObject({ asking: true, on: false });
+    act(() => {
+      result.current.firstTouch?.();
+    });
+    expect(result.current.asking).toBe(true);
     act(() => {
       result.current.notNow();
     });
-    northReading(100);
     expect(result.current).toMatchObject({ asking: false, on: false });
+    expect(result.current.firstTouch).toBeUndefined();
     unmount();
     const next = renderHook(() => useFollow(true));
+    expect(next.result.current.firstTouch).toBeUndefined();
+  });
+
+  it('FR-PHONE-17 (D-1324): a tap after the question was answered on another page of the visit opens nothing', () => {
+    withPhone(() => Promise.resolve('granted'));
+    const { result } = renderHook(() => useFollow(true));
+    sessionStorage.setItem(FOLLOW_ASKED_KEY, '1');
+    act(() => {
+      result.current.firstTouch?.();
+    });
+    expect(result.current.asking).toBe(false);
+  });
+
+  it('FR-PHONE-17 (D-1324): follow’s press asks the system once and shows no question, and the visit is answered', async () => {
+    const request = vi.fn<() => Promise<PhoneAnswer>>().mockResolvedValue('granted');
+    withPhone(request);
+    const { result, unmount } = renderHook(() => useFollow(true));
+    act(() => {
+      result.current.turnOn();
+    });
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(result.current.asking).toBe(false);
+    expect(result.current.firstTouch).toBeUndefined();
+    expect(sessionStorage.getItem(FOLLOW_ASKED_KEY)).toBe('1');
+    await flush();
+    expect(result.current).toMatchObject({ on: true, asking: false });
+    unmount();
+    resetOrientationAccess();
+    expect(renderHook(() => useFollow(true)).result.current).toMatchObject({ asking: false, firstTouch: undefined });
+  });
+
+  it('FR-PHONE-17 (D-1324): where none exists the first reading with a north shows nothing; the first tap does', () => {
+    withPhone();
+    const { result } = renderHook(() => useFollow(true));
+    nullReading();
     northReading(90);
-    expect(next.result.current).toMatchObject({ asking: false, on: false });
+    expect(result.current).toMatchObject({ asking: false, on: false });
+    act(() => {
+      result.current.firstTouch?.();
+    });
+    expect(result.current).toMatchObject({ asking: true, on: false });
   });
 
   it('where none exists allow follows at once; with the allow saved the next visit follows from the first reading, unasked', async () => {
     withPhone();
     const { result, unmount } = renderHook(() => useFollow(true));
     northReading(90);
+    act(() => {
+      result.current.firstTouch?.();
+    });
     act(() => {
       result.current.allow();
     });
@@ -319,6 +365,7 @@ describe('useFollow on compact: the question (FR-PHONE-17; D-1143)', () => {
     unmount();
     sessionStorage.clear();
     const next = renderHook(() => useFollow(true));
+    expect(next.result.current.firstTouch).toBeUndefined();
     northReading(90);
     expect(next.result.current).toMatchObject({ asking: false, on: true });
   });
@@ -328,14 +375,22 @@ describe('useFollow on compact: the question (FR-PHONE-17; D-1143)', () => {
       throw new Error('blocked');
     });
     withPhone(() => Promise.resolve('granted'));
-    expect(renderHook(() => useFollow(true)).result.current.asking).toBe(true);
+    const { result } = renderHook(() => useFollow(true));
+    act(() => {
+      result.current.firstTouch?.();
+    });
+    expect(result.current.asking).toBe(true);
     getItem.mockRestore();
   });
 
   it('is not shown on wide, and stops showing when the page crosses to wide', () => {
     withPhone(() => Promise.resolve('granted'));
-    expect(renderHook(() => useFollow(false)).result.current.asking).toBe(false);
+    const wide = renderHook(() => useFollow(false)).result.current;
+    expect(wide).toMatchObject({ asking: false, firstTouch: undefined });
     const { result, rerender } = renderHook(({ compact }) => useFollow(compact), { initialProps: { compact: true } });
+    act(() => {
+      result.current.firstTouch?.();
+    });
     expect(result.current.asking).toBe(true);
     rerender({ compact: false });
     expect(result.current.asking).toBe(false);
@@ -364,6 +419,9 @@ describe('useFollow counts the question’s answer (FR-MEAS-2: follow_answer)', 
   ] as const)('allow answered %s by the phone is counted as %s once the answer is in, not at the press', async (answer, detail) => {
     withPhone(vi.fn<() => Promise<PhoneAnswer>>().mockResolvedValue(answer));
     const { result } = renderHook(() => useFollow(true));
+    act(() => {
+      result.current.firstTouch?.();
+    });
     expect(result.current.asking).toBe(true);
     act(() => {
       result.current.allow();
