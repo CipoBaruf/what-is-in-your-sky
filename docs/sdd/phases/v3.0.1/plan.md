@@ -93,11 +93,11 @@ No task is planned past about 600 changed lines (FR-SDD-21); every implementatio
 | 3 | R238 — Spanish compass points (D-1328) | `chart` | standard (opus) | sonnet | auto | R233 |
 | 4 | R236 — The desk's `Time` at real time (FR-REV-13) | `window` | standard (opus) | sonnet | auto | R230, R235 |
 | 4 | R237 — One `Up now` in the sheet; the counts under `Up from` (D-1326) | `live` | standard (opus) | sonnet | auto | R233, R235 |
-| 4 | R240 — The update bar with a real worker (D-1329) | `data` | light (sonnet) | sonnet | auto | — |
+| 4 | R240 — The update bar with a real worker (D-1329) | `data` | light (sonnet) | sonnet | auto | R234 |
 | 5 | R239 — One rhythm, measured where it broke (FR-REV-3) | `ui` | standard (opus) | opus | auto | R234, R236, R237, R238 |
 | 6 | R241 — 3.0.1: the captures, the record, the version (D-1331) | `docs` | standard (opus) | sonnet | auto | R239, R240 |
 
-R240 depends on nothing and could start in wave 1; it is held to wave 4 to keep three sessions a wave.
+R240 needs nothing of the others; its `Depends on: R234` only holds it to wave 4, so no wave runs more than three sessions.
 
 **Files two tasks of a wave could share, and who holds them.**
 - Wave 1: `Live.tsx` is R229's; R230 edits `useFollow.ts` and `SkyViewLayout.tsx` and never `Live.tsx` or `PassDetail.tsx` (D-1324); `primitives/**` and `global.css` are R228's.

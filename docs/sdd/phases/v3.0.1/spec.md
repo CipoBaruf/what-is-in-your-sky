@@ -157,9 +157,7 @@ As a first-time visitor on a phone, I see what the app is, what is in the sky no
 
 Found in the same review and already in 2.16; listed, not in this phase's definition of done.
 
-- **F-104** The pass page's head cuts the name on compact: `Aparece en 4:42:38 Atlas…` (`SkyHead`'s `max-inline-size`, the head line 282 px of 387 needed; 2.16 shows `Tita…`).
-- **F-105** The facing readout is cut on compact: `Hacia el S (17…` (`.fullReadout`'s width from `--sky-head-w`; 141 of 287 px in Spanish, 166 of 219 in English).
-- **F-106** The wide strip's path line orders a point and its height both ways in one line: `SSW 21° → 21° SSW → S`, `WSW bajo → 16° W → W 16°`; to compare with 2.16's form before it is called a regression.
+F-104, F-105 and F-106 are in the findings register (§4.20): the pass page's head cutting the name on a phone, the facing readout cut on a phone, and the wide strip's path line ordering a point and its height both ways.
 
 #### Amended
 

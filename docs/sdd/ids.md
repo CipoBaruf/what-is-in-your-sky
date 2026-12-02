@@ -5,28 +5,20 @@ G3	SPEC.md#21-goals-mvp	2.1 Goals (MVP)
 G4	SPEC.md#21-goals-mvp	2.1 Goals (MVP)
 G5	SPEC.md#21-goals-mvp	2.1 Goals (MVP)
 G6	SPEC.md#21-goals-mvp	2.1 Goals (MVP)
-R206	TASKS.md#v30-tasks	v3.0 tasks
-R207	TASKS.md#v30-tasks	v3.0 tasks
-R208	TASKS.md#v30-tasks	v3.0 tasks
-R209	TASKS.md#v30-tasks	v3.0 tasks
-R210	TASKS.md#v30-tasks	v3.0 tasks
-R211	TASKS.md#v30-tasks	v3.0 tasks
-R212	TASKS.md#v30-tasks	v3.0 tasks
-R213	TASKS.md#v30-tasks	v3.0 tasks
-R214	TASKS.md#v30-tasks	v3.0 tasks
-R215	TASKS.md#v30-tasks	v3.0 tasks
-R216	TASKS.md#v30-tasks	v3.0 tasks
-R217	TASKS.md#v30-tasks	v3.0 tasks
-R218	TASKS.md#v30-tasks	v3.0 tasks
-R219	TASKS.md#v30-tasks	v3.0 tasks
-R220	TASKS.md#v30-tasks	v3.0 tasks
-R221	TASKS.md#v30-tasks	v3.0 tasks
-R222	TASKS.md#v30-tasks	v3.0 tasks
-R223	TASKS.md#v30-tasks	v3.0 tasks
-R224	TASKS.md#v30-tasks	v3.0 tasks
-R225	TASKS.md#v30-tasks	v3.0 tasks
-R226	TASKS.md#v30-tasks	v3.0 tasks
-R227	TASKS.md#v30-tasks	v3.0 tasks
+R228	TASKS.md#v301-tasks	v3.0.1 tasks
+R229	TASKS.md#v301-tasks	v3.0.1 tasks
+R230	TASKS.md#v301-tasks	v3.0.1 tasks
+R231	TASKS.md#v301-tasks	v3.0.1 tasks
+R232	TASKS.md#v301-tasks	v3.0.1 tasks
+R233	TASKS.md#v301-tasks	v3.0.1 tasks
+R234	TASKS.md#v301-tasks	v3.0.1 tasks
+R235	TASKS.md#v301-tasks	v3.0.1 tasks
+R236	TASKS.md#v301-tasks	v3.0.1 tasks
+R237	TASKS.md#v301-tasks	v3.0.1 tasks
+R238	TASKS.md#v301-tasks	v3.0.1 tasks
+R240	TASKS.md#v301-tasks	v3.0.1 tasks
+R239	TASKS.md#v301-tasks	v3.0.1 tasks
+R241	TASKS.md#v301-tasks	v3.0.1 tasks
 US-1	docs/sdd/phases/mvp/spec.md#32-user-stories-mvp-unless-tagged	3.2 User Stories (MVP unless tagged)
 US-2	docs/sdd/phases/mvp/spec.md#32-user-stories-mvp-unless-tagged	3.2 User Stories (MVP unless tagged)
 US-3	docs/sdd/phases/mvp/spec.md#32-user-stories-mvp-unless-tagged	3.2 User Stories (MVP unless tagged)
@@ -543,6 +535,9 @@ F-99	docs/sdd/phases/v1.1/spec.md#420-the-v1-findings-v11	4.20 The v1 findings *
 F-100	docs/sdd/phases/v1.1/spec.md#420-the-v1-findings-v11	4.20 The v1 findings *(v1.1)*
 F-101	docs/sdd/phases/v1.1/spec.md#420-the-v1-findings-v11	4.20 The v1 findings *(v1.1)*
 F-103	docs/sdd/phases/v1.1/spec.md#420-the-v1-findings-v11	4.20 The v1 findings *(v1.1)*
+F-104	docs/sdd/phases/v1.1/spec.md#420-the-v1-findings-v11	4.20 The v1 findings *(v1.1)*
+F-105	docs/sdd/phases/v1.1/spec.md#420-the-v1-findings-v11	4.20 The v1 findings *(v1.1)*
+F-106	docs/sdd/phases/v1.1/spec.md#420-the-v1-findings-v11	4.20 The v1 findings *(v1.1)*
 FR-CI-1	docs/sdd/phases/v1.1/spec.md#421-ci-time-v11	4.21 CI time *(v1.1)*
 FR-CI-2	docs/sdd/phases/v1.1/spec.md#421-ci-time-v11	4.21 CI time *(v1.1)*
 FR-CI-3	docs/sdd/phases/v1.1/spec.md#421-ci-time-v11	4.21 CI time *(v1.1)*
@@ -2223,6 +2218,55 @@ D-1296	docs/sdd/phases/v3.0/plan.md#1638-v30-delivery-v30-1v30-32-d-1224d-1246	1
 D-1297	docs/sdd/phases/v3.0/plan.md#1638-v30-delivery-v30-1v30-32-d-1224d-1246	16.38 v3.0 delivery *(V30-1..V30-32, D-1224..D-1246)*
 D-1301	docs/sdd/phases/v3.0/plan.md#1638-v30-delivery-v30-1v30-32-d-1224d-1246	16.38 v3.0 delivery *(V30-1..V30-32, D-1224..D-1246)*
 D-1304	docs/sdd/phases/v3.0/plan.md#1638-v30-delivery-v30-1v30-32-d-1224d-1246	16.38 v3.0 delivery *(V30-1..V30-32, D-1224..D-1246)*
+R206	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R207	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R208	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R209	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R210	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R211	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R212	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R213	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R214	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R215	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R216	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R217	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R218	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R219	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R220	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R221	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R222	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R223	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R224	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R225	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R226	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+R227	docs/sdd/phases/v3.0/tasks.md#v30-tasks	v3.0 tasks
+US-67	docs/sdd/phases/v3.0.1/spec.md#phase-2z1--v301-the-sky-first-reviewed-as-decided-2026-12-02-v301-1	Phase 2z.1 — v3.0.1 ("the sky first, reviewed", as decided 2026-12-02, V301-1)
+FR-REV-1	docs/sdd/phases/v3.0.1/spec.md#the-first-screen-on-a-phone	The first screen on a phone
+FR-STRIP-7	docs/sdd/phases/v3.0.1/spec.md#the-first-screen-on-a-phone	The first screen on a phone
+FR-REV-2	docs/sdd/phases/v3.0.1/spec.md#up-now-and-the-sheet	Up now and the sheet
+FR-REV-3	docs/sdd/phases/v3.0.1/spec.md#up-now-and-the-sheet	Up now and the sheet
+FR-REV-4	docs/sdd/phases/v3.0.1/spec.md#up-now-and-the-sheet	Up now and the sheet
+FR-REV-5	docs/sdd/phases/v3.0.1/spec.md#the-pass-page-and-its-cards	The pass page and its cards
+FR-REV-6	docs/sdd/phases/v3.0.1/spec.md#the-pass-page-and-its-cards	The pass page and its cards
+FR-REV-7	docs/sdd/phases/v3.0.1/spec.md#the-pass-page-and-its-cards	The pass page and its cards
+FR-REV-8	docs/sdd/phases/v3.0.1/spec.md#the-pass-page-and-its-cards	The pass page and its cards
+FR-REV-9	docs/sdd/phases/v3.0.1/spec.md#focus-and-polish	Focus and polish
+FR-REV-10	docs/sdd/phases/v3.0.1/spec.md#focus-and-polish	Focus and polish
+FR-REV-11	docs/sdd/phases/v3.0.1/spec.md#focus-and-polish	Focus and polish
+FR-REV-12	docs/sdd/phases/v3.0.1/spec.md#focus-and-polish	Focus and polish
+FR-REV-13	docs/sdd/phases/v3.0.1/spec.md#the-desk-from-the-captures	The desk, from the captures
+FR-REV-14	docs/sdd/phases/v3.0.1/spec.md#the-desk-from-the-captures	The desk, from the captures
+FR-REV-15	docs/sdd/phases/v3.0.1/spec.md#the-desk-from-the-captures	The desk, from the captures
+D-1322	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
+D-1323	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
+D-1324	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
+D-1325	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
+D-1326	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
+D-1327	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
+D-1328	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
+D-1329	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
+D-1330	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
+D-1331	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02	2.56 v3.0.1 decisions (2026-12-02)
 OQ-1	docs/sdd/decisions.md#12-decision-log	12. Decision Log
 OQ-3	docs/sdd/decisions.md#12-decision-log	12. Decision Log
 OQ-4	docs/sdd/decisions.md#12-decision-log	12. Decision Log
@@ -2917,6 +2961,10 @@ PLAN §8.22	docs/sdd/phases/v3.0/plan.md#822-the-sky-first-v30-fr-land-fr-strip-
 PLAN §9.19	docs/sdd/phases/v3.0/plan.md#919-v30-additions-fr-land-fr-strip-fr-dark-fr-ctrl-fr-ds-fr-now-fr-upd
 PLAN §11.11	docs/sdd/phases/v3.0/plan.md#1111-v30-build-fr-upd-1-fr-land-3
 PLAN §16.38	docs/sdd/phases/v3.0/plan.md#1638-v30-delivery-v30-1v30-32-d-1224d-1246
+PLAN §2.56	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02
+PLAN §8.23	docs/sdd/phases/v3.0.1/plan.md#823-the-reviews-fixes-v301-fr-strip-fr-phone-17-fr-rev-fr-ds-12-fr-ctrl-17-fr-i18n-4
+PLAN §9.20	docs/sdd/phases/v3.0.1/plan.md#920-v301-additions-fr-strip-fr-phone-17-fr-rev-fr-ds-12-fr-ctrl-17-fr-i18n-4
+PLAN §16.39	docs/sdd/phases/v3.0.1/plan.md#1639-v301-delivery-v301-1v301-21-d-1322d-1331
 SPEC §12	docs/sdd/decisions.md#12-decision-log
 PLAN §11	docs/sdd/reference/build-and-deploy.md#11-build-deploy-tooling
 PLAN §11.1	docs/sdd/reference/build-and-deploy.md#111-runtime-dependencies

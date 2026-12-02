@@ -14,7 +14,8 @@ When the spec is revised, the Status line it replaces goes to the top of this li
 
 ### Status, newest first
 
-- **Draft v3.0 — for review.** Phase v3.0 "the sky first" (the live sky is the first page at both widths, no home, the stars folded into live, a next-pass strip, a dark sky at every hour, one look per control, new versions said on every page): FR-LAND-1..7, FR-STRIP-1..6, FR-DARK-1..4, FR-CTRL-1..17, FR-DS-10..14, FR-NOW-1..3, FR-UPD-1..2, amendments listed in the phase, Decision Log V30-1..V30-32, in `docs/sdd/phases/v3.0/spec.md`.
+- **Draft v3.0 — for review.** Phase v3.0 "the sky first" (the live sky is the first page at both widths, no home, the stars folded into live, a next-pass strip, a dark sky at every hour, one look per control, new versions said on every page):
+  FR-LAND-1..7, FR-STRIP-1..6, FR-DARK-1..4, FR-CTRL-1..17, FR-DS-10..14, FR-NOW-1..3, FR-UPD-1..2, amendments listed in the phase, Decision Log V30-1..V30-32, in `docs/sdd/phases/v3.0/spec.md`.
 - **Draft v2.16 — for review.** Phase v2.16 "an answer first" (a first visit opens on tonight's next pass for the time zone's city, labelled as an example, with one action to set a place): FR-OPEN-1..14, FR-MEAS-2, FR-MEAS-6, FR-FIRST-1, FR-FIRST-4 and FR-FIRST-7 amended, Decision Log V216-1..V216-14, in `docs/sdd/phases/v2.16/spec.md`.
 - **Draft v2.15 — for review.**
   Phase v2.15 "where they stop" (anonymous counts of the first run and of each page on the site's own route, a command that prints the funnel, the privacy note removed):
