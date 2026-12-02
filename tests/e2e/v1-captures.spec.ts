@@ -811,11 +811,15 @@ const REACH: Record<string, Reach> = {
     await liveOpening(page, width, theme, locale);
   },
 
-  /** R229 (FR-STRIP-1 as amended, D-1323): the same phone with `▶ watch` pressed — the pass playing, `● back to live` in the strip. */
+  /**
+   * R229 (FR-STRIP-1 as amended, D-1323): the same phone with `▶ watch` pressed, `● back to live` in the strip. A playing
+   * frame never settles, so the press is made under reduced motion, where it lands paused at the watch's start (D-1268).
+   */
   async 'live-strip-watch'(page, width, theme, locale) {
     await liveOpening(page, width, theme, locale);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.getByTestId('live-watch').click();
-    await expect(page.getByTestId('live-play')).toHaveAttribute('data-playing', 'true');
+    await expect(page.getByTestId('live-play')).toHaveAttribute('data-playing', 'false');
     await page.clock.runFor(1000);
     await expect(page.getByTestId('live-now')).toBeVisible();
     await expect(page.getByTestId('strip-name')).not.toBeEmpty();
