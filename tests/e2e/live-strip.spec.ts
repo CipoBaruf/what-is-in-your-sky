@@ -6,6 +6,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { TONIGHT_LEAD_MS } from '../../src/lib/tonightJump';
+import { NEUQUEN } from './observers';
 import { domeDrawn, NINE_DAYS_ON, openSheet, recomputeEnded, seedStoredRun, shownOnTrack, stripFilled, stubNetwork } from './liveHelpers';
 
 /** 15:51 UTC, 12:51 at Neuquén. */
@@ -20,8 +21,10 @@ const SIZES = [
   { width: 1280, height: 800 },
 ] as const;
 
-async function openLive(page: Page, { locale = 'en', at = MIDDAY, showFaint = false }: { locale?: 'en' | 'es'; at?: number; showFaint?: boolean } = {}): Promise<void> {
-  await seedStoredRun(page, { settled: true, locale, prefs: { chartView: 'dome', showFaint } });
+async function openLive(page: Page, { locale = 'en', at = MIDDAY, showFaint = false, zoned = false }: { locale?: 'en' | 'es'; at?: number; showFaint?: boolean; zoned?: boolean } = {}): Promise<void> {
+  // R229: `zoned` gives the place its zone, as a picked place has; the seed's coordinates have none, so its times say UTC.
+  const observer = zoned ? { observer: { ...NEUQUEN, timeZone: 'America/Argentina/Salta' } } : {};
+  await seedStoredRun(page, { settled: true, locale, prefs: { chartView: 'dome', showFaint, ...observer } });
   await page.clock.setFixedTime(at);
   await page.reload();
   await recomputeEnded(page);
@@ -86,7 +89,7 @@ for (const viewport of SIZES) {
       const strip = page.getByTestId('live-strip');
       if (wide) await expect(strip.getByTestId('next-event-label')).toHaveText(/^Next up · in /);
       else {
-        await expect(strip.getByTestId('strip-lead')).toHaveText('Next');
+        await expect(strip.getByTestId('strip-lead')).toHaveText(/ · Next$/);
         await expect(strip.getByTestId('strip-pass')).toHaveText(/^.+ · \d\d:\d\d( UTC)? · in \d+ h \d\d$/);
       }
       const watch = strip.getByTestId('live-watch');
@@ -162,18 +165,10 @@ async function stripRows(page: Page): Promise<{ nameWhole: boolean; leadTop: num
     };
     const name = q('strip-name');
     const [lead, pass] = [q('strip-lead').getBoundingClientRect(), q('strip-pass').getBoundingClientRect()];
-    const tail = q('strip-pass').lastElementChild as HTMLElement;
-    const text = tail.firstChild;
-    const match = /\d\d:\d\d/.exec(tail.textContent ?? '');
-    let riseVisible = false;
-    if (match !== null && text !== null) {
-      const range = document.createRange();
-      range.setStart(text, match.index);
-      range.setEnd(text, match.index + match[0].length);
-      // An ellipsis takes about a cell from the tail's end when it gives.
-      const room = tail.scrollWidth <= tail.clientWidth ? 0.5 : -range.getBoundingClientRect().width / 4;
-      riseVisible = range.getBoundingClientRect().right <= tail.getBoundingClientRect().right + room;
-    }
+    // The rise time is read when its part stands on row 2's one line, whole: a part with no room wraps out of sight.
+    const time = q('strip-time').getBoundingClientRect();
+    const riseVisible = time.width > 0 && time.top < pass.top + 1 && time.right <= pass.right + 0.5;
+    const match = /\d\d:\d\d/.exec(q('strip-time').textContent ?? '');
     return { nameWhole: name.scrollWidth <= name.clientWidth, leadTop: lead.top, passTop: pass.top, leadHeight: lead.height, passHeight: pass.height, riseVisible, rise: match?.[0] ?? null };
   });
 }
@@ -189,13 +184,13 @@ for (const viewport of PHONES) {
       test.use({ viewport, hasTouch: true });
 
       test('US-67 AC3 (FR-STRIP-1, D-1323): two rows, the name whole and the rise time visible, idle and playing', async ({ page }) => {
-        await openLive(page, { locale, at: DAWN, showFaint: true });
+        await openLive(page, { locale, at: DAWN, showFaint: true, zoned: true });
         await expect(page.getByTestId('strip-name')).toHaveText('Titan 4B R/B');
         const check = async (when: string): Promise<void> => {
           const m = await stripRows(page);
           expect(m.nameWhole, `${when}: the name whole`).toBe(true);
           expect(m.rise, `${when}: a rise time`).not.toBeNull();
-          expect(m.riseVisible, `${when}: the rise time visible ${JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('[data-testid="live-strip"] *')].map((e) => [e.className, Math.round(e.getBoundingClientRect().left), Math.round(e.getBoundingClientRect().width), e.textContent?.slice(0, 20)])))}`).toBe(true);
+          expect(m.riseVisible, `${when}: the rise time visible`).toBe(true);
           // Two line boxes, one a row under the other.
           expect(Math.max(m.leadHeight, m.passHeight), `${when}: a row each`).toBeLessThanOrEqual(25);
           expect(m.passTop - m.leadTop, `${when}: two rows`).toBeGreaterThanOrEqual(m.leadHeight - 0.5);
@@ -216,7 +211,7 @@ test.describe('R229 at 390 × 844', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
   test('FR-REV-4, D-1323: the strip skips the faint pass the list hides; a name past the clamp ends in an ellipsis at 14 cells', async ({ page }) => {
-    await openLive(page, { at: DAWN });
+    await openLive(page, { at: DAWN, zoned: true });
     const name = page.getByTestId('strip-name');
     await expect(name).toHaveText('SL-16 R/B (Cosmos 2369)');
     const cut = await name.evaluate((el) => {
@@ -254,7 +249,7 @@ test.describe('R229 the example at 390 × 844', () => {
 
   test('FR-STRIP-7: with a place set the strip’s place name is not a link', async ({ page }) => {
     await openLive(page);
-    await expect(page.getByTestId('strip-lead')).toHaveText('Next');
+    await expect(page.getByTestId('strip-lead')).toHaveText(`${NEUQUEN.label} · Next`);
     await expect(page.getByTestId('strip-place')).toHaveCount(0);
   });
 });
