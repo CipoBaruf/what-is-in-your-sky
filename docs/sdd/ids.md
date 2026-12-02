@@ -2630,6 +2630,27 @@ V30-30	docs/sdd/decisions.md#12-decision-log	12. Decision Log
 V30-31	docs/sdd/decisions.md#12-decision-log	12. Decision Log
 V30-32	docs/sdd/decisions.md#12-decision-log	12. Decision Log
 V30-33	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-1	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-2	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-3	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-4	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-5	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-6	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-7	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-8	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-9	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-10	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-11	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-12	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-13	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-14	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-15	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-16	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-17	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-18	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-19	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-20	docs/sdd/decisions.md#12-decision-log	12. Decision Log
+V301-21	docs/sdd/decisions.md#12-decision-log	12. Decision Log
 SPEC §1	SPEC.md#1-summary
 SPEC §2	SPEC.md#2-goals--non-goals
 SPEC §2.1	SPEC.md#21-goals-mvp
