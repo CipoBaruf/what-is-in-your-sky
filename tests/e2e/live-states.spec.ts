@@ -13,7 +13,7 @@
  * block is the rail's `Time` row and the box does not move between the states.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { backToLive, closeSheet, domeDrawn, enterScrubbing, homeAt, openSheet, pressTrackAt, shownOnTrack, stripFilled, T } from './liveHelpers';
+import { backToLive, closeSheet, domeDrawn, enterScrubbing, headerEnd, homeAt, openSheet, pressTrackAt, shownOnTrack, stripFilled, T } from './liveHelpers';
 
 /** A speed button named exactly — the name is a substring match otherwise, and `60×` would name three (F-37). */
 const speedButton = (page: Page, factor: number) => page.getByRole('button', { name: `${String(factor)}×`, exact: true });
@@ -199,8 +199,9 @@ for (const [width, height, placement] of COMPACT_SHAPES) {
     await expect(page.getByTestId('shown-chip')).toHaveAttribute('data-kind', 'now');
     await expect(page).toHaveURL(/#live$/);
     const closed = { dome: await settledBox(page, 'live-dome'), box: await settledBox(page, 'chart-box') };
-    // FR-FULL-1: the box is the viewport.
-    expect(rounded(closed.box)).toEqual({ x: 0, y: 0, width, height });
+    // FR-FULL-1: the box is the viewport — R232 (FR-REV-1, D-1325): under the header's row.
+    const top = Math.round(await headerEnd(page));
+    expect(rounded(closed.box)).toEqual({ x: 0, y: top, width, height: height - top });
 
     // The sheet open: the rows reachable, the box the same (FR-FULL-6).
     await openSheet(page);

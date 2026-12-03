@@ -25,7 +25,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { FULL_OVERLAY_MAX_SHARE, SHEET_FLICK_PX_PER_MS, SHEET_MAX_SHARE, SHEET_SWIPE_CLOSE_PX } from '../../src/lib/layout';
-import { closeSheet, domeDrawn, openSheet, seedStoredRun, sheetOrder, STORED_RUN, stripFilled, type StoredRun } from './liveHelpers';
+import { closeSheet, domeDrawn, headerEnd, openSheet, seedStoredRun, sheetOrder, STORED_RUN, stripFilled, type StoredRun } from './liveHelpers';
 import { aimedAt, stubOrientation } from './orientation';
 
 /** v2.14.2 (FR-PHONE-17): the phone's follow question answered for the visit (`useFollow.ts`'s `FOLLOW_ASKED_KEY`), so these cases read the page under it; `follow-ask.spec.ts` owns the question. */
@@ -150,10 +150,12 @@ for (const locale of LOCALES) {
       for (const view of VIEWS) {
         test(`the ${view}: the box is the screen, the overlay under its share, the sheet under its share with the list open and the page never scrolls (FR-FULL-1, FR-FULL-3, FR-FULL-4)`, async ({ page }) => {
           await openLive(page, locale, view);
-          // FR-FULL-1: `chart-box`'s edges within a pixel of the viewport's, no page scroll.
+          // FR-FULL-1: `chart-box`'s edges within a pixel of the viewport's, no page scroll — R232 (FR-REV-1, D-1325): its top under the header's row.
           const chart = await box(page, 'chart-box');
+          const top = await headerEnd(page);
+          expect(top, 'the header is one row').toBeGreaterThan(30);
           expect(Math.abs(chart.x), 'left edge').toBeLessThanOrEqual(1);
-          expect(Math.abs(chart.y), 'top edge').toBeLessThanOrEqual(1);
+          expect(Math.abs(chart.y - top), 'top edge').toBeLessThanOrEqual(1);
           expect(Math.abs(chart.x + chart.width - width), 'right edge').toBeLessThanOrEqual(1);
           expect(Math.abs(chart.y + chart.height - height), 'bottom edge').toBeLessThanOrEqual(1);
           expect(await scrolls(page), 'the page scrolls').toBe(false);
@@ -308,7 +310,8 @@ for (const locale of LOCALES) {
       await openLive(page, locale, 'window');
       const chart = await box(page, 'chart-box');
       expect(Math.abs(chart.x)).toBeLessThanOrEqual(1);
-      expect(Math.abs(chart.y)).toBeLessThanOrEqual(1);
+      // R232 (FR-REV-1, D-1325): the header's row over the box, on the turned phone too.
+      expect(Math.abs(chart.y - (await headerEnd(page)))).toBeLessThanOrEqual(1);
       expect(Math.abs(chart.x + chart.width - 844)).toBeLessThanOrEqual(1);
       expect(Math.abs(chart.y + chart.height - 390)).toBeLessThanOrEqual(1);
       expect(await scrolls(page)).toBe(false);

@@ -24,7 +24,7 @@
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { SHEET_MAX_SHARE } from '../../src/lib/layout';
-import { closeSheet, openSheet, seedStoredRun, sheetOrder } from './liveHelpers';
+import { closeSheet, headerEnd, openSheet, seedStoredRun, sheetOrder } from './liveHelpers';
 import { chooseDeskView, DESK_LABELS, DESK_VIEWS, expectCorners, SHELL_DESKS, SHELL_ORDER, shellOf, type Shell } from './deskShell';
 
 const PHONE = { width: 390, height: 844 };
@@ -168,7 +168,8 @@ for (const locale of LOCALES) {
         const drawing = slots.find((slot) => slot.name === 'drawing');
         if (!drawing) throw new Error('no drawing');
         expect(Math.round(drawing.box.width), view).toBe(PHONE.width);
-        expect(Math.round(drawing.box.height), view).toBe(PHONE.height);
+        // R232 (FR-REV-1, D-1325): the viewport under the header's row.
+        expect(Math.round(drawing.box.height), view).toBe(PHONE.height - Math.round(await headerEnd(page)));
         // The polar chart has no drag, so it has no hint (D-864); the others' stands over the box, at its bottom-left.
         const hint = layout.getByTestId('sky-hint');
         expect(await hint.count(), view).toBe(view === 'polar' ? 0 : 1);
@@ -333,7 +334,7 @@ for (const viewport of TURNED) {
         await expect(layout).toHaveAttribute('data-shape', 'full');
         const drawing = await box(layout.locator('[data-slot="drawing"]'));
         expect(Math.round(drawing.width)).toBe(viewport.width);
-        expect(Math.round(drawing.height)).toBe(viewport.height);
+        expect(Math.round(drawing.height)).toBe(viewport.height - Math.round(await headerEnd(page)));
         expect(await pageScrolls(layout)).toEqual([]);
         await openSheet(page);
         await expect(page.getByTestId('live-sheet')).not.toHaveAttribute('data-form');

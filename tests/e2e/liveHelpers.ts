@@ -527,6 +527,14 @@ export async function sheetOrder(page: Page): Promise<(string | null)[]> {
   return page.getByTestId('sheet-body').evaluate((el) => [...el.children].flatMap((child) => (child.hasAttribute('data-group') ? [...child.children] : [child]).map((row) => row.getAttribute('data-testid'))));
 }
 
+/**
+ * R232 (FR-REV-1, D-1325): where the compact sky page's box starts — the bottom of the header's row over it (`#live`
+ * draws the header since v3.0.1), 0 on a page with none.
+ */
+export async function headerEnd(page: Page): Promise<number> {
+  return page.evaluate(() => document.querySelector('[data-testid="live-page"] [data-testid="live-header-row"]')?.getBoundingClientRect().bottom ?? 0);
+}
+
 export async function openSheet(page: Page): Promise<void> {
   const control = page.getByTestId('live-controls');
   if ((await control.count()) === 0) return;

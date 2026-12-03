@@ -74,7 +74,8 @@
 /* R232 (FR-REV-1, D-1325): the header — the mark and the three tabs — is the grid's top row, and the sky's box gives it
    that row: the full layout's fixed wrapper (`data-sky-full`, `SkyViewLayout.module.css`) starts at the header's bottom
    edge, which `FullPage` measures into `--live-head-end`, and is the viewport less it. Unmeasured (the first layout
-   before the effect), the box is the screen, as before. */
+   before the effect), the box is the screen, as before. While the update bar stands fixed under the header (R220,
+   `--update-bar-end`, D-1237) the box and its head start under the bar. */
 .fullHeader {
   grid-area: top;
   min-width: 0;
@@ -86,11 +87,12 @@
 /* The header stands where `#pass` draws it, at the viewport's top: no page padding over it. */
 .page[data-form='full'] {
   padding-block-start: 0;
+  --live-box-top: max(var(--live-head-end, 0px), var(--update-bar-end, 0px));
 }
 
 .page[data-form='full'] [data-sky-full] {
-  inset-block-start: var(--live-head-end, 0px);
-  height: calc(100dvh - var(--live-head-end, 0px));
+  inset-block-start: var(--live-box-top);
+  height: calc(100dvh - var(--live-box-top));
   padding-block-start: 0;
 }
 
@@ -100,7 +102,7 @@
    it. The area lets the pointer through to the sky; the head takes it back. */
 .fullTop {
   position: fixed;
-  inset-block-start: max(env(safe-area-inset-top), var(--live-head-end, 0px));
+  inset-block-start: max(env(safe-area-inset-top), var(--live-box-top, 0px));
   inset-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   z-index: var(--z-raised);
   display: grid;

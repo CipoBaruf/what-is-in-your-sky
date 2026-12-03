@@ -37,7 +37,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { COMPACT_MAX_CELLS, LIVE_BOX_MIN_PX, ROW_PX, WIDE_MIN_PX } from '../../src/lib/layout';
 import { DOME_BOX_ASPECT } from '../../src/ui/components/guide/skychart/dome/camera';
 import { fitFloor, painted, type Painted, type Rect } from './domeInk';
-import { backToLive, domeDrawn, enterScrubbing, leaveSettings, openSettings, reenterLiveWithTheme, seedStoredRun, stripFilled } from './liveHelpers';
+import { backToLive, domeDrawn, enterScrubbing, headerEnd, leaveSettings, openSettings, reenterLiveWithTheme, seedStoredRun, stripFilled } from './liveHelpers';
 
 type Size = readonly [width: number, height: number];
 
@@ -540,11 +540,13 @@ test.describe('the shape matrix (FR-SHP-4)', () => {
       // R148 (FR-FULL-1, FR-TONIGHT-9 as amended v2.8): on compact the box is the viewport, in both states, at every
       // compact row — the phones, the landscape phone, the boundaries and the tablets alike; the bowl's cut and the
       // short phone's floor were the column's (R133, R144), and the column is gone from the live page.
+      // R232 (FR-REV-1, D-1325): under the header's row, which the box gives up.
       if (width < WIDE_MIN_PX) {
+        const top = Math.round(await headerEnd(page));
         expect(Math.round(box.width), `${at}: the compact box is ${fmt(box)}, not the viewport's width (FR-FULL-1)`).toBe(width);
-        expect(Math.round(box.height), `${at}: the compact box is ${fmt(box)}, not the viewport's height (FR-FULL-1)`).toBe(height);
+        expect(Math.round(box.height), `${at}: the compact box is ${fmt(box)}, not the viewport's height less the header (FR-FULL-1)`).toBe(height - top);
         expect(Math.round(box.x), at).toBe(0);
-        expect(Math.round(box.y), at).toBe(0);
+        expect(Math.round(box.y), at).toBe(top);
       }
       expect(ink.layers.length, `${at}: no drawing in the box`).toBeGreaterThan(0);
       expect(ink.extent.x, `${at}: the drawing starts inside the box`).toBeGreaterThanOrEqual(box.x - 1);
@@ -599,7 +601,7 @@ test.describe('the shape matrix (FR-SHP-4)', () => {
         // R148 (FR-FULL-1, FR-FULL-4): the compact page is the full form in both shapes — the dome is the viewport;
         // R150 (FR-GYRO-7): the sheet is the bottom sheet on the portrait stack and the landscape phone alike.
         expect(Math.round(dome.width), `${at}: the dome is the viewport`).toBe(width);
-        expect(Math.round(dome.height), `${at}: the dome is the viewport`).toBe(height);
+        expect(Math.round(dome.height), `${at}: the dome is the viewport less the header (R232)`).toBe(height - Math.round(await headerEnd(page)));
         await expect(page.getByTestId('live-sheet'), at).not.toHaveAttribute('data-form');
       } else {
         // Wide: the desktop layout, whatever the height, no landscape tracks (F-65). R186 (FR-WIDE-1, D-1098): the layout's
@@ -723,7 +725,7 @@ test.describe('the shape matrix (FR-SHP-4)', () => {
         // R148 (FR-FULL-1, V28-1): the compact live page is the full form on the tablet too — the box is the viewport,
         // not the column (FR-TAB-2's box in the column was the column form's), and the page does not scroll either way.
         expect(Math.round(box.width), `${where}: the box is ${String(Math.round(box.width))} px wide, not the viewport's`).toBe(width);
-        expect(Math.round(box.height), `${where}: the box is ${String(Math.round(box.height))} px tall, not the viewport's`).toBe(height);
+        expect(Math.round(box.height), `${where}: the box is ${String(Math.round(box.height))} px tall, not the viewport's less the header (R232)`).toBe(height - Math.round(await headerEnd(page)));
         const scrolled = await scroll(page);
         expect(scrolled.scrollWidth, `${where}: the live page scrolls sideways`).toBeLessThanOrEqual(scrolled.clientWidth);
         expect(scrolled.scrollHeight, `${where}: the live page scrolls`).toBeLessThanOrEqual(scrolled.innerHeight);
