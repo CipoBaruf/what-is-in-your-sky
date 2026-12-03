@@ -44,6 +44,15 @@ describe('<PlaybackControls>', () => {
     expect(speeds.querySelector('[aria-pressed="true"]')?.textContent).toBe('3600×');
   });
 
+  it.each([1, 60])('presses no speed while a watch loop runs at %i×, and a press on it leaves the loop (FR-STRIP-2, D-1327)', (rate) => {
+    const p = props({ playing: true, speed: rate, watching: true });
+    render(<PlaybackControls {...p} />);
+    const speeds = screen.getByRole('group', { name: 'Playback speed' });
+    expect(speeds.querySelector('[aria-pressed="true"]')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: `${rate}×` }));
+    expect(p.onSpeed).toHaveBeenCalledWith(rate);
+  });
+
   it('[ scrub the night ] is one action (FR-WATCH-1, FR-WATCH-8)', () => {
     const onScrub = vi.fn();
     render(<ScrubButton onScrub={onScrub} />);

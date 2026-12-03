@@ -79,7 +79,7 @@ export function TimeControl({ playback, passes, bands, now, timeZone, clouds, un
         <div className={styles.timeRow} data-testid="time-row">
           <TimeReadout t={t} now={now} timeZone={timeZone} />
           <div className={styles.timeRow} data-testid="playback-row">
-            <PlaybackControls playing={playback.playing} speed={playback.speed} onPlay={playback.play} onPause={playback.pause} onSpeed={playback.setSpeed} />
+            <PlaybackControls playing={playback.playing} speed={playback.speed} watching={playback.watching} onPlay={playback.play} onPause={playback.pause} onSpeed={playback.setSpeed} />
           </div>
         </div>
         {overview}

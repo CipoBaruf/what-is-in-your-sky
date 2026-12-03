@@ -54,6 +54,8 @@ export interface Playback {
   playing: boolean;
   /** The chosen speed; with `'auto'`, the rate the last frame ran at while playing and the rate at `t` otherwise. R235 (D-1327): a watch loop's own rate while it runs. */
   speed: number;
+  /** R235 (FR-STRIP-2, D-1327): true while a watch loop runs at its own rate — which may equal one of `SPEEDS` (1×, 60×). */
+  watching: boolean;
   /** FR-LIVE-4: sets the held instant (a scrub, a click, a key step); playback, if running, continues from it. */
   scrub: (t: EpochMs, origin?: WriteOrigin) => void;
   /**
@@ -409,6 +411,7 @@ export function usePlayback({ span: base, realNow, initial, speed: speedOption, 
     playing: playing || looping || following,
     // Paused (a scrub, `now`, the stop at the night's end) no frame runs, so the readout is the rate at `t` itself.
     speed: looping && ownRate !== undefined ? ownRate : auto ? (playing ? rate : autoSpeed(t, passes)) : following ? 1 : chosen,
+    watching: looping && ownRate !== undefined,
     scrub,
     stepTo: scrub,
     play,
