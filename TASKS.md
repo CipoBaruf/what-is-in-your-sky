@@ -200,7 +200,7 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Out of scope:** the strip (R229).
   - **Done when:** `live-rail.spec.ts` at 1280 × 800 on load (`❚❚` and four speeds, `1×` pressed; a press pauses the clock and the line shows the offset after 2 s); `npm run check` green.
 
-- [ ] **R237 — One `Up now` in the sheet; the counts under `Up from`**
+- [x] **R237 — One `Up now` in the sheet; the counts under `Up from`** — `liveRows.ts` (the sheet ends on `conditions`) changed too (D-1359).
   - **Lane:** live
   - **Tier:** standard
   - **Turns:** 300

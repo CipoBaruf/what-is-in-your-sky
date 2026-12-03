@@ -14,7 +14,7 @@ const TIMELINE: readonly LiveRow[] = ['time-row', 'stripe', 'steps', 'playback']
  * is in its list in either state, either shape or either sheet state. The top row and the headline are R148's: the
  * head over the sky carries `[ ← ]` and the shown time, and the mark is gone.
  */
-const GONE_FROM_COMPACT: readonly LiveRow[] = ['top-row', 'headline', 'indicator', 'clock', 'time-row', 'next-event', 'conditions', 'overview', 'stripe', 'steps', 'playback', 'scrub', 'hidden'];
+const GONE_FROM_COMPACT: readonly LiveRow[] = ['top-row', 'headline', 'indicator', 'clock', 'time-row', 'next-event', 'overview', 'stripe', 'steps', 'playback', 'scrub', 'hidden'];
 
 describe('rowsFor (FR-WATCH-4)', () => {
   /**
@@ -25,8 +25,9 @@ describe('rowsFor (FR-WATCH-4)', () => {
     expect(COMPACT_OVERLAY).toEqual(['box', 'head', 'controls', 'follow', 'readout', 'hint', 'strip', 'back-to-live']);
     // R150 (FR-GYRO-10, D-949): `list` (the button) is gone; the satellites, open, are the sheet's last row.
     // R216 (FR-NOW-1, D-1239): the rail's group order — the context, `View` (with `[ Share ]`, the facing), `Time`, `Up now`.
-    expect(COMPACT_SHEET).toEqual(['context', 'view-row', 'share', 'facing', 'track', 'taps', 'satellites']);
-    expect(COMPACT_SHEET.at(-1)).toBe('satellites');
+    // R237 (FR-REV-2, D-1326): `Up now` is the rail's, so it ends on `Clouds` and `Moon` (FR-NOW-3).
+    expect(COMPACT_SHEET).toEqual(['context', 'view-row', 'share', 'facing', 'track', 'taps', 'satellites', 'conditions']);
+    expect(COMPACT_SHEET.at(-1)).toBe('conditions');
     expect(LIVE_ROWS).not.toContain('list');
     expect(COMPACT_CONDITIONAL).toEqual(['follow', 'readout', 'hint', 'back-to-live']);
     for (const row of COMPACT_CONDITIONAL) expect(COMPACT_OVERLAY).toContain(row);
@@ -39,7 +40,7 @@ describe('rowsFor (FR-WATCH-4)', () => {
     }
   });
 
-  it('compact: the top row, the headline, the indicator’s word, the next event, the conditions, the overview, the stripe block, [ scrub ] and the hidden toggle are not rows of it (D-902, D-905, D-928)', () => {
+  it('compact: the top row, the headline, the indicator’s word, the next event, the overview, the stripe block, [ scrub ] and the hidden toggle are not rows of it (D-902, D-905, D-928)', () => {
     for (const state of ['watching', 'scrubbing'] as const) {
       for (const shape of ['tall', 'short'] as const) {
         for (const sheet of [false, true]) {

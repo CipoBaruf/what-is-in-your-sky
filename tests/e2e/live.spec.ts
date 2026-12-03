@@ -56,9 +56,10 @@ test.describe('the live page', () => {
     expect(panelCount).toBe(1);
     await expect(page.getByTestId('context-line')).toHaveAttribute('data-kind', 'up');
     await expect(page.getByTestId('context-line')).toHaveText(/^ISS \(Zarya\) · peaks [NESW]{1,3} \d+:\d\d$/);
-    // No conditions line and no clock field on this page any more; the Moon's phase is the list panel's Moon line.
-    await expect(page.getByTestId('live-sky-rows')).toHaveCount(0);
-    await expect(page.getByTestId('live-moon')).toHaveCount(0);
+    // No conditions line and no clock field over the sky; R237 (FR-REV-2, D-1326): `Clouds` and `Moon` are rows of the
+    // sheet's `Up now`, as of the rail's.
+    await expect(page.getByTestId('live-satellites').getByTestId('live-sky-rows')).toHaveCount(1);
+    await expect(page.getByTestId('live-moon')).toHaveCount(1);
     // FR-LIVE-2 / FR-LIVE-10: the ISS is drawn on the chart, by the chart, named at its rise. (The search
     // window starts at now, so the pass under way is listed from this instant and its id is not the golden one.)
     // R45: the legend's rows carry the pass id too, so the drawing's are read inside the drawing.
@@ -208,9 +209,9 @@ test('captures in Spanish at 390 px: no English on the page (FR-I18N-2)', async 
   await expect(page.getByRole('button', { name: 'controles', exact: true })).toBeVisible();
   await openSheet(page);
   await expect(page.getByTestId('live-taps').getByRole('button')).toHaveText(['▶ reproducir', 'noche', 'próximo', 'ahora']);
-  // R150 (FR-GYRO-8, FR-GYRO-10), R224 (FR-CTRL-12): the `×` named "Cerrar", and the satellites' heading.
+  // R150 (FR-GYRO-8, FR-GYRO-10), R224 (FR-CTRL-12): the `×` named "Cerrar", and the satellites' heading (R237: `Up now`'s).
   await expect(page.getByRole('button', { name: 'Cerrar', exact: true })).toHaveText('×');
-  await expect(page.getByTestId('live-satellites').getByRole('heading', { level: 2 })).toHaveText(/^Satélites \(\d+\)$/);
+  await expect(page.getByTestId('live-satellites').getByRole('heading', { level: 2 })).toHaveText('Arriba ahora');
   await expect(page.getByRole('button', { name: 'Compartir este cielo' })).toBeVisible();
   await page.screenshot({ path: 'docs/screenshots/r32-live-390-dark-es.png' });
 });

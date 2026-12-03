@@ -71,7 +71,6 @@ import { REDUCED_MOTION, useMediaQuery } from '../hooks/useMediaQuery';
 import { useNow } from '../hooks/useNow';
 import { usePageObserver } from '../hooks/useOwnObserver';
 import { VisuallyHidden } from '../components/primitives/VisuallyHidden';
-import { SectionHeading } from '../components/primitives/SectionHeading';
 import styles from './Live.module.css';
 import { jumpFitsOnPath, jumpPlacement, liveShape, rowsFor, type LiveRow } from './liveRows';
 import { depth } from '../navigation';
@@ -146,8 +145,8 @@ import { requestPlace } from './home/placeRequest';
  * **The sheet (R150: FR-GYRO-7, FR-GYRO-8, FR-GYRO-10; D-947..D-951).** The
  * sheet is a bottom sheet in both shapes and closes on its `×`, a swipe down,
  * `[ controls ]` or `Esc`; a tap on the sky with it open is the sky's. It ends
- * with the satellites: "Satellites (n)" with the hidden toggle at its end and
- * the list open under it, in place of `[ list (n) ]`.
+ * with the satellites — since R237 (FR-REV-2, D-1326) the rail's `Up now`, the
+ * list open under it with the Sun, the Moon, `Clouds` and `Moon`.
  *
  * **Following the phone (R152: FR-GYRO-1, FR-GYRO-2, FR-GYRO-5, FR-GYRO-6;
  * D-943..D-945).** Where the phone has the sensor, `[ follow the phone ]`
@@ -731,7 +730,6 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
     [starSource],
   );
   const legendRowsNow = useMemo(() => legendRows({ passes: chartPasses, highlightedPassId: null, now: shown, hidden, colorBy: 'pass' }), [chartPasses, shown, hidden]);
-  const legendCount = legendRowsNow.length;
   /*
    * R187 (R186's review): the view `SkyChart` draws is held here, as the stars page holds its own — a pick saves it, a
    * hold the reader did not choose (following turning on, a pinch handoff) is shown and not saved — so the hint, the
@@ -774,8 +772,6 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
     };
   }, [named]);
   const namedIndex = named?.index ?? null;
-  // R150 (FR-GYRO-10, D-949): the satellites' heading, which names the list at the sheet's end.
-  const satellitesId = useId();
   // FR-SHARE-1's live form: the place, and the instant only when this page is showing one (real time is the recipient's own).
   const url = shareUrl(window.location.href, liveLinkHash({ observer: { lat: observer.lat, lon: observer.lon, altM: observer.altM }, t: playback.realTime ? null : shown }));
   // R77 (FR-WATCH-8): the same action and the same link; the name says what the link carries.
@@ -1225,13 +1221,12 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
           time: timeline,
           layers,
           upFrom,
+          // R237 (FR-REV-2, D-1326): the rail's `Up now` — the legend's one form, then `Clouds` and `Moon` (FR-NOW-3).
           upNow: (
-            <section className={styles.satellites} aria-labelledby={satellitesId} data-testid="live-satellites" data-rhythm="group">
-              <div className={styles.satellitesHead} data-testid="live-satellites-head">
-                <SectionHeading id={satellitesId}>{t.live.satellites({ count: legendCount })}</SectionHeading>
-              </div>
+            <LiveUpNow compact>
               <SkyViewChartSlot name="list" />
-            </section>
+              {conditions}
+            </LiveUpNow>
           ),
         }}
       />

@@ -7,7 +7,7 @@
   min-width: 0;
 }
 
-/* FR-GLOBE-12: the count and the planets' line, at `--small` in the dim ink. */
+/* FR-GLOBE-12: the count and the planets' line, at `--small` in the dim ink, under the heading (R237, D-1326). */
 .counts {
   display: grid;
   gap: 0;

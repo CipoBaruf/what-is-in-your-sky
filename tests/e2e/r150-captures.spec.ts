@@ -4,7 +4,7 @@
  * visible rise, dark, both languages:
  *
  * - 390 × 844: the sheet open — the head with the `×`, the context line, the track and the taps, the view row
- *   `[Window] Polar Dome`, the facing row, `[ Share ]`; and scrolled to its end, "Satellites (n)" with the hidden
+ *   `[Window] Polar Dome`, the facing row, `[ Share ]`; and scrolled to its end, `Up now` (R237; before, "Satellites (n)") with the hidden
  *   toggle at its end and the list open under it.
  * - 844 × 390: the same bottom sheet on the landscape phone, at most `SHEET_MAX_SHARE` of the height, at its top and
  *   scrolled to the satellites.
@@ -59,7 +59,7 @@ async function toTheEnd(page: Page): Promise<void> {
   await page.getByTestId('sheet-body').evaluate((el) => {
     el.scrollTop = el.scrollHeight;
   });
-  await expect(page.getByTestId('live-satellites-head')).toBeInViewport();
+  await expect(page.getByTestId('live-satellites').getByRole('heading', { level: 2 })).toBeInViewport();
   await page.clock.runFor(100);
 }
 

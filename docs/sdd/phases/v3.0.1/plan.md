@@ -139,6 +139,11 @@ Phase file of PLAN.md (FR-SDD-3); ids resolve through `docs/sdd/ids.md`.
   The press is saved like any press (FR-KEEP-2), and the run continues past the set at that speed, to the span's end; a press during the hold at the set starts from the set. The run's first frame only reads the wall clock, as every `play` does.
 - **D-1355 — The loop restarts at the rise − `TONIGHT_LEAD_MIN`, so a one-minute pass's set comes 10 s after its rise.** *(R235; FR-STRIP-2 as amended.)*
   The task's "set at 10 s" is read as 10 s after the rise: the spec has the loop start a minute before the rise, which at 6× is 10 s more. The strip carries `data-set` beside `data-rise` so `live-strip.spec.ts` reads the pass's rate.
+- **D-1359 — The sheet's `Up now` keeps the `live-satellites` test id, and `conditions` is a compact row.** *(R237; FR-REV-2, D-1326.)*
+  `LiveUpNow` takes `compact`: the section is then `live-satellites` with `data-rhythm="group"`, so the sheet's order and every spec that finds the satellites by it hold; `live-satellites-head` and `t.live.satellites` are deleted.
+  `COMPACT_SHEET` ends on `conditions` (`live-sky-rows`), so the page's one `has('conditions')` draws `LiveSkyRows` at both widths and FR-WATCH-4's inventory test counts the rows. The compact sheet carries no facts: it picks nothing.
+- **D-1360 — `Up from`'s count lines follow its heading in the DOM.** *(R237; FR-REV-2.)*
+  `UpFromField` draws the heading, then the count and the planets line, then the list: one order at both widths, read by `live-rail.spec.ts`'s comparison of the rail at 1280 × 800 with the 390 × 844 sheet, both on the stored run at one fixed instant, in Spanish.
 - **D-1356 — At real time `TimeControl` draws the same playback row, under the overview; a speed other than 1× plays from now.** *(R236; FR-REV-13, FR-STRIP-4, FR-STRIP-6.)*
   The row is `PlaybackControls` as off real time, so `❚❚ pause`, `1×` pressed (the hook's `following` speed) and D-1327's no-pressed-speed during a watch come with it; `Live.tsx` is unchanged.
   A pause holds the second on screen (D-1253) and the group turns to the scrubbing block, where the readout carries the offset.
