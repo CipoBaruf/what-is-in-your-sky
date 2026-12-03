@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { COMPASS_POINTS, compassPoint, normalizeAzimuthDeg } from './compass';
+import { afterEach, describe, expect, it } from 'vitest';
+import { COMPASS_POINTS, compassId, compassLabel, compassPoint, normalizeAzimuthDeg, setCompassLanguage } from './compass';
 
 describe('compassPoint', () => {
   it('has the sixteen points in clockwise order from north', () => {
@@ -42,5 +42,35 @@ describe('compassPoint', () => {
 
   it('rejects non-finite input', () => {
     expect(() => compassPoint(Number.NaN)).toThrow(RangeError);
+  });
+});
+
+// R238 (FR-I18N-4 as amended, D-1328): Spanish writes west as O.
+describe('compassPoint per language', () => {
+  afterEach(() => {
+    setCompassLanguage('en');
+  });
+
+  const EN = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+  const ES = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO'];
+
+  for (const [lang, table] of [['en', EN], ['es', ES]] as const) {
+    table.forEach((point, i) => {
+      it(`writes ${String(i * 22.5)}° as ${point} in ${lang}`, () => {
+        setCompassLanguage(lang);
+        expect(compassPoint(i * 22.5)).toBe(point);
+        expect(compassPoint(i * 22.5 + 11)).toBe(point);
+        expect(compassLabel(COMPASS_POINTS[i] ?? 'N')).toBe(point);
+        // The id is the same in both languages: the spelled-out names and the anchors key on it.
+        expect(compassId(i * 22.5)).toBe(EN[i]);
+      });
+    });
+  }
+
+  it('goes back to English letters on a switch back', () => {
+    setCompassLanguage('es');
+    expect(compassPoint(247.5)).toBe('OSO');
+    setCompassLanguage('en');
+    expect(compassPoint(247.5)).toBe('WSW');
   });
 });
