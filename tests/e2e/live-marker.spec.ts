@@ -66,7 +66,7 @@ async function openGoldenPassAt(page: Page, t: number): Promise<{ passId: string
   return { passId };
 }
 
-test('the dome redraws at every tick while the satellite is up, and labels the Sun but not a Moon below the horizon', async ({ page }) => {
+test('the dome redraws at every tick while the satellite is up, and lists the Sun and the Moon below the horizon', async ({ page }) => {
   const pass = golden();
   await openGoldenPassAt(page, pass.start - 60_000);
   const dialog = page.getByRole('dialog', { name: 'ISS (Zarya)' });
@@ -81,11 +81,11 @@ test('the dome redraws at every tick while the satellite is up, and labels the S
   await page.clock.runFor(10_000);
   await expect.poll(async () => raster.textContent()).toBe(before);
 
-  // FR-DOME-6: the Sun is 10.6° under the horizon here, inside its legend
-  // line’s band; the Moon is 11° below it and is drawn nowhere.
-  // R45 (FR-DOME-6 as amended): the two bodies are legend lines, not captions in the drawing.
-  await expect(dialog.getByTestId('chart-legend').locator('[data-body="sun"]')).toContainText('Sun');
-  await expect(dialog.getByTestId('chart-legend').locator('[data-body="moon"]')).toHaveCount(0);
+  // FR-DOME-6: the Sun is 10.6° under the horizon here; the Moon is 12° below it and is drawn nowhere.
+  // R45 (FR-DOME-6 as amended): the two bodies are legend lines, not captions in the drawing;
+  // R233 (FR-REV-2, D-1326): both are listed at every altitude, below the horizon too.
+  await expect(dialog.getByTestId('chart-legend').locator('[data-body="sun"]')).toHaveText(/^Sun[NESW]{1,3}11° below$/);
+  await expect(dialog.getByTestId('chart-legend').locator('[data-body="moon"]')).toHaveText(/^Moon[NESW]{1,3}12° below$/);
   await expect(dialog.locator('[data-anchor="sun"]')).toHaveCount(0);
 
   // FR-DOME-5: into the pass, and the drawing moves on with each tick.

@@ -103,15 +103,19 @@ describe('promoteRow (FR-LEG-4)', () => {
   });
 });
 
-describe('bodyLines (FR-DOME-6 as amended)', () => {
-  it('gives the Sun and the Moon one line each with azimuth and altitude, only while each is drawn', () => {
+describe('bodyLines (FR-REV-2, D-1326)', () => {
+  it('FR-REV-2: gives the Sun and the Moon one line each at every altitude, above or below the horizon', () => {
     const sun = { azDeg: 285, altDeg: -8 };
-    expect(bodyLines({ sun, moon: MOON_FIXTURE }, { sun: true, moon: true })).toEqual([
+    expect(bodyLines({ sun, moon: MOON_FIXTURE })).toEqual([
       { body: 'sun', azDeg: 285, altDeg: -8 },
       { body: 'moon', azDeg: MOON_FIXTURE.azDeg, altDeg: MOON_FIXTURE.elDeg, moon: MOON_FIXTURE },
     ]);
-    expect(bodyLines({ sun, moon: MOON_DOWN }, { sun: false, moon: false })).toEqual([]);
-    expect(bodyLines({ sun: null, moon: null }, { sun: true, moon: true })).toEqual([]);
+    const deep = { azDeg: 10, altDeg: -30 };
+    expect(bodyLines({ sun: deep, moon: MOON_DOWN }).map((line) => [line.body, line.altDeg])).toEqual([
+      ['sun', -30],
+      ['moon', MOON_DOWN.elDeg],
+    ]);
+    expect(bodyLines({ sun: null, moon: null })).toEqual([]);
   });
 });
 

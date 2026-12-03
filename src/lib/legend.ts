@@ -144,19 +144,20 @@ export function promoteRow(rows: readonly LegendRow[], passId: string | null): L
   return [...chosen, ...rest];
 }
 
-/** FR-DOME-6 as amended / FR-LEG-3: the Sun's and the Moon's lines, one each, only while the drawing carries the body. */
+/** FR-NOW-2, FR-REV-2 (D-1326): the Sun's and the Moon's lines, one each, at every altitude, above or below the horizon. */
 export interface BodyLine {
   body: 'sun' | 'moon';
   azDeg: number;
   altDeg: number;
-  /** The Moon's phase, for its glyph; the Sun has none. */
+  /** The Moon's phase; the Sun has none. */
   moon?: MoonState;
 }
 
-export function bodyLines(input: { sun?: { azDeg: number; altDeg: number } | null | undefined; moon?: MoonState | null | undefined }, drawn: { sun: boolean; moon: boolean }): BodyLine[] {
+/** D-1326: a body is listed whenever the page has it — no altitude drops it (D-1262's −18° reach no longer applies). */
+export function bodyLines(input: { sun?: { azDeg: number; altDeg: number } | null | undefined; moon?: MoonState | null | undefined }): BodyLine[] {
   const out: BodyLine[] = [];
-  if (input.sun && drawn.sun) out.push({ body: 'sun', azDeg: input.sun.azDeg, altDeg: input.sun.altDeg });
-  if (input.moon && drawn.moon) out.push({ body: 'moon', azDeg: input.moon.azDeg, altDeg: input.moon.elDeg, moon: input.moon });
+  if (input.sun) out.push({ body: 'sun', azDeg: input.sun.azDeg, altDeg: input.sun.altDeg });
+  if (input.moon) out.push({ body: 'moon', azDeg: input.moon.azDeg, altDeg: input.moon.elDeg, moon: input.moon });
   return out;
 }
 
@@ -168,7 +169,7 @@ export function upNowRows(rows: readonly LegendRow[]): LegendRow[] {
   return rows.filter((row) => row.state !== 'hidden-object' && row.at != null && row.at.elDeg > 0);
 }
 
-/** FR-NOW-2: the Moon's line, then the Sun's, as the up-only form lists them; each only while the drawing carries it. */
+/** FR-NOW-2: the Moon's line, then the Sun's, as the legend lists them (D-1239), at every altitude (D-1326). */
 export function upNowBodies(bodies: readonly BodyLine[]): BodyLine[] {
   return [...bodies.filter((line) => line.body === 'moon'), ...bodies.filter((line) => line.body === 'sun')];
 }
