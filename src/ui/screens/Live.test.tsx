@@ -181,7 +181,8 @@ describe('<LivePage>', () => {
       expect(within(inert).getByTestId('live-tagline')).toHaveTextContent(en.app.tagline);
       const group = within(inert).getByTestId('live-place-group');
       expect(within(group).getByRole('heading', { name: en.home.coldHeading })).toBeInTheDocument();
-      expect(within(group).getAllByRole('textbox').length).toBeGreaterThan(0);
+      // R231 (V301-21): the one place form — the place search first, the coordinates behind their disclosure.
+      expect(within(group).getByRole('combobox')).toBeInTheDocument();
       expect(screen.queryByTestId('live-loading')).toBeNull();
       expect(screen.queryByTestId('failure-line')).toBeNull();
       expect(screen.queryByTestId('sky-chart')).toBeNull();

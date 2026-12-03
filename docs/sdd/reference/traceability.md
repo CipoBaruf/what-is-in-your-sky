@@ -365,7 +365,7 @@
 | FR-COMP-5 | `src/ui/components/guide/skychart/SkyChart.contract.test.tsx`, `tests/e2e/narrow.spec.ts`, `tests/styles/liveShape.test.ts` |
 | FR-COMP-7 | `src/ui/screens/Live.test.tsx`, `tests/e2e/live-states.spec.ts` |
 | FR-CTRL-1 | `src/ui/components/primitives/Field.test.tsx`, `src/ui/components/primitives/TextButton.test.tsx`, `src/ui/components/primitives/manifest.test.ts`, `tests/styles/controlRows.test.ts` |
-| FR-CTRL-2 | `src/ui/components/primitives/OptionToggle.test.tsx`, `src/ui/components/primitives/TextButton.test.tsx` |
+| FR-CTRL-2 | `src/ui/components/location/PlacePicker.test.tsx`, `src/ui/components/primitives/OptionToggle.test.tsx`, `src/ui/components/primitives/TextButton.test.tsx` |
 | FR-CTRL-3 | `src/ui/components/primitives/OptionToggle.test.tsx`, `src/ui/components/primitives/ToggleGroup.test.tsx` |
 | FR-CTRL-4 | `src/ui/components/location/UseMyLocation.test.tsx`, `src/ui/components/primitives/TextButton.test.tsx`, `tests/e2e/location.spec.ts` |
 | FR-CTRL-5 | `src/ui/components/common/Header.test.tsx`, `tests/e2e/structure.spec.ts` |
@@ -405,7 +405,7 @@
 | FR-DS-8 | `src/ui/components/guide/skychart/dome/palette.test.tsx`, `tests/styles/tokens.test.ts` |
 | FR-DS-10 | `tests/styles/tokens.test.ts` |
 | FR-DS-11 | `tests/styles/controls.test.ts` |
-| FR-DS-12 | `src/ui/components/primitives/OptionToggle.test.tsx`, `src/ui/components/primitives/SettingRow.test.tsx`, `src/ui/components/primitives/Stack.test.tsx`, `tests/e2e/rhythm.spec.ts` |
+| FR-DS-12 | `src/ui/components/primitives/Field.test.tsx`, `src/ui/components/primitives/OptionToggle.test.tsx`, `src/ui/components/primitives/SettingRow.test.tsx`, `src/ui/components/primitives/Stack.test.tsx`, `tests/e2e/rhythm.spec.ts` |
 | FR-DS-13 | `src/ui/components/primitives/manifest.test.ts` |
 | FR-DS-14 | `tests/docs/accuracy.test.ts` |
 | FR-FACT-1 | `src/lib/orbitHeight.test.ts`, `src/state/slices/elements.test.ts`, `src/ui/components/sky/facts/FactsGroup.test.tsx` |
@@ -570,7 +570,7 @@
 | FR-OPEN-2 | `src/state/effects.test.ts`, `src/state/slices/location.test.ts`, `tests/e2e/firstRun.spec.ts` |
 | FR-OPEN-3 | `tests/e2e/firstRun.spec.ts` |
 | FR-OPEN-4 | `src/lib/exampleOutcome.test.ts` |
-| FR-OPEN-5 | `tests/e2e/firstRun.spec.ts` |
+| FR-OPEN-5 | `src/ui/components/location/PlaceDialog.test.tsx`, `src/ui/components/primitives/Field.test.tsx`, `tests/e2e/firstRun.spec.ts`, `tests/e2e/rhythm.spec.ts` |
 | FR-OPEN-6 | `src/lib/exampleOutcome.test.ts`, `src/state/effects.test.ts`, `src/state/slices/location.test.ts`, `tests/e2e/firstRun.spec.ts` |
 | FR-OPEN-7 | `tests/e2e/examplePages.spec.ts` |
 | FR-OPEN-8 | `tests/styles/controlRows.test.ts` |
@@ -608,10 +608,13 @@
 | FR-PUB-15 | `tests/docs/readme.test.ts` |
 | FR-PUB-16 | `tests/docs/public.test.ts` |
 | FR-REV-2 | `src/lib/legend.test.ts`, `src/ui/components/guide/skychart/Legend.test.tsx`, `src/ui/components/guide/skychart/SkyChart.contract.test.tsx`, `src/ui/components/guide/skychart/SkyChart.test.tsx` |
+| FR-REV-3 | `tests/e2e/rhythm.spec.ts` |
 | FR-REV-9 | `src/ui/components/primitives/Close.test.tsx`, `src/ui/components/primitives/Disclosure.test.tsx`, `src/ui/components/primitives/OptionToggle.test.tsx`, `src/ui/components/primitives/TextButton.test.tsx`, `src/ui/components/primitives/ZoomKeys.test.tsx`, `tests/e2e/focus.spec.ts` |
 | FR-REV-15 | `tests/e2e/update-banner.spec.ts` |
 | FR-REV-16 | `src/ui/components/primitives/ZoomKeys.test.tsx` |
 | FR-REV-17 | `src/ui/components/primitives/Card.test.tsx` |
+| FR-REV-18 | `src/ui/components/location/PlacePicker.test.tsx` |
+| FR-REV-19 | `src/ui/components/location/PlaceDialog.test.tsx`, `src/ui/components/primitives/StatusLine.test.tsx`, `tests/e2e/rhythm.spec.ts` |
 | FR-ROUTE-1 | `src/ui/App.structure.test.tsx`, `tests/e2e/structure.spec.ts` |
 | FR-ROUTE-3 | `src/ui/App.wide.test.tsx`, `tests/e2e/structure.spec.ts` |
 | FR-SAT-1 | `src/data/catalog/catalog.test.ts` |
