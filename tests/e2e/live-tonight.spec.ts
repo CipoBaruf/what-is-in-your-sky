@@ -108,6 +108,9 @@ for (const locale of ['en', 'es'] as const) {
 
       // FR-STRIP-2: `▶ watch` — `t` one minute before the first visible rise, playing, the offset ahead, the sheet still
       // closed, and the focus on the button that took its place (D-1268).
+      // R235 (FR-STRIP-2, FR-TONIGHT-5 as amended; D-1327): the watch's rate is the pass's own, its visible part in 10 s.
+      const strip = page.getByTestId('live-strip');
+      const rate = Math.min(60, Math.max(1, (Number(await strip.getAttribute('data-set')) - Number(await strip.getAttribute('data-rise'))) / 10_000));
       await page.getByTestId('live-watch').click();
       await expect(page.getByTestId('live-watch')).toHaveCount(0);
       await expect
@@ -117,7 +120,7 @@ for (const locale of ['en', 'es'] as const) {
         }, { timeout: 15_000 })
         .toBe('true');
       const shown = await shownOnTrack(page);
-      // Playing at 60× near the pass: a second of the clock the poll ran is a minute of shown time at most.
+      // Playing at the watch's rate (60× at most): a second of the clock the poll ran is a minute of shown time at most.
       expect(shown - watched, `landed ${String(shown - watched)} ms after the lead instant`).toBeGreaterThanOrEqual(0);
       expect(shown - watched).toBeLessThan(5 * 60_000);
       await expect(page.getByTestId('shown-chip')).toHaveAttribute('data-kind', 'ahead');
@@ -127,12 +130,12 @@ for (const locale of ['en', 'es'] as const) {
       await expect(page.getByTestId('shown-chip')).toHaveText(/^\+(\d+ h )?\d+ min$/);
       // While playing the hash is not written (D-171).
       await expect(page).toHaveURL(/#live$/);
-      // FR-TONIGHT-5 (US-42 AC4): a second of wall time near the pass is a minute of shown time.
+      // FR-TONIGHT-5 as amended: watching a pass is FR-STRIP-2's rate, not the automatic 60× near it.
       const before = await shownOnTrack(page);
       await page.clock.runFor(1000);
       const after = await shownOnTrack(page);
-      expect(after - before).toBeGreaterThan(50_000);
-      expect(after - before).toBeLessThan(70_000);
+      expect(after - before).toBeGreaterThan(rate * 850);
+      expect(after - before).toBeLessThan(rate * 1150);
 
       // FR-FULL-4: the sheet, for the track and the taps. `[ now ]` is enabled while held; the play control reads Pause.
       await openSheet(page);
