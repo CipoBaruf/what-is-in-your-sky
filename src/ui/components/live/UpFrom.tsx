@@ -49,8 +49,8 @@ export interface UpFromFieldProps {
 }
 
 /**
- * FR-GLOBE-12: the count, the planets up with their direction, and `Up from <place>` — the `FIELD_LIST_MAX` brightest
- * above the shown place's horizon at the globe's instant, brightest first (`upList`). Read at the instant held to one
+ * FR-GLOBE-12: `Up from <place>`, its first lines the count and the planets up with their direction (R237, FR-REV-2,
+ * D-1326: under the heading at both widths), then the `FIELD_LIST_MAX` brightest above the shown place's horizon at the globe's instant, brightest first (`upList`). Read at the instant held to one
  * change per `BODIES_EVERY_MS` of wall time, as the live page's bodies are (D-1039), so a time-lapse recomputes them
  * once a second while the globe writes every frame.
  */
@@ -74,11 +74,11 @@ export function UpFromField({ place, instant, layers, faint, named, onName }: Up
   const planets = sky.planets.filter((planet) => planet.altDeg >= 0);
   return (
     <section aria-labelledby={headingId} className={styles.block} data-testid="stars-field" data-field="globe">
+      <SectionHeading id={headingId}>{t.globe.upFrom(place.label)}</SectionHeading>
       <div className={styles.counts} data-testid="globe-count">
         <p>{t.globe.count(count)}</p>
         <p data-testid="globe-planets">{planets.length === 0 ? t.globe.planetsNone : t.globe.planetsUp(planets.map((planet) => `${p.planets[planet.body]} ${compassPoint(planet.azDeg)}`).join(' · '))}</p>
       </div>
-      <SectionHeading id={headingId}>{t.globe.upFrom(place.label)}</SectionHeading>
       <FieldList objects={objects} named={named} onName={onName} buried={false} labelledBy={headingId} />
     </section>
   );

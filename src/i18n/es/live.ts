@@ -76,8 +76,6 @@ export const live: typeof EnLive = {
     hiddenToggle: 'Objetos ocultos',
     hiddenReason: { low: 'muy bajo', shadow: 'en sombra', daylight: 'de día', faint: 'muy tenue' },
     hiddenLabel: (p) => `${p.name} · ${p.reason}`,
-    /** R150 (FR-GYRO-10, D-949, D-951): el título sobre la lista de satélites al final de la hoja; la cuenta son las pasadas dibujadas. */
-    satellites: (p) => `Satélites (${String(p.count)})`,
     more: (n) => `+${String(n)} más`,
     /**
      * R48 (FR-TRAJ-5): "sale" (the pass rises) and not "salida" — the six

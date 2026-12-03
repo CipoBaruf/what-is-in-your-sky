@@ -145,7 +145,7 @@ export const WIDE_CORNERS: readonly LiveRow[] = ['readout', 'hint'];
  * R148 (FR-FULL-4, D-923, D-928) → R216 (FR-NOW-1, D-1239): the sheet's rows, in the wide rail's group order — the
  * context line (the strip's place: the strip itself stands over the sky); `View`: the view row with `[ Share ]` at
  * its right, then the facing row; `Time`: the track and the taps; `Layers`: `[x] stars` and the hidden toggle (no row of its own on compact, as before);
- * `Up now`: "Satellites (n)" with the list open under it.
+ * `Up now` (R237, FR-REV-2): the rail's, its list open, the Sun, the Moon, `Clouds` and `Moon`.
  */
 export const COMPACT_SHEET: readonly LiveRow[] = ['context', 'view-row', 'share', 'facing', 'track', 'taps', 'satellites'];
 
