@@ -7,3 +7,8 @@
 .url {
   color: var(--fg);
 }
+
+/* R234 (FR-REV-7): the empty confirmation line stays mounted (a live region) but takes no place and no gap in the row. */
+.idle {
+  position: absolute;
+}

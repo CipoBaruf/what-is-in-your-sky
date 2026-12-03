@@ -306,10 +306,24 @@ export function PassDetail({ pass, observer, onClose, passList = null, inert = f
   // The wide band's three cells (the compact sheet draws its own one-row form, R164).
   // R187 (FR-WIDE-4): on wide each cell is a button that sets `t` to its instant.
   const times = <TimesRow pass={pass} timeZone={timeZone} onSet={playback.goTo} />;
+  // R234 (FR-REV-7): `share` is the view row's right end on both shells, as on `#live` (FR-NOW-1); its own row is gone.
+  const share = (
+    <div className={styles.viewEnd} data-testid="pass-share">
+      <ShareButton
+        url={shareUrl(window.location.href, passLinkFor(observer, pass))}
+        title={t.share.title({ name: pass.name })}
+        text={t.guide.sentence(guideParams(pass, timeZone, locale))}
+        label={t.live.shareShort}
+        ariaLabel={t.share.pass}
+      />
+    </div>
+  );
+  // `stars` stays in the row, after the views.
   const viewRow = (
     <>
       <SkyViewChartSlot name="control" />
       <StarsToggle />
+      {share}
     </>
   );
   // R121 (FR-SKY-7, D-790): the window here faces the pass's peak and its facing picker offers `peak` first.
@@ -358,7 +372,6 @@ export function PassDetail({ pass, observer, onClose, passList = null, inert = f
   const foot = (
     <>
       <MoonAtPeak moon={pass.moonAtPeak} variant="guide" />
-      <ShareButton url={shareUrl(window.location.href, passLinkFor(observer, pass))} title={t.share.title({ name: pass.name })} text={t.guide.sentence(guideParams(pass, timeZone, locale))} />
     </>
   );
   if (!compact) {
@@ -426,6 +439,7 @@ export function PassDetail({ pass, observer, onClose, passList = null, inert = f
         landmarkText={landmarkText}
         chart={chart}
         list={list}
+        share={share}
         onClose={onClose}
         rootRef={pageRef}
       />
@@ -446,6 +460,8 @@ interface PassFullProps {
   chart: ReactNode;
   /** The prose, the glare sentence and the table's slot: the sheet's last group. */
   list: ReactNode;
+  /** R234 (FR-REV-7): the share button, the view row's right end. */
+  share: ReactNode;
   onClose: () => void;
   /** The page's root, for the `Esc` listener's inert check. */
   rootRef: RefObject<HTMLDivElement | null>;
@@ -455,7 +471,7 @@ interface PassFullProps {
  * R164 (FR-CLEAN-2, FR-CLEAN-3, FR-CLEAN-5, FR-CLEAN-6): the compact pass detail in the full form. Its own component so
  * the sheet's state — open, the picker — is this form's and the wide panel never carries it.
  */
-function PassFull({ pass, observer, now, follow, view, proseId, headingId, landmarkText, chart, list, onClose, rootRef }: PassFullProps) {
+function PassFull({ pass, observer, now, follow, view, proseId, headingId, landmarkText, chart, list, share, onClose, rootRef }: PassFullProps) {
   const t = useT();
   const locale = useLocale();
   const timeZone = observer.timeZone;
@@ -614,8 +630,13 @@ function PassFull({ pass, observer, now, follow, view, proseId, headingId, landm
         <TimesRow pass={pass} timeZone={timeZone} compact />
       </div>
       <div className={styles.viewRow} data-testid="pass-view-row" data-rhythm="group">
+        {/* R234 (FR-REV-7): share on the views' line at its right; `stars` after them, the row's second line (at 390 px the
+            Spanish row is some 440 px of a 351 px column, so the three never share one line). */}
         <SkyViewChartSlot name="control" />
-        <StarsToggle />
+        {share}
+        <div className={styles.viewStars}>
+          <StarsToggle />
+        </div>
       </div>
       {sensor && (
         <div className={styles.follow} data-testid="pass-follow" data-rhythm="group">
@@ -624,9 +645,6 @@ function PassFull({ pass, observer, now, follow, view, proseId, headingId, landm
       )}
       {/* R152 (FR-GYRO-5, D-957): not drawn while following — nothing describes the sensor's view and a pick would fight it. */}
       {!following && facing}
-      <div className={styles.share} data-testid="pass-share" data-rhythm="group">
-        <ShareButton url={shareUrl(window.location.href, passLinkFor(observer, pass))} title={t.share.title({ name: pass.name })} text={t.guide.sentence(guideParams(pass, timeZone, locale))} />
-      </div>
       <div className={styles.prose} data-testid="pass-prose" data-rhythm="group">
         {list}
       </div>

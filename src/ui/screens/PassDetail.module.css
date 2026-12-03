@@ -173,9 +173,9 @@
   overflow-wrap: anywhere;
 }
 
-/* `[Window] Polar Dome  [x] stars`: the live sheet's view row (`Live.module.css`), `[x] stars` at the row's end.
-   R206: the sheet's body is a column that scrolls, so the row never shrinks in it: a wrapped `stars` keeps its line
-   and its block is over no row under it. */
+/* `[Window] Polar Dome  [ Share ]` over `[x] stars`: the live sheet's view row (`Live.module.css`), `share` at the row's end
+   (R234, FR-REV-7). R206: the sheet's body is a column that scrolls, so the row never shrinks in it: a wrapped control
+   keeps its line and its block is over no row under it. */
 .viewRow {
   display: flex;
   flex-shrink: 0;
@@ -186,11 +186,14 @@
   min-width: 0;
 }
 
-.viewRow > :last-child:not(:first-child) {
+/* R234 (FR-REV-7): share at the view row's right, the sheet's and the rail's, as `Live.module.css`'s `.viewEnd`. */
+.viewEnd {
   margin-left: auto;
 }
 
-.share {
+/* The sheet's `stars`: the view row's second line, under the views, so share keeps the views' line. */
+.viewStars {
+  flex: 0 0 100%;
   min-width: 0;
 }
 

@@ -545,16 +545,17 @@ describe('<PassDetail> in the full form (FR-CLEAN-1..3, FR-CLEAN-5, FR-CLEAN-6)'
     expect(screen.queryByTestId('header')).toBeNull();
   });
 
-  it.each(['en', 'es'] as const)('holds the sheet in FR-CLEAN-5’s order in %s: the name line, the times, the view row, follow, facing, Share, the prose and the table', (locale) => {
+  it.each(['en', 'es'] as const)('holds the sheet in FR-CLEAN-5’s order in %s: the name line, the times, the view row, follow, facing, the prose and the table', (locale) => {
     const t = locale === 'en' ? en : es;
     withSensor();
     detail(locale);
     openSheet();
     const body = screen.getByTestId('sheet-body');
-    expect([...body.children].map((el) => el.getAttribute('data-testid'))).toEqual(['pass-head', 'pass-times-row', 'pass-view-row', 'pass-follow', 'pass-facing', 'pass-share', 'pass-prose', 'app-footer']);
+    expect([...body.children].map((el) => el.getAttribute('data-testid'))).toEqual(['pass-head', 'pass-times-row', 'pass-view-row', 'pass-follow', 'pass-facing', 'pass-prose', 'app-footer']);
     expect(screen.getByTestId('pass-name-line')).toHaveTextContent(`ISS (Zarya) · ${formatDateZone(pass.start.t, null, locale)}`);
-    expect(within(screen.getByTestId('pass-view-row')).getAllByRole('button').map((b) => b.textContent)).toEqual([...(locale === 'en' ? ['Window', 'Polar', 'Dome'] : ['Ventana', 'Polar', 'Domo']), t.live.starsToggle]);
-    expect(within(screen.getByTestId('pass-share')).getByRole('button')).toBeInTheDocument();
+    expect(within(screen.getByTestId('pass-view-row')).getAllByRole('button').map((b) => b.textContent)).toEqual([...(locale === 'en' ? ['Window', 'Polar', 'Dome'] : ['Ventana', 'Polar', 'Domo']), t.live.shareShort, t.live.starsToggle]);
+    // R234 (FR-REV-7): share ends the views' line, named for the pass; `stars` is the row's second line.
+    expect(within(screen.getByTestId('pass-view-row')).getByRole('button', { name: t.share.pass })).toBe(within(screen.getByTestId('pass-share')).getByRole('button'));
     const prose = screen.getByTestId('pass-prose');
     expect(within(prose).getByTestId('guide-sentence')).toBeInTheDocument();
     expect(within(prose).getByRole('table')).toBeInTheDocument();
