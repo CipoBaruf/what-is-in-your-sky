@@ -2372,6 +2372,28 @@ describe('<LivePage>', () => {
       expect(requestPermission).toHaveBeenCalledTimes(2);
       await flush();
     });
+
+    it('by day the refusal takes the daytime line’s row too, and the line comes back with the next press (FR-DARK-3, D-987)', async () => {
+      const requestPermission = vi.fn<() => Promise<'granted' | 'denied'>>().mockResolvedValue('denied');
+      withPhone(requestPermission);
+      withSky();
+      media = stubMatchMedia(390, 844);
+      let noon = T;
+      while (skyBodiesAt(noon, observer).sun.altDeg <= 30) noon += 5 * 60_000;
+      render(<LivePage link={{ kind: 'live', observer: { lat: observer.lat, lon: observer.lon, altM: observer.altM }, t: noon }} />);
+      await waitFor(() => {
+        expect(screen.getByTestId('daytime-line')).toBeInTheDocument();
+      });
+      fireEvent.click(screen.getByTestId('live-follow-control'));
+      await flush();
+      expect(screen.getByTestId('live-follow-refused')).toBeInTheDocument();
+      expect(screen.queryByTestId('daytime-line')).toBeNull();
+      requestPermission.mockResolvedValue('granted');
+      fireEvent.click(screen.getByTestId('live-follow-control'));
+      expect(screen.queryByTestId('live-follow-refused')).toBeNull();
+      expect(screen.getByTestId('daytime-line')).toBeInTheDocument();
+      await flush();
+    });
   });
 
   /** R33 (FR-LIVE-6, US-15 AC6, D-102): the toggle asks the worker for the dimmed set and draws it, minus what is already on an arc. */

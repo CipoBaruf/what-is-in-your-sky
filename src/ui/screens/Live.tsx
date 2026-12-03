@@ -1160,11 +1160,11 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
         <FollowAsk follow={follow} />
         {strip}
         {/* R159 (D-987): while the refusal's line stands it takes the hint's row, so the hint steps aside until the next press. */}
-        {/* R232 (FR-DARK-3 as amended, D-1325): by day the daytime line stands in the hint's area, above the hint while it shows. */}
-        {(daytime !== null || (hintLine !== null && !follow.refused)) && (
-          <div className={styles.hintArea} data-beside={hintBeside && hintLine !== null && !follow.refused ? 'true' : 'false'} data-testid="live-hint-area">
+        {/* R232 (FR-DARK-3 as amended, D-1325): by day the daytime line stands in the hint's area, above the hint while it shows; the refusal's line takes that row from both. */}
+        {!follow.refused && (daytime !== null || hintLine !== null) && (
+          <div className={styles.hintArea} data-beside={hintBeside && hintLine !== null ? 'true' : 'false'} data-testid="live-hint-area">
             {daytime !== null && <DaytimeLine fit />}
-            {hintLine !== null && !follow.refused && <SkyHint view={hintView} followKey={followKey} fit />}
+            {hintLine !== null && <SkyHint view={hintView} followKey={followKey} fit />}
           </div>
         )}
       </>
