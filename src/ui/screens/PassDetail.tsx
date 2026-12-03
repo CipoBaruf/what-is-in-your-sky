@@ -634,7 +634,7 @@ function PassFull({ pass, observer, now, follow, view, proseId, headingId, landm
             Spanish row is some 440 px of a 351 px column, so the three never share one line). */}
         <SkyViewChartSlot name="control" />
         {share}
-        <div className={styles.viewStars}>
+        <div className={styles.viewStars} data-testid="pass-view-stars">
           <StarsToggle />
         </div>
       </div>

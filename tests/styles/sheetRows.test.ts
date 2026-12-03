@@ -74,8 +74,8 @@ interface HeadRow {
 /** The head rendered at its longest, measured by its parts. */
 function headRow(locale: Locale): HeadRow {
   inLocale(locale, createElement(SkyHead, { line: createElement(ShownTime, LONGEST), onBack: () => undefined }));
-  // `cells.ts` puts a control's box in front of its words (`####←`); the row is read with it round them, five cells (`--target`).
-  const back = `│ ${CATALOGS[locale].header.back} │`;
+  // R234 (FR-REV-6): the back is the header's words with no box, `← back` / `← volver`.
+  const back = CATALOGS[locale].header.backWords;
   expect(rowCells(screen.getByTestId('live-back'), table)).toBe(back.length);
   const time = screen.getByTestId('shown-time').querySelector('time')?.firstChild?.textContent ?? '';
   const chip = screen.getByTestId('shown-chip').textContent;
@@ -88,11 +88,11 @@ describe.each(LOCALES)('the full sky’s rows in %s (FR-FULL-2, FR-FULL-3, FR-FU
 
   it('the head at its longest: the back box, the time at its size, the offset at --small (FR-STRIP-6)', () => {
     const row = headRow(locale);
-    expect(row.text).toBe('│ ← │ 21:47 +13 h 55 min');
-    // What never gives — the back control, the time — takes 13.5 cells; the offset has the rest.
-    expect(row.fixed).toBe(13.5);
-    // 24 cells in both languages, so nothing is cut at 360 px either.
-    expect(row.cells).toBe(24);
+    expect(row.text).toBe(`${t.header.backWords} 21:47 +13 h 55 min`);
+    // What never gives — the back's words, the time — takes 14.5 cells in English and 16.5 in Spanish (R234); the offset has the rest.
+    expect(row.fixed).toBe(locale === 'en' ? 14.5 : 16.5);
+    // 25 cells in English and 27 in Spanish, so nothing is cut at 360 px either.
+    expect(row.cells).toBe(locale === 'en' ? 25 : 27);
     expect(row.cells).toBeLessThanOrEqual(rowCellsAt(360));
     expect(row.cells).toBeLessThanOrEqual(BUDGET);
     // And inside the head's own room at 390 px: the box less `--space-3` (24 px) each side, less the head's half
@@ -135,7 +135,7 @@ describe.each(LOCALES)('the full sky’s rows in %s (FR-FULL-2, FR-FULL-3, FR-FU
     inLocale(locale, createElement(ControlsSheet, { open: true, onOpenChange: () => undefined, place: { label: 'Montevideo', example: true } }));
     const line = screen.getByTestId('sheet-place');
     // The place line as controlRows.test.ts counts it on the satellites list (R215): a ten-letter city stays whole.
-    expect(rowParts(line, table)).toEqual(['Montevideo', `· ${t.header.place.example}`, t.header.place.change]); // R224 (FR-CTRL-13): a link, no box
+    expect(rowParts(line, table)).toEqual(['Montevideo', '·', t.header.place.example, t.header.place.change]); // R224 (FR-CTRL-13): a link, no box
     const tapCells = Math.ceil(48 / (CELL_ADVANCE_EM_MAX * BASE_FONT_PX));
     expect(tapCells).toBe(5);
     // R150 (FR-GYRO-8): the `×` is one character drawn in a `--tap` box (48 px), wider than its cell: count the box.
