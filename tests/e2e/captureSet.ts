@@ -362,10 +362,22 @@ export const SCREENS: readonly CaptureScreen[] = [
     what: "`live-tonight`'s phone with `▶ watch` pressed (FR-STRIP-1 as amended, FR-STRIP-6, US-67 AC3, R229, D-1323, D-1336): shot under reduced motion, so the watch lands paused at the pass's start (`live-play` not playing), the strip in two rows at the foot of the box — the place and `Next` over the name whole, its rise time and its countdown — with `● back to live` in `▶ watch`'s place, and `[ follow ]`, `[ controls ]` and the hint a row higher over it.",
   },
   {
+    name: 'live-first',
+    touch: true,
+    widths: [390],
+    what: "A first visit on a touch phone as the live page opens (US-67, FR-REV-1, R232, D-1325): the example's sky under the header — the mark and `live` / `satellites` / `settings`, `live` the current tab over its accent rule — the shown time at the box's top-left under it, the strip at the foot with `[example]` and the city, `[ follow ]` and `[ controls ]` over it, and no dialog. `first-live` is the same visit in the dark theme alone, at three widths.",
+  },
+  {
+    name: 'live-day',
+    touch: true,
+    widths: [390, 1280],
+    what: "The live page by day with nothing up (FR-DARK-3 as amended, US-67 AC4, R232, D-1325): at 390 the touch phone with the sheet closed, the header over the box and `Daytime · satellites show after dusk` / `De día · los satélites se ven al anochecer` in the box's lower-left corner over the strip, above the drag hint; at 1280 the desk's rail with the line under the strip (D-1270). `live-tonight` is the same instant.",
+  },
+  {
     name: 'live-sheet',
     touch: true,
     widths: [390, 844],
-    what: "The compact live page at the set's instant with `[ controls ]` pressed (FR-FULL-4, FR-FULL-9): the sheet over the bottom of the sky with its head (the place, `[ settings ]`, the `×`) and its body — the context line, the track and the taps, the view row `[Window] Polar Dome  [x] stars` (FR-GYRO-11), `[ follow the phone ]` (this is a touch phone, FR-GYRO-1), the facing row, Share and the satellites open at its end (FR-GYRO-10); at 844 × 390 the same bottom sheet across the phone turned, `SHEET_MAX_SHARE` of its height (FR-GYRO-7). The sky behind it is `live-watching`'s box, unmoved (FR-FULL-1). The two sizes FR-FULL-9 names, not the 360 beside them.",
+    what: "The compact live page at the set's instant with `[ controls ]` pressed (FR-FULL-4, FR-FULL-9): the sheet over the bottom of the sky with its head (the place line and the `×`; since R232 no page link, the header has the tabs) and its body — the context line, the track and the taps, the view row `[Window] Polar Dome  [x] stars` (FR-GYRO-11), `[ follow the phone ]` (this is a touch phone, FR-GYRO-1), the facing row, Share and the satellites open at its end (FR-GYRO-10); at 844 × 390 the same bottom sheet across the phone turned, `SHEET_MAX_SHARE` of its height (FR-GYRO-7). The sky behind it is `live-watching`'s box, unmoved (FR-FULL-1). The two sizes FR-FULL-9 names, not the 360 beside them.",
   },
   {
     name: 'live-sheet-list',

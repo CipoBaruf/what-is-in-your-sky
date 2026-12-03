@@ -41,6 +41,16 @@
   text-wrap: balance;
 }
 
+/* R232 (D-1325): on the phone's overlay the line breaks between its clauses only, and once broken its surface is
+   the wider clause's (as `SkyHint.module.css`'s, D-981). */
+.clause {
+  white-space: nowrap;
+}
+
+.daytime[data-fit][data-wrapped] {
+  inline-size: min-content;
+}
+
 .name {
   min-width: 0;
   overflow: hidden;

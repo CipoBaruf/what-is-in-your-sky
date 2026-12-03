@@ -105,7 +105,8 @@ describe('the v1 capture set', () => {
     // R161 (FR-PHONE-16, D-993): and the whole sky's outline while following, at the same one size.
     // R222 (FR-LAND-3): the stars page's two left with the page.
     // R229 (US-67 AC3, D-1323): and the strip playing, the phone upright — a desk's strip is the rail's head.
-    const FOLLOWING = new Set(['live-following', 'live-strip-watch']);
+    // R232 (US-67, FR-REV-1): and the phone's first visit as it opens — the header is the phone's change.
+    const FOLLOWING = new Set(['live-following', 'live-strip-watch', 'live-first']);
     // R171 (FR-GLOBE-18, D-1042): the whole sky keeps its 390 alone — its wide file left for the globe.
     // R222: `stars-whole` left with the stars page.
     const UPRIGHT_ONLY = new Set<string>([]);
@@ -118,7 +119,8 @@ describe('the v1 capture set', () => {
     // R165 (FR-CLEAN-9): `stars-whole-passes` left with the stars page's passes. R171: `stars-whole` kept its 390 alone.
     // R222: `stars-zoom` left with the stars page.
     // R231 (FR-OPEN-5 as amended, FR-REV-18, FR-REV-3): the place dialog, its suggestions and the settings page with the example.
-    const NAMED_PAIR = new Set(['live-twilight', 'place-dialog', 'place-suggest', 'settings-example']);
+    // R232 (FR-DARK-3 as amended): the live page by day at the phone's and the desk's size.
+    const NAMED_PAIR = new Set(['live-twilight', 'place-dialog', 'place-suggest', 'settings-example', 'live-day']);
     // R161 (FR-PHONE-16): the pass detail at 390 × 667, the one screen with a height of its own.
     const SHORT = new Set(['guide-short']);
     // R203 (FR-OPEN-7, D-1205): the pages the example opens, at the phone's and the desk's size. R212 (FR-LAND-1,
@@ -222,7 +224,8 @@ describe('the v1 capture set', () => {
     // R227 (FR-LAND-4, FR-NOW-3, D-1245): + 2 `first-live` at 1024, + 2 `first-sheet` (390), + 4 `live-tonight` at 1280.
     // R231 (FR-OPEN-5 as amended, FR-REV-18, FR-REV-3): + 8 each for `place-dialog`, `place-suggest` and `settings-example` (390, 1280).
     // R229 (FR-STRIP-1 as amended, D-1323): + 4 `live-strip-watch` (390).
-    expect(captureSet()).toHaveLength(316);
+    // R232 (FR-REV-1, FR-DARK-3 as amended, D-1325): + 4 `live-first` (390), + 8 `live-day` (390, 1280).
+    expect(captureSet()).toHaveLength(328);
   });
 
   it("FR-WIDE-12: the eight v2.14 desk screens at 1280 in the set's themes and languages, and polar a phone's", () => {

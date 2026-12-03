@@ -1163,7 +1163,7 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
         {/* R232 (FR-DARK-3 as amended, D-1325): by day the daytime line stands in the hint's area, above the hint while it shows. */}
         {(daytime !== null || (hintLine !== null && !follow.refused)) && (
           <div className={styles.hintArea} data-beside={hintBeside && hintLine !== null && !follow.refused ? 'true' : 'false'} data-testid="live-hint-area">
-            {daytime}
+            {daytime !== null && <DaytimeLine fit />}
             {hintLine !== null && !follow.refused && <SkyHint view={hintView} followKey={followKey} fit />}
           </div>
         )}

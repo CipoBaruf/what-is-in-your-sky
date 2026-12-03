@@ -1,3 +1,4 @@
+import { Fragment, useLayoutEffect, useRef } from 'react';
 import { useLocale, useT } from '../../../i18n/useT';
 import type { ContextParts } from '../../../lib/contextLine';
 import { heldOffset } from '../../../lib/playback';
@@ -67,13 +68,55 @@ export function ShownTime(props: ShownTimeProps) {
  * R213 (FR-DARK-3): the daytime line while the Sun is above 0° — on wide under the strip (D-1270), on compact in the
  * sky's box over the strip (R232, D-1325).
  */
-export function DaytimeLine() {
+export function DaytimeLine({ fit = false }: { fit?: boolean }) {
+  const text = useT().live.daytime;
+  const ref = useRef<HTMLParagraphElement>(null);
+  /*
+   * R232 (D-1325): on the phone's overlay (`fit`) the line breaks only between its two clauses, as `SkyHint`'s does
+   * (D-981), and once broken (`data-wrapped`) its surface is the wider clause's, not the row's. Measured again on a
+   * resize and once the fonts are in; never on the line's own size, which the mark changes.
+   */
+  useLayoutEffect(() => {
+    const p = ref.current;
+    if (!fit || p === null) return;
+    const measure = (): void => {
+      p.removeAttribute('data-wrapped');
+      const row = parseFloat(getComputedStyle(p).lineHeight);
+      if (Number.isFinite(row) && row > 0 && p.getBoundingClientRect().height > row * 1.5) p.setAttribute('data-wrapped', '');
+    };
+    measure();
+    let live = true;
+    void document.fonts?.ready.then(() => {
+      if (live) measure();
+    });
+    window.addEventListener('resize', measure);
+    return () => {
+      live = false;
+      window.removeEventListener('resize', measure);
+    };
+  }, [fit, text]);
+  const clauses = text.split(DAYTIME_SEPARATOR);
   return (
-    <p className={styles.daytime} data-testid="daytime-line">
-      {useT().live.daytime}
+    <p ref={ref} className={styles.daytime} data-testid="daytime-line" {...(fit ? { 'data-fit': '' } : {})}>
+      {fit
+        ? clauses.map((clause, i) =>
+            i < clauses.length - 1 ? (
+              <Fragment key={clause}>
+                <span className={styles.clause}>{`${clause}${DAYTIME_SEPARATOR.trimEnd()}`}</span>{' '}
+              </Fragment>
+            ) : (
+              <span key={clause} className={styles.clause}>
+                {clause}
+              </span>
+            ),
+          )
+        : text}
     </p>
   );
 }
+
+/** The daytime line's clause break, `De día · los satélites…`. */
+const DAYTIME_SEPARATOR = ' · ';
 
 /**
  * R143 (FR-TONIGHT-7): the context line under the headline, one line at `--small`. The parts are `contextLine`'s;
