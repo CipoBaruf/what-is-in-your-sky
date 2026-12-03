@@ -72,7 +72,7 @@ for (const locale of ['en', 'es'] as const) {
     await openSheet(page);
     // R153 (FR-GYRO-10): the satellites are open at the sheet's end, with no `[ list (n) ]` to press (R150).
     await page.getByTestId('live-satellites').scrollIntoViewIfNeeded();
-    await expect(page.getByTestId('live-satellites-head')).toBeVisible();
+    await expect(page.getByTestId('live-satellites').getByRole('heading', { level: 2 })).toBeVisible();
     await page.clock.runFor(300);
     await page.mouse.move(0, 0);
     await page.screenshot({ path: `${CAPTURE_DIR}/r148-live-390-sheet-dark-${locale}.png` });
