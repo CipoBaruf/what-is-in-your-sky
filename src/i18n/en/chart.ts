@@ -1,4 +1,4 @@
-import type { CompassPoint } from '../../lib/compass';
+import type { CompassLabel } from '../../lib/compass';
 import type { ChartOrientation, ChartView } from '../../model';
 
 /** FR-I18N-2 (D-199 (2)): the `chart` lane's own section of the English catalog, merged into `en` by `../en.ts`. */
@@ -39,7 +39,7 @@ export const chart = {
     domeGroup: 'Sky dome',
     domeHint: 'Drag the dome, or use the arrow keys, to look around.',
     /** FR-GUIDE-4: where the dome's camera faces, e.g. "Facing SSW (203°) · tilt 25°". */
-    readout: (p: { point: CompassPoint; azimuth: string; tilt: string }) => `Facing ${p.point} (${p.azimuth}) · tilt ${p.tilt}`,
+    readout: (p: { point: CompassLabel; azimuth: string; tilt: string }) => `Facing ${p.point} (${p.azimuth}) · tilt ${p.tilt}`,
     /** FR-LIVE-1 (R32): the live page's chart has no pass to caption, so the figure is named instead; the status strip carries the facts. */
     liveLabel: 'The whole sky at the shown instant',
     // R152 (FR-GYRO-6, FR-GYRO-9): `screenClose`, the sky screen's `×`, went with the screen; the sheet's `×` is `sheet.close`.
@@ -61,10 +61,10 @@ export const chart = {
       sun: 'Sun',
       moon: 'Moon',
       /** FR-GLOBE-11: "Canopus · mag −0.7 · 12° below · S" — the object is under the shown place's horizon by `altitude`. */
-      namedBelow: (p: { name: string; mag: string; altitude: string; point: CompassPoint }) => `${p.name} · mag ${p.mag} · ${p.altitude} below · ${p.point}`,
+      namedBelow: (p: { name: string; mag: string; altitude: string; point: CompassLabel }) => `${p.name} · mag ${p.mag} · ${p.altitude} below · ${p.point}`,
       /** FR-GLOBE-11: the Sun's and the Moon's lines, which carry no magnitude — "Moon · 28° up · E", "Sun · 12° below · W". */
-      bodyUp: (p: { name: string; altitude: string; point: CompassPoint }) => `${p.name} · ${p.altitude} up · ${p.point}`,
-      bodyBelow: (p: { name: string; altitude: string; point: CompassPoint }) => `${p.name} · ${p.altitude} below · ${p.point}`,
+      bodyUp: (p: { name: string; altitude: string; point: CompassLabel }) => `${p.name} · ${p.altitude} up · ${p.point}`,
+      bodyBelow: (p: { name: string; altitude: string; point: CompassLabel }) => `${p.name} · ${p.altitude} below · ${p.point}`,
     },
   },
 };

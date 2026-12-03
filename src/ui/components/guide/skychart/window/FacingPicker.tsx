@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react';
+import { compassLabel } from '../../../../../lib/compass';
 import { useStarsPageT } from '../../../../../i18n/starsPageT';
 import { useT } from '../../../../../i18n/useT';
 import { ToggleGroup } from '../../../primitives/ToggleGroup';
@@ -77,7 +78,7 @@ export function FacingPicker({ camera, options = FACING_OPTIONS, peak = null, fo
     camera.face(value);
     if (fromZenith) camera.stepPitch(FROM_ZENITH_STEPS);
   };
-  const label = (option: FacingOption): string => (option === 'up' ? sp.up : option === 'peak' ? t.window.peak : facedPassId(option) !== null ? (follow?.key ?? '') : option);
+  const label = (option: FacingOption): string => (option === 'up' ? sp.up : option === 'peak' ? t.window.peak : isPassFacing(option) ? (follow?.key ?? '') : compassLabel(option));
   const offered = follow === null ? options : [...options, passFacing(follow.id)];
   return (
     <ToggleGroup<FacingOption>

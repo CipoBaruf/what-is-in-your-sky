@@ -1,7 +1,7 @@
 import { Body, Equator, Horizon, Illumination, MakeTime, Observer as AeObserver, Rotation_EQJ_HOR, SearchRiseSet } from 'astronomy-engine';
 import { msToDate } from '../physics/time';
 import type { EpochMs, Locale, Observer } from '../model';
-import { compassPoint, type CompassPoint } from './compass';
+import { compassPoint, type CompassLabel } from './compass';
 import { RUNG_MAX_MAG } from './starRungs';
 
 /**
@@ -158,7 +158,7 @@ export function constellationName(names: StarNamesSource, con: string, lang: Loc
 export const drawnMagLimit = (rungs: number): number => (rungs > 0 ? (RUNG_MAX_MAG[Math.min(rungs, RUNG_MAX_MAG.length) - 1] ?? Number.NEGATIVE_INFINITY) : Number.NEGATIVE_INFINITY);
 
 /** R130 (FR-FLOW-1, D-843): the brightest thing the stars layer draws, a catalogue star by index or a planet by name. */
-export type BrightestDrawn = ({ kind: 'star'; index: number } | { kind: 'planet'; body: PlanetName }) & { mag: number; dir: CompassPoint };
+export type BrightestDrawn = ({ kind: 'star'; index: number } | { kind: 'planet'; body: PlanetName }) & { mag: number; dir: CompassLabel };
 
 /**
  * R130 (FR-FLOW-1, D-843): the home's Stars door's "Brightest now: Canopus, S"

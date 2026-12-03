@@ -409,12 +409,12 @@ export function frameOf(rotation: Mat3, view: View, field: StarFieldData, prepar
 
   // The compass names, as the window draws them (`textAnchor: middle` on the alphabetic baseline), where they are in the box.
   const compass: Box[] = [];
-  for (const { azDeg, name, major } of COMPASS) {
+  for (const { azDeg, major } of COMPASS) {
     const q = project(rotation, azDeg, NAME_ALT_DEG, view);
     // The window's own rule for a compass name in view (`inFrame`), not the glyphs' margin.
     if (!q.front || q.x < -EDGE_MARGIN_PX || q.x > view.width + EDGE_MARGIN_PX || q.y < -EDGE_MARGIN_PX || q.y > view.height + EDGE_MARGIN_PX) continue;
     const size = major ? COMPASS_PX.major : COMPASS_PX.minor;
-    const w = textWidth(name, size);
+    const w = textWidth(compassPoint(azDeg), size);
     compass.push({ x0: q.x - w / 2, y0: q.y - 0.8 * size, x1: q.x + w / 2, y1: q.y + 0.2 * size });
   }
   return { state, clip, ground, xs, ys, drawn, lines, hitLines, compass };

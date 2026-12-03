@@ -1,4 +1,4 @@
-import { normalizeAzimuthDeg } from '../../../../../lib/compass';
+import { compassId, normalizeAzimuthDeg, type CompassPoint } from '../../../../../lib/compass';
 
 /**
  * R47 (FR-WIN-1, FR-WIN-3, PLAN D-188, §8.10): the sky-window projection,
@@ -180,17 +180,15 @@ export const ring = (elDeg: number, stepDeg: number): SkyPoint[] => {
 /** The horizon, sampled every 2°: the grid's line, the ground clip's outline and the star field's floor are all projected from these 181 points (F-57). */
 export const HORIZON: readonly SkyPoint[] = ring(0, 2);
 
-/** FR-WIN-2's compass names on the horizon, the major four bold; R116 (D-755): shared with the star field, whose names are placed after them. */
-export const COMPASS: readonly { azDeg: number; name: string; major: boolean }[] = [
-  { azDeg: 0, name: 'N', major: true },
-  { azDeg: 45, name: 'NE', major: false },
-  { azDeg: 90, name: 'E', major: true },
-  { azDeg: 135, name: 'SE', major: false },
-  { azDeg: 180, name: 'S', major: true },
-  { azDeg: 225, name: 'SW', major: false },
-  { azDeg: 270, name: 'W', major: true },
-  { azDeg: 315, name: 'NW', major: false },
-];
+/**
+ * FR-WIN-2's compass names on the horizon, the major four bold; R116 (D-755): shared with the star field, whose names are placed after them.
+ * `point` is the language-free id (the `data-anchor`); the letters drawn are `compassPoint(azDeg)`, in the active language (D-1328).
+ */
+export const COMPASS: readonly { azDeg: number; point: CompassPoint; major: boolean }[] = [0, 45, 90, 135, 180, 225, 270, 315].map((azDeg) => ({
+  azDeg,
+  point: compassId(azDeg),
+  major: azDeg % 90 === 0,
+}));
 /** The compass names sit a little above the horizon line. */
 export const NAME_ALT_DEG = 3.5;
 /** How far outside the box a positioned thing is still "in view", so a marker leaves the frame rather than winking out at the edge; the star field's compass boxes use the same rule. */

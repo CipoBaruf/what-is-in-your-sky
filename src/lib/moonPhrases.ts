@@ -1,5 +1,5 @@
 import type { Locale, MoonGlare, MoonGlareThresholds, MoonPhaseName, MoonState } from '../model';
-import { compassPoint, type CompassPoint } from './compass';
+import { compassPoint, type CompassLabel } from './compass';
 import { degrees } from './format';
 
 /**
@@ -23,7 +23,7 @@ export interface MoonFacts {
   illumination: string;
   /** Above the horizon at this instant. When false, the direction and the elevation are not shown. */
   up: boolean;
-  direction: CompassPoint;
+  direction: CompassLabel;
   azimuth: string;
   elevation: string;
 }

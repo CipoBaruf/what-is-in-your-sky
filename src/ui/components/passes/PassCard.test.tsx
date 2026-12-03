@@ -72,6 +72,19 @@ describe('<PassCard> (FR-FIRST-10)', () => {
     expect(screen.getByTestId('next-tag')).toHaveTextContent('Próxima ISS');
   });
 
+  it('writes west as O in Spanish, W in English (R238, FR-I18N-4 as amended, D-1328)', () => {
+    const pass = { ...samplePass, peak: { ...samplePass.peak, azDeg: 247.5 } };
+    const { unmount } = render(<PassCard pass={pass} timeZone={null} />);
+    expect(screen.getByTestId('card-detail')).toHaveTextContent('1 min · peak 10° WSW · mag +0.5');
+    unmount();
+    render(
+      <I18nProvider locale="es">
+        <PassCard pass={pass} timeZone={null} />
+      </I18nProvider>,
+    );
+    expect(screen.getByTestId('card-detail')).toHaveTextContent('1 min · máx. 10° OSO · mag +0,5');
+  });
+
   it('dense, is one line — the time, the name, the peak and the brightness, no minutes — in both languages (V214-38)', () => {
     const pass = { ...samplePass, durationS: 600, peakMagnitude: 3.6, peak: { ...samplePass.peak, elDeg: 32, azDeg: 112.5 } };
     const { unmount } = render(<PassCard pass={pass} timeZone={null} dense />);

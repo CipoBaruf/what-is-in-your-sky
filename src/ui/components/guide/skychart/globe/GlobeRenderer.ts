@@ -3,7 +3,7 @@ import { DOT_RADIUS_PX, FIELD_DETAIL_STEPS, MOON_DISC_PX, STAR_DOT_MAG } from '.
 import type { DeepCatalog } from '../../../../../data/stars/deepChunk';
 import { STARS_PAGE_CATALOGS } from '../../../../../i18n/starsPageT';
 import { CATALOGS } from '../../../../../i18n/useT';
-import { compassPoint, type CompassPoint } from '../../../../../lib/compass';
+import { compassId, compassPoint, type CompassLabel } from '../../../../../lib/compass';
 import { degrees } from '../../../../../lib/format';
 import { figureName, PLANETS, starLabelKind, starName } from '../../../../../lib/skyStars';
 import type { EpochMs, Locale, Observer, Pass } from '../../../../../model';
@@ -139,6 +139,8 @@ const PLANET_NAME_PX = 14;
 const LIMB_RAD = Math.PI / 180;
 /** The horizon's samples. */
 const HORIZON_STEPS = 240;
+/** The horizon letters' bearings, in the order `frame` places them: north, east, south, west. */
+const HORIZON_AZIMUTHS = [0, 90, 180, 270] as const;
 
 const fmt = (n: number): string => n.toFixed(1);
 /** The sheet's class for a name; the name itself where the module has none (a test without the sheet). */
@@ -196,7 +198,7 @@ interface NamedParts {
   name: string;
   mag: string;
   altitude: string;
-  point: CompassPoint;
+  point: CompassLabel;
 }
 
 interface Words {
@@ -451,7 +453,8 @@ export class GlobeRenderer {
     this.arcs = new GlobeArcLayer(g(cls('arcs'), { 'data-arcs': '' }), (tag, attrs, parent) => el(tag, attrs, parent), cls);
     const top = g(cls('frame'), { 'data-frame': '' });
     this.horizon = el('path', { class: cls('horizon'), 'data-horizon': '' }, top);
-    this.compass = ['N', 'E', 'S', 'W'].map((point) => text(cls('compass'), point, { 'data-compass': point, visibility: 'hidden' }, top));
+    // D-1328: the four letters are `compassPoint`'s at their bearings, in the active language; `data-compass` keeps the id.
+    this.compass = HORIZON_AZIMUTHS.map((azDeg) => text(cls('compass'), compassPoint(azDeg), { 'data-compass': compassId(azDeg), visibility: 'hidden' }, top));
     this.zenith = text(cls('cross'), '+', { 'data-zenith': '', visibility: 'hidden' }, top);
     this.zenithName = text(cls('compass'), '', { 'data-zenith-name': '', visibility: 'hidden' }, top);
     this.poles = [text(cls('cross'), '+', { 'data-pole': 'north', visibility: 'hidden' }, top), text(cls('cross'), '+', { 'data-pole': 'south', visibility: 'hidden' }, top)];
@@ -595,6 +598,10 @@ export class GlobeRenderer {
     for (const f of this.figureNodes) f.node.textContent = this.figureWord(f.index);
     for (const b of this.bodies) b.name.textContent = bodyWord(this.words, b.target);
     this.zenithName.textContent = this.words.zenith;
+    HORIZON_AZIMUTHS.forEach((azDeg, k) => {
+      const node = this.compass[k];
+      if (node) node.textContent = compassPoint(azDeg);
+    });
     const [north, south] = this.poleNames;
     north.textContent = this.words.poles.north;
     south.textContent = this.words.poles.south;

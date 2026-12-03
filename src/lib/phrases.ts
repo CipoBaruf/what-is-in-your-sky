@@ -1,5 +1,5 @@
 import type { EpochMs, Locale, Pass, PassBoundaryReason } from '../model';
-import { compassPoint, type CompassPoint } from './compass';
+import { compassId, type CompassPoint } from './compass';
 import { degrees, formatMagnitude } from './format';
 import { formatClock } from './timeFormat';
 
@@ -71,14 +71,14 @@ export function guideParams(pass: Pass, timeZone: string | null, locale: Locale)
   return {
     startReason: pass.startReason,
     startBand: elevationBand(pass.start.elDeg),
-    startDir: compassPoint(pass.start.azDeg),
+    startDir: compassId(pass.start.azDeg),
     startTime: at(pass.start.t),
     peakDegrees: degrees(pass.peak.elDeg),
     peakBand: elevationBand(pass.peak.elDeg),
-    peakDir: compassPoint(pass.peak.azDeg),
+    peakDir: compassId(pass.peak.azDeg),
     peakTime: at(pass.peak.t),
     endReason: pass.endReason,
-    endDir: compassPoint(pass.end.azDeg),
+    endDir: compassId(pass.end.azDeg),
     endTime: at(pass.end.t),
     brightness: brightnessBand(pass.peakMagnitude),
     magnitude: formatMagnitude(pass.peakMagnitude, locale),
