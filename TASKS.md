@@ -149,7 +149,7 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Out of scope:** the sheet's wiring and the count lines (R237).
   - **Done when:** `Legend.test.tsx`: nothing up with the Sun at −30° and the Moon below the horizon gives the empty line and both rows; `npm run check` green.
 
-- [ ] **R234 — The pass page and its cards: back, share, the cloud tag, the status line, the place line, the page name**
+- [x] **R234 — The pass page and its cards: back, share, the cloud tag, the status line, the place line, the page name** — on the phone's sheet `stars` is the view row's second line, since the three never fit one at 390 px (D-1350)
   - **Lane:** ui
   - **Tier:** standard
   - **Turns:** 300
