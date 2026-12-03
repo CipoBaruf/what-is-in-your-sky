@@ -21,8 +21,11 @@ const speedButton = (page: Page, factor: number) => page.getByRole('button', { n
 /** The shown instant, as the stripe's slider value says it — the stripe is the scrubbing state's. */
 const shown = async (page: Page): Promise<number> => Number(await page.getByTestId('time-stripe').getAttribute('aria-valuenow'));
 
-/** The rows only scrubbing renders (FR-WATCH-4): absent while watching, not merely hidden. */
-const SCRUB_ROWS = ['time-row', 'time-stripe', 'step-controls', 'playback-row'] as const;
+/**
+ * The rows only scrubbing renders (FR-WATCH-4): absent while watching, not merely hidden. R236 (FR-REV-13): the playback
+ * row is in both states, `❚❚ pause` and the speeds at real time.
+ */
+const SCRUB_ROWS = ['time-row', 'time-stripe', 'step-controls'] as const;
 
 /**
  * FR-WATCH-9 b's wide shapes, with where `scrubPlacement` (D-448) puts the scrub block at each. R144
@@ -86,6 +89,7 @@ for (const [width, height, placement] of SHAPES) {
     await expect(page.getByTestId('next-event-label')).toHaveText(/^(Next up|Up now) · /);
     await expect(page.getByTestId('overview-row')).toBeVisible();
     for (const id of SCRUB_ROWS) await expect(page.getByTestId(id), `${id} is not rendered while watching`).toHaveCount(0);
+    await expect(page.getByTestId('playback-row')).toBeVisible();
     await expect(page.getByTestId('live-now')).toHaveCount(0);
     await expect(page).toHaveURL(/#live$/);
 
@@ -96,7 +100,7 @@ for (const [width, height, placement] of SHAPES) {
     await expect(indicator.getByTestId('mark')).toHaveAttribute('data-mark-running', 'false');
     // R213 (FR-STRIP-1): the strip round the next event is the rail's head in both states.
     await expect(page.getByTestId('live-strip').getByTestId('next-event')).toBeVisible();
-    for (const id of SCRUB_ROWS) await expect(page.getByTestId(id), `${id} is rendered while scrubbing`).toBeVisible();
+    for (const id of [...SCRUB_ROWS, 'playback-row']) await expect(page.getByTestId(id), `${id} is rendered while scrubbing`).toBeVisible();
     await expect(page.getByTestId('time-readout')).toHaveText(/^\d\d:\d\d · \+0 min$/);
 
     /*
