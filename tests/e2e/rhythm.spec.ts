@@ -527,6 +527,31 @@ for (const size of FORM_SIZES) {
         expect(measured.hit - measured.drawn, `continue’s hit box is ${measured.hit.toFixed(1)} px around a ${measured.drawn.toFixed(1)} px box`).toBeLessThanOrEqual(measured.cell + 1);
       });
 
+      test('FR-LAND-4: a dialog taller than the window, eight saved places and the coordinates open, scrolls its last row into view', async ({ page }) => {
+        await page.setViewportSize({ width: size.width, height: size.width >= 964 ? 720 : 667 });
+        const places = Array.from({ length: 8 }, (_, i) => {
+          const observer = { lat: -30 - i, lon: -60 - i, altM: 0, label: `${String(-30 - i)}.00, ${String(-60 - i)}.00`, source: 'coords', timeZone: EXAMPLE_ZONE };
+          return { cellKey: `${String(-30 - i)},${String(-60 - i)}`, observer, addedAt: NINE_DAYS_ON - 1_000 * (i + 1), lastUsedAt: NINE_DAYS_ON - 1_000 * (i + 1) };
+        });
+        await page.addInitScript(
+          ([lang, saved]) => {
+            localStorage.setItem('wiys:prefs:v1', JSON.stringify({ locale: lang, favourites: saved }));
+          },
+          [locale, places] as const,
+        );
+        const dialog = await openPlaceDialog(page, locale);
+        await dialog.getByTestId('coords-disclosure').click();
+        await expect(dialog.getByTestId('favourites')).toBeVisible();
+        const reach = await dialog.evaluate((frame) => {
+          const last = frame.querySelector('[data-testid="favourites"]')?.lastElementChild;
+          if (!last) throw new Error('no saved-place rows');
+          last.scrollIntoView({ block: 'end' });
+          return { bottom: last.getBoundingClientRect().bottom, view: window.innerHeight, tall: frame.scrollHeight > window.innerHeight };
+        });
+        expect(reach.tall, 'the dialog is taller than the window').toBe(true);
+        expect(reach.bottom, `the last saved place ends at ${reach.bottom.toFixed(1)} px in a ${String(reach.view)} px window`).toBeLessThanOrEqual(reach.view + 1);
+      });
+
       test('FR-REV-19: in the dialog the device’s progress and failure lines and the search’s stand --gap-row under the drawn box', async ({ page }) => {
         const dialog = await openPlaceDialog(page, locale);
         await deviceLines(page, dialog);

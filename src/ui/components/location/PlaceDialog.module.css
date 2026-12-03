@@ -1,6 +1,6 @@
 /* R215 (FR-LAND-4, D-1238): the place dialog — `AskDialog`'s overlay and frame (the page dimmed under the raised
    surface, a hairline edge), as wide as the place group wants and no wider than the viewport less a gutter; a frame
-   taller than the window scrolls inside itself. Every length is a token or a count of cells (FR-DS-2). */
+   taller than the window scrolls inside itself on compact, in the overlay on wide (below). Every length is a token or a count of cells (FR-DS-2). */
 .overlay {
   position: fixed;
   inset: 0;
@@ -26,10 +26,18 @@
   color: var(--fg);
 }
 
-/* R231 (V301-21, D-1033): on wide the place search's list floats over what follows it; the one form is short, so the
-   frame lets it hang past its edge rather than clipping it in its own scroll box. A phone's list flows in the frame. */
+/* R231 (V301-21, D-1033): on wide the place search's list floats over what follows it, so the frame lets it hang past
+   its edge rather than clipping it in its own scroll box. A frame taller than the window (eight saved places, the
+   coordinates open) then grows uncapped and the overlay scrolls instead, so its last rows stay in reach. A phone's
+   list flows in the frame. */
 @media (width >= 964px) {
+  .overlay {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
   .frame {
+    max-block-size: none;
     overflow: visible;
   }
 }
