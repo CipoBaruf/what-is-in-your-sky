@@ -580,7 +580,8 @@ export async function stripFilled(page: Page): Promise<void> {
   // R144 (FR-TONIGHT-6, FR-TONIGHT-7): the compact page has no conditions line — its headline is the shown time
   // and its context line the sky, the clouds and the next rise (or the pass up); the line is filled once the sky
   // word has arrived with the astronomy chunk (the pending ellipsis gone).
-  if ((await page.getByTestId('live-sky-rows').count()) === 0) {
+  // R237 (FR-REV-2): the sheet carries `Clouds` and `Moon` too, so the compact page is told by its own flag.
+  if ((await page.getByTestId('live-page').getAttribute('data-compact')) === 'true') {
     await expect(page.getByTestId('shown-time')).toBeVisible();
     // R148 (FR-FULL-4): the context line is the sheet's, in the tree whether the sheet is open or not (D-932).
     await expect(page.getByTestId('context-line')).toBeAttached();
