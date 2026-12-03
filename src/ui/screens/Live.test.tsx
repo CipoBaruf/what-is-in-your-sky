@@ -1086,6 +1086,32 @@ describe('<LivePage>', () => {
     }
   });
 
+  it('on a desk with 60× saved, Space from real time pauses like ❚❚: 1× stays pressed and Space again resumes at 1×', () => {
+    const saved = appStore.getState().playSpeed;
+    appStore.setState({ playSpeed: 60 });
+    try {
+      const frame = scriptedFrames();
+      withSky();
+      media = stubMatchMedia(1280, 800);
+      render(<LivePage link={null} />);
+      expect(screen.getByRole('button', { name: '1×' })).toHaveAttribute('aria-pressed', 'true');
+      fireEvent.keyDown(document.body, { key: ' ' });
+      expect(screen.getByTestId('time-control')).toHaveAttribute('data-state', 'scrubbing');
+      expect(screen.getByRole('button', { name: '1×' })).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByRole('button', { name: '60×' })).toHaveAttribute('aria-pressed', 'false');
+      const stripe = screen.getByTestId('time-stripe');
+      const paused = Number(stripe.getAttribute('aria-valuenow'));
+      fireEvent.keyDown(document.body, { key: ' ' });
+      frame(1000);
+      frame(3000);
+      expect(Number(stripe.getAttribute('aria-valuenow'))).toBe(paused + 2000);
+      expect(screen.getByRole('button', { name: '1×' })).toHaveAttribute('aria-pressed', 'true');
+      expect(appStore.getState().playSpeed).toBe(60);
+    } finally {
+      appStore.setState({ playSpeed: saved });
+    }
+  });
+
   /** R33 (FR-LIVE-5, US-15 AC4, D-81): play advances the instant by wall time × speed and `now` comes back to the tick. */
   it('plays at the chosen speed, shows the speed as the pressed control, stops at the end of the span, and `back to live` returns to real time', () => {
     const frame = scriptedFrames();

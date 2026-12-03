@@ -27,7 +27,8 @@ export function skyKeys(onChartView: (view: ChartView) => void, playback: Playba
     },
     togglePlay: () => {
       if (playback === null) return false;
-      if (playback.playing) playback.pause();
+      // R236 (FR-REV-13): from real time Space pauses as the `Time` row's `❚❚` does, keeping the 1× it shows pressed.
+      if (playback.playing) playback.pause(undefined, playback.realTime ? 1 : undefined);
       else playback.play();
       return true;
     },
