@@ -39,7 +39,8 @@ import styles from './PlaybackControls.module.css';
  */
 export interface PlaybackControlsProps {
   playing: boolean;
-  speed: Speed;
+  /** The speed running; a watch loop's own rate (R235, D-1327) is none of `SPEEDS`, so no option is pressed. */
+  speed: number;
   onPlay: () => void;
   onPause: () => void;
   onSpeed: (speed: Speed) => void;

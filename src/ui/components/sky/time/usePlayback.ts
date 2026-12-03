@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { advance, advanceAuto, autoRates, autoSpeed, spanFor, type Advance, type PassTimes, type Speed } from '../../../../lib/playback';
+import { advance, advanceAuto, autoRates, autoSpeed, loopFrame, spanFor, type Advance, type Loop, type PassTimes, type Speed } from '../../../../lib/playback';
 import { clampToSpan, DAY_MS, type Span } from '../../../../lib/timeStripe';
 import type { EpochMs } from '../../../../model';
 import { appStore, useAppStore } from '../../../../state';
@@ -31,6 +31,9 @@ import { REDUCED_MOTION, useMediaQuery } from '../../../hooks/useMediaQuery';
  *
  * R208 (FR-STRIP-4, D-1233): with `opening` a page opens playing. At 1× that is real time itself, read each second,
  * nothing held (D-1253); with a loop it is the rise to the set, over again, until the reader's first write (D-1254).
+ *
+ * R235 (FR-STRIP-2, D-1327): `watch` starts such a loop at any time, at its own rate rather than the chosen speed or
+ * the automatic one; a pause, a move or `toNow` ends it, and a speed pressed during it plays on from there at that one.
  */
 
 /** Who made a write: the page itself (the jump, FR-TONIGHT-1) passes `'page'`; anything else is the reader's. */
@@ -49,8 +52,8 @@ export interface Playback {
   realTime: boolean;
   /** True while time runs: playback, the opening's loop, or real time at 1× (R208). */
   playing: boolean;
-  /** The chosen speed; with `'auto'`, the rate the last frame ran at while playing and the rate at `t` otherwise. */
-  speed: Speed;
+  /** The chosen speed; with `'auto'`, the rate the last frame ran at while playing and the rate at `t` otherwise. R235 (D-1327): a watch loop's own rate while it runs. */
+  speed: number;
   /** FR-LIVE-4: sets the held instant (a scrub, a click, a key step); playback, if running, continues from it. */
   scrub: (t: EpochMs, origin?: WriteOrigin) => void;
   /**
@@ -64,6 +67,8 @@ export interface Playback {
   play: (origin?: WriteOrigin, speed?: Speed) => void;
   pause: (origin?: WriteOrigin) => void;
   setSpeed: (speed: Speed) => void;
+  /** R235 (FR-STRIP-2, D-1327): lands on the loop's start and plays it at its own rate, over again, until a pause, a move or `toNow`. */
+  watch: (loop: Required<Loop>) => void;
   /** FR-LIVE-5's `now` action: back to real time, stopped. */
   toNow: (origin?: WriteOrigin) => void;
   /** R187 (FR-WIDE-4): the span the instant is in — the caller's, or the 24 h a move past it went to (`shift`). */
@@ -132,8 +137,10 @@ export function usePlayback({ span: base, realNow, initial, speed: speedOption, 
   const [playing, setPlaying] = useState(false);
   const still = useMediaQuery(REDUCED_MOTION);
   // Read at open: a pass refined later does not restart a loop the reader is watching, or one they have stopped.
-  const [loop, setLoop] = useState(() => (!still && opening?.loop?.fromMs === initial ? (opening?.loop ?? null) : null));
-  const looping = loop !== null && opening?.loop !== undefined && !still;
+  const [loop, setLoop] = useState<Loop | null>(() => (!still && opening?.loop?.fromMs === initial ? (opening?.loop ?? null) : null));
+  // A watch loop (its own rate, R235) runs on any page; the opening's needs the opening still asking for it.
+  const ownRate = loop?.speed;
+  const looping = loop !== null && (ownRate !== undefined || opening?.loop !== undefined) && !still;
   // D-1253: real time running is nothing held, so the hash, the share link and the watching state read as real time.
   const followsClock = opening !== undefined && opening.loop === undefined && !still;
   const following = followsClock && held === null && !playing;
@@ -144,7 +151,7 @@ export function usePlayback({ span: base, realNow, initial, speed: speedOption, 
    * watching, whatever rate is saved.
    */
   const savePlaySpeed = useAppStore((s) => s.setPlaySpeed);
-  const [chosen, setChosen] = useState<Speed>(() => fixed ?? (looping ? opening.speed : appStore.getState().playSpeed));
+  const [chosen, setChosen] = useState<Speed>(() => fixed ?? (looping && opening ? opening.speed : appStore.getState().playSpeed));
   // A new fixed speed from the caller is adopted during render, as React's "a prop changed" pattern does.
   const [lastFixed, setLastFixed] = useState(fixed);
   if (fixed !== lastFixed) {
@@ -256,14 +263,9 @@ export function usePlayback({ span: base, realNow, initial, speed: speedOption, 
       if (last !== null) {
         const from = heldRef.current ?? realNow;
         if (looping) {
-          if (from < runEnd) setHeld(advance(from, wall - last, chosenRef.current, runEnd).t);
-          else {
-            heldAtSetRef.current += wall - last;
-            if (heldAtSetRef.current >= loop.holdMs) {
-              heldAtSetRef.current = 0;
-              setHeld(loop.fromMs);
-            }
-          }
+          const next = loopFrame({ t: from, heldMs: heldAtSetRef.current }, wall - last, loop, loop.speed ?? chosenRef.current);
+          heldAtSetRef.current = next.heldMs;
+          if (next.t !== from) setHeld(next.t);
           last = wall;
           id = raf.request(frame);
           return;
@@ -337,8 +339,24 @@ export function usePlayback({ span: base, realNow, initial, speed: speedOption, 
       readerWrote.current = true;
       setChosen(next);
       savePlaySpeed(next);
+      // R235 (D-1327): a watch loop is left at that speed, playing on from where it is.
+      if (ownRate === undefined || !looping) return;
+      setLoop(null);
+      anchorStop(heldRef.current ?? realNowRef.current);
+      setPlaying(true);
     },
-    [savePlaySpeed],
+    [savePlaySpeed, ownRate, looping, anchorStop],
+  );
+  const watch = useCallback(
+    (next: Required<Loop>) => {
+      readerWrote.current = true;
+      heldAtSetRef.current = 0;
+      anchorStop(next.fromMs);
+      setPlaying(false);
+      setHeld(next.fromMs);
+      setLoop(next);
+    },
+    [anchorStop, setHeld],
   );
   const toNow = useCallback(
     (origin?: WriteOrigin) => {
@@ -390,12 +408,13 @@ export function usePlayback({ span: base, realNow, initial, speed: speedOption, 
     realTime: held === null,
     playing: playing || looping || following,
     // Paused (a scrub, `now`, the stop at the night's end) no frame runs, so the readout is the rate at `t` itself.
-    speed: auto ? (playing ? rate : autoSpeed(t, passes)) : following ? 1 : chosen,
+    speed: looping && ownRate !== undefined ? ownRate : auto ? (playing ? rate : autoSpeed(t, passes)) : following ? 1 : chosen,
     scrub,
     stepTo: scrub,
     play,
     pause,
     setSpeed,
+    watch,
     toNow,
     readerWrote,
   };
