@@ -619,7 +619,7 @@
 | FR-REV-10 | `src/ui/components/common/PlaceLine.test.tsx` |
 | FR-REV-11 | `src/ui/screens/Live.test.tsx` |
 | FR-REV-12 | `src/ui/components/common/Header.test.tsx` |
-| FR-REV-13 | `src/ui/screens/liveRows.test.ts`, `tests/e2e/live-rail.spec.ts` |
+| FR-REV-13 | `src/ui/components/sky/time/usePlayback.test.tsx`, `src/ui/screens/liveRows.test.ts`, `tests/e2e/live-rail.spec.ts` |
 | FR-REV-14 | `src/ui/components/live/NextPassStrip.test.tsx` |
 | FR-REV-15 | `tests/e2e/update-banner.spec.ts` |
 | FR-REV-16 | `src/ui/components/primitives/ZoomKeys.test.tsx` |
