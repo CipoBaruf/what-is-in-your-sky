@@ -49,6 +49,22 @@ export function isFaint(pass: Pass, exempt: FaintExemptions): boolean {
   return !(exempt.isIss(pass.noradId) || pass.id === exempt.nextEventId || pass.id === exempt.openId);
 }
 
+/**
+ * R229 (D-1374, superseding FR-FAINT-1's next-event exemption while the faint passes are hidden): the passes the
+ * next-event block may name. With the faint ones hidden, a pass faint by its own figures is not among them — the ISS
+ * and the open pass still are, as they are never faint — so the block, the list, the strip and the desk rail's head
+ * all name the same pass (D-1323). Shown, every pass is. The test never reads the next-event pass, which is what this
+ * chooses, so there is no cycle.
+ */
+export function nextEventCandidates<P extends Pass>(
+  passes: readonly P[],
+  { showFaint, isIss, openId }: { showFaint: boolean; isIss: (noradId: NoradId) => boolean; openId: string | null },
+): readonly P[] {
+  if (showFaint) return passes;
+  const exempt: FaintExemptions = { isIss, nextEventId: null, openId };
+  return passes.some((pass) => isFaint(pass, exempt)) ? passes.filter((pass) => !isFaint(pass, exempt)) : passes;
+}
+
 /** The run split in two, each side in the run's own order. */
 export function splitFaint(passes: readonly Pass[], exempt: FaintExemptions): { bright: Pass[]; faint: Pass[] } {
   const bright: Pass[] = [];

@@ -15,7 +15,7 @@ import { tonightStripe } from '../../../lib/tonightStripe';
 import type { NowState, Observer, Pass } from '../../../model';
 import { appStore, type ElementsState } from '../../../state';
 import { IDLE_PASSES } from '../../../state/slices/passes';
-import { useListedPasses, useShownClock, useShownPasses } from './shownPasses';
+import { faintIds, useListedPasses, useShownClock, useShownPasses } from './shownPasses';
 
 const T0 = Date.UTC(2026, 8, 11, 0, 0);
 const MINUTE = 60_000;
@@ -109,8 +109,9 @@ describe('useShownPasses', () => {
 
   /**
    * R97 (D-623): `notEnded → notFaint(showFaint)`. A faint pass is not a tick on the stripe and not in the shown
-   * array while faint passes are hidden; the next-event block's pass and the open one stay; `faint` counts every
-   * faint pass left in the window in both states, which is what the count line reads.
+   * array while faint passes are hidden; the open one stays; `faint` counts every faint pass left in the window in
+   * both states, which is what the count line reads. R229 (D-1374): with the faint ones hidden, the next-event pass is
+   * chosen among the passes not faint by their figures, so a run of faint passes has none to keep.
    */
   it('filters faint passes after the ended ones, and counts them in both states', () => {
     const dim = (p: Pass): Pass => ({ ...p, noradId: 2, peakMagnitude: 4 });
@@ -121,26 +122,50 @@ describe('useShownPasses', () => {
     const span = { start: T0 - 4 * 3_600_000, end: T0 + 8 * 3_600_000 };
     const bands: SkyBand[] = [{ from: span.start, to: span.end, sky: 'dark' }];
     const { result, rerender } = renderHook(({ open }: { open: string | null }) => useListedPasses(open), { initialProps: { open: null as string | null } });
-    // `early` is the next event's pass, so it stays; the other two are faint.
-    expect(ids(result.current.shown)).toEqual(['early']);
-    expect(ids(result.current.faint)).toEqual(['mid', 'late']);
-    expect(tonightStripe(bands, result.current.shown, span, observer.timeZone).ticks).toHaveLength(1);
+    // Hidden, no pass is a candidate for the next event, so all three are faint.
+    expect(ids(result.current.shown)).toEqual([]);
+    expect(ids(result.current.faint)).toEqual(['early', 'mid', 'late']);
+    expect(tonightStripe(bands, result.current.shown, span, observer.timeZone).ticks).toHaveLength(0);
+    // The open pass is never faint, so it is shown, and it is the next event's pass too.
     rerender({ open: 'late' });
-    expect(ids(result.current.shown)).toEqual(['early', 'late']);
-    expect(ids(result.current.faint)).toEqual(['mid']);
+    expect(ids(result.current.shown)).toEqual(['late']);
+    expect(ids(result.current.faint)).toEqual(['early', 'mid']);
+    // Shown, the switch counts the same two; the next event is `early` again (FR-FAINT-1's exemption), so only `mid` is tagged.
     act(() => {
       appStore.getState().setShowFaint(true);
     });
     expect(ids(result.current.shown)).toEqual(['early', 'mid', 'late']);
-    expect(ids(result.current.faint)).toEqual(['mid']);
-    // Once `early` has left, `mid` is the next event's pass and is kept; the ended filter runs first.
-    act(() => {
-      appStore.getState().setShowFaint(false);
-    });
+    expect(ids(result.current.faint)).toEqual(['early', 'mid']);
+    expect([...faintIds(result.current)]).toEqual(['mid']);
+    // The ended filter runs first: once `early` has left it is not counted, and `mid` is the next event's pass.
     rerender({ open: null });
     clockAt(early.end.t + ENDED_LINGER_MS + 1000);
     expect(ids(result.current.listed)).toEqual(['mid', 'late']);
+    expect(ids(result.current.shown)).toEqual(['mid', 'late']);
+    expect(ids(result.current.faint)).toEqual(['mid', 'late']);
+    expect([...faintIds(result.current)]).toEqual(['late']);
+  });
+
+  /**
+   * R229 (D-1374, the R229 review): a faint pass before a bright one. Hidden, the next-event block, the list and the
+   * strip all name the bright one and the faint one is tagged and left out; shown, the faint one is the next event's
+   * pass again and untagged, as FR-FAINT-1 has it.
+   */
+  it('picks the next-event pass among the bright passes while the faint ones are hidden', () => {
+    const faintEarly: Pass = { ...early, noradId: 2, peakMagnitude: 4.5 };
+    const brightMid: Pass = { ...mid, noradId: 3, peakMagnitude: 2 };
+    appStore.setState({ observer, nowMs: T0, elements: ready, passes: { ...IDLE_PASSES, status: 'done', observer, passes: [faintEarly, brightMid], hasDarkness: true } });
+    const { result } = renderHook(() => useListedPasses(null));
     expect(ids(result.current.shown)).toEqual(['mid']);
-    expect(ids(result.current.faint)).toEqual(['late']);
+    expect(ids(result.current.faint)).toEqual(['early']);
+    expect([...faintIds(result.current)]).toEqual(['early']);
+    act(() => {
+      appStore.getState().setShowFaint(true);
+    });
+    expect(ids(result.current.shown)).toEqual(['early', 'mid']);
+    // The switch still counts it (FR-FAINT-2's one number); as the next event's pass it is not tagged.
+    expect(ids(result.current.faint)).toEqual(['early']);
+    expect(result.current.nextEventId).toBe('early');
+    expect([...faintIds(result.current)]).toEqual([]);
   });
 });

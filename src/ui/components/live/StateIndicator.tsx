@@ -19,15 +19,25 @@ export const INDICATOR_MARK_PX = 24;
  * `word={false}`) left with its top row.
  *
  * R213 (FR-STRIP-6): live, the word drawn is the time line's `● live` beside this mark, so here it is only said.
+ *
+ * R229 (FR-REV-14): `held` means paused. Off real time with `offset` (a pass playing), the word is the offset, as
+ * the time line writes it, in `--fg-dim` and outside the status, which it would flood; the bead runs. `data-state`
+ * stays `held` off real time either way, the page's state (FR-WATCH-1).
  */
-export function StateIndicator({ held }: { held: boolean }) {
+export function StateIndicator({ held, offset = null }: { held: boolean; offset?: string | null }) {
   const t = useT();
+  const playing = held && offset !== null;
   return (
-    <span className={styles.indicator} data-testid="live-indicator" data-state={held ? 'held' : 'live'}>
-      <Mark tier="header32" sizePx={INDICATOR_MARK_PX} running={!held} tone={held ? 'warn' : 'accent'} />
+    <span className={styles.indicator} data-testid="live-indicator" data-state={held ? 'held' : 'live'} data-playing={playing}>
+      <Mark tier="header32" sizePx={INDICATOR_MARK_PX} running={!held || playing} tone={held ? 'warn' : 'accent'} />
       <span role="status" className={styles.word} data-testid="live-state-word">
-        {held ? t.live.state.held : <VisuallyHidden>{t.live.state.live}</VisuallyHidden>}
+        {playing ? null : held ? t.live.state.held : <VisuallyHidden>{t.live.state.live}</VisuallyHidden>}
       </span>
+      {playing && (
+        <span className={styles.offset} data-testid="live-state-offset">
+          {offset}
+        </span>
+      )}
     </span>
   );
 }

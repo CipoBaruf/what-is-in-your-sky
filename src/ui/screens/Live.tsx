@@ -7,7 +7,7 @@ import { legendKeys, legendRows } from '../../lib/legend';
 import { LIVE_WINDOW_MS, livePasses } from '../../lib/livePasses';
 import { isNoEvent, nextEvent as nextEventOf } from '../../lib/nextEvent';
 import { contextLine } from '../../lib/contextLine';
-import { BODIES_EVERY_MS, due, HASH_EVERY_MS, linkInstant, nightEnd, type Speed } from '../../lib/playback';
+import { BODIES_EVERY_MS, due, HASH_EVERY_MS, heldOffset, linkInstant, nightEnd, type Speed } from '../../lib/playback';
 import { liveLinkHash, shareUrl, type LiveLink } from '../../lib/shareLinks';
 import { tonightBand } from '../../lib/shownTime';
 import { formatClock } from '../../lib/timeFormat';
@@ -20,7 +20,7 @@ import { STAR_LABEL_HOLD_S } from '../components/live/field';
 import { PlaceGroup } from '../components/live/PlaceGroup';
 import { LayersGroup, TurnGroup, useSkyLayers } from '../components/live/SkyLayers';
 import { Disclosure } from '../components/primitives/Disclosure';
-import { selectOrbitHeight, useAppStore, type ElementsState, type PassesState } from '../../state';
+import { isFeatured, selectOrbitHeight, useAppStore, type ElementsState, type PassesState } from '../../state';
 import { count } from '../../state/measure';
 import { sameLocation } from '../../state/slices/location';
 import { FailureLine } from '../components/common/FailureLine';
@@ -75,6 +75,7 @@ import { SectionHeading } from '../components/primitives/SectionHeading';
 import styles from './Live.module.css';
 import { jumpFitsOnPath, jumpPlacement, liveShape, rowsFor, type LiveRow } from './liveRows';
 import { depth } from '../navigation';
+import { requestPlace } from './home/placeRequest';
 
 /**
  * R32 (FR-LIVE-1, FR-LIVE-2, FR-LIVE-3, FR-LIVE-9, FR-LIVE-10; US-15 AC1, AC2,
@@ -439,18 +440,29 @@ function ClockedHead(props: Omit<ShownTimeProps, 'clock'>) {
 /**
  * R213 (FR-STRIP-1): the strip on the second's clock while `t` is real time, so its countdown and the block's tick
  * with the headline. The block keeps its own form (V30-30), so it is handed the strip's pass and the same instant.
+ * R229 (FR-REV-4, FR-STRIP-7; D-1323): `showFaint` is the list's switch, so the strip never offers a pass the list
+ * hides; `openPlace` is the place dialog's opener, the example city's link.
  */
 function ClockedStrip({
   passes,
   now,
   realTime,
   renderBlock,
+  showFaint,
+  openPlace,
   ...props
-}: Omit<NextPassStripProps, 'strip' | 'live' | 'block'> & { passes: readonly Pass[]; now: EpochMs; realTime: boolean; renderBlock?: (pass: Pass | null, at: EpochMs) => ReactNode }) {
+}: Omit<NextPassStripProps, 'strip' | 'live' | 'block' | 'onPlace'> & {
+  passes: readonly Pass[];
+  now: EpochMs;
+  realTime: boolean;
+  showFaint: boolean;
+  openPlace: () => void;
+  renderBlock?: (pass: Pass | null, at: EpochMs) => ReactNode;
+}) {
   const clock = useContext(SecondClockContext);
   const at = realTime ? clock : props.t;
-  const strip = nextPassStrip({ passes, shownMs: at, nowMs: now });
-  return <NextPassStrip {...props} t={at} strip={strip} live={realTime} block={renderBlock?.(strip.kind === 'none' ? null : strip.pass, at)} />;
+  const strip = nextPassStrip({ passes, shownMs: at, nowMs: now, faint: { showFaint, isIss: isFeatured } });
+  return <NextPassStrip {...props} t={at} strip={strip} live={realTime} onPlace={openPlace} block={renderBlock?.(strip.kind === 'none' ? null : strip.pass, at)} />;
 }
 
 /** The time track, its value text the headline's words on the same 1 s clock (FR-TONIGHT-3, D-900). */
@@ -515,6 +527,7 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
   const elements = useAppStore((s) => s.elements);
   const weather = useAppStore((s) => s.weather);
   const liveHidden = useAppStore((s) => s.liveHidden);
+  const showFaint = useAppStore((s) => s.showFaint);
   const setLiveHidden = useAppStore((s) => s.setLiveHidden);
   const now = useNow(TICK_MS);
   const span = useMemo<Span>(() => ({ start: now, end: now + LIVE_WINDOW_MS }), [now]);
@@ -734,7 +747,8 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
   const elementCount = elements.status === 'ready' ? elements.records.length : null;
   const passesPending = !ownPasses || (passesState.status !== 'done' && passesState.status !== 'error');
 
-  const indicator = has('indicator') ? <StateIndicator held={scrubbing} /> : null;
+  // R229 (FR-REV-14): `held` only while paused; a pass playing shows the offset, as the time line does.
+  const indicator = has('indicator') ? <StateIndicator held={scrubbing} offset={scrubbing && playback.playing ? t.live.heldOffset(heldOffset(shown, now)) : null} /> : null;
   /*
    * R101 (FR-JUMP-1, FR-JUMP-2; D-624): `[ see this pass ]` dispatches the hold that exists — `stepTo`, the landing
    * `pass ▶|` makes (FR-SPAN-4) — at the rise the headline names. Holding is scrubbing (FR-WATCH-1), so the stripe
@@ -776,7 +790,10 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
       timeZone={observer.timeZone}
       form={compact ? 'row' : 'head'}
       exampleCity={compact && observer.source === 'example' ? observer.label : null}
+      placeName={compact && observer.source !== 'example' ? observer.label : null}
       pending={passesPending}
+      showFaint={showFaint}
+      openPlace={requestPlace}
       onWatch={watchPass}
       onLive={toNow}
       {...(compact ? {} : { renderBlock })}

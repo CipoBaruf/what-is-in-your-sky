@@ -50,19 +50,25 @@ export function useShownPasses(keep: string | null = null): readonly Pass[] {
  * shown, "40 … · [ hide 12 faint ]" from the same arrays. `listed` is the
  * window before the faint filter, which the nights are cut from so that a
  * night with only faint passes keeps its heading ("0 passes · 3 faint").
+ * `nextEventId` is the pass the next-event block names while the faint ones
+ * are shown: FR-FAINT-1 never tags it, though `faint` counts it (D-1374).
  */
 export interface ListedPasses {
   shown: readonly Pass[];
   faint: readonly Pass[];
   listed: readonly Pass[];
   showFaint: boolean;
+  nextEventId: string | null;
 }
 
 /**
- * `notEnded → notFaint(showFaint)` (D-623). The exemptions are the ISS, the
- * pass the next-event block names — `nextEvent` over the window before this
- * filter, on the same clock, so it is the pass the block will name after it —
- * and `keep`, the open pass.
+ * `notEnded → notFaint(showFaint)` (D-623). The exemptions are the ISS and
+ * `keep`, the open pass. R229 (D-1374): the pass the next-event block names is
+ * no exemption while the faint ones are hidden, since the block then picks
+ * among the passes not faint by their figures (`nextEventCandidates`); so
+ * `faint` is the same passes in both states, the ones the switch hides. Shown,
+ * the block names the first pass (`nextEvent` on the same clock over the
+ * window), which `faintIds` leaves untagged, as FR-FAINT-1 has it.
  */
 export function useListedPasses(keep: string | null = null): ListedPasses {
   const elements = useAppStore((s) => s.elements);
@@ -81,16 +87,16 @@ export function useListedPasses(keep: string | null = null): ListedPasses {
     const left = stored.filter((pass) => !ids.has(pass.id));
     return left.length === 0 ? NO_PASSES : left;
   }, [stored, gone]);
-  const next = nextEvent(listed, clock);
-  const nextEventId = isNoEvent(next) ? null : next.pass.id;
+  const next = showFaint ? nextEvent(listed, clock) : null;
+  const nextEventId = next === null || isNoEvent(next) ? null : next.pass.id;
   return useMemo(() => {
-    const { bright, faint } = splitFaint(listed, { isIss: isFeatured, nextEventId, openId: keep });
-    if (faint.length === 0) return { shown: listed, faint: NO_PASSES, listed, showFaint };
-    return { shown: showFaint ? listed : bright.length === 0 ? NO_PASSES : bright, faint, listed, showFaint };
+    const { bright, faint } = splitFaint(listed, { isIss: isFeatured, nextEventId: null, openId: keep });
+    if (faint.length === 0) return { shown: listed, faint: NO_PASSES, listed, showFaint, nextEventId };
+    return { shown: showFaint ? listed : bright.length === 0 ? NO_PASSES : bright, faint, listed, showFaint, nextEventId };
   }, [listed, nextEventId, keep, showFaint]);
 }
 
 /** Whether the list draws a pass as faint (FR-FAINT-2: its name in `--fg-dim`, a `[faint]` tag). */
 export function faintIds(listed: ListedPasses): ReadonlySet<string> {
-  return new Set(listed.faint.map((pass) => pass.id));
+  return new Set(listed.faint.filter((pass) => pass.id !== listed.nextEventId).map((pass) => pass.id));
 }

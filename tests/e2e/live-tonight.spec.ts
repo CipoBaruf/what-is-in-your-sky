@@ -59,6 +59,11 @@ async function dragTrack(page: Page, from: number, to: number): Promise<void> {
 }
 
 /** The first visible rise after `now` in the span, read off the track's first tick (`<norad>-<rise ms>`, D-56). */
+/** R229 (FR-REV-4, D-1374): the pass the strip offers, which skips a faint pass as the list does; `▶ watch` lands on its rise. */
+async function stripRise(page: Page): Promise<number> {
+  return Number(await page.getByTestId('live-strip').getAttribute('data-rise'));
+}
+
 async function firstRise(page: Page): Promise<number> {
   const ticks = await trackBar(page).locator('[data-pass-tick]').evaluateAll((els) => els.map((el) => Number((el.getAttribute('data-pass-tick') ?? '').split('-')[1])));
   const ahead = ticks.filter((rise) => rise > MIDDAY).sort((a, b) => a - b);
@@ -87,6 +92,8 @@ for (const locale of ['en', 'es'] as const) {
       await passOffered(page);
       const rise = await firstRise(page);
       const landing = rise - TONIGHT_LEAD_MS;
+      const watched = (await stripRise(page)) - TONIGHT_LEAD_MS;
+      expect(watched, 'the strip’s pass is the first or a later one').toBeGreaterThanOrEqual(landing);
       test.info().annotations.push({ type: 'landing', description: `${locale}: the clock ${new Date(MIDDAY).toISOString()}, the first visible rise ${new Date(rise).toISOString()}, the landing ${new Date(landing).toISOString()}` });
 
       // FR-STRIP-1, FR-STRIP-5: the strip over the foot of the sky and nothing else — `t` on real time, nothing playing,
@@ -111,8 +118,8 @@ for (const locale of ['en', 'es'] as const) {
         .toBe('true');
       const shown = await shownOnTrack(page);
       // Playing at 60× near the pass: a second of the clock the poll ran is a minute of shown time at most.
-      expect(shown - landing, `landed ${String(shown - landing)} ms after the lead instant`).toBeGreaterThanOrEqual(0);
-      expect(shown - landing).toBeLessThan(5 * 60_000);
+      expect(shown - watched, `landed ${String(shown - watched)} ms after the lead instant`).toBeGreaterThanOrEqual(0);
+      expect(shown - watched).toBeLessThan(5 * 60_000);
       await expect(page.getByTestId('shown-chip')).toHaveAttribute('data-kind', 'ahead');
       await expect(page.getByTestId('live-sheet')).toHaveAttribute('data-open', 'false');
       await expect(page.getByTestId('live-now')).toHaveText(words.back);
@@ -194,7 +201,7 @@ test.describe('FR-TONIGHT-2 as amended: reduced motion', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openLiveAtMidday(page, 'en');
     await passOffered(page);
-    const rise = await firstRise(page);
+    const rise = await stripRise(page);
     await page.getByTestId('live-watch').click();
     await expect
       .poll(async () => {

@@ -181,6 +181,8 @@ export function PassList({ onOpenPass, selectedPassId = null, onlyTonight = fals
   }, [listedAll, onlyTonight, now, selectedPassId]);
   const shown = listed.shown;
   const faint = useMemo(() => faintIds(listed), [listed]);
+  // D-1374: the switch counts what it hides, the same number in both states (FR-FAINT-2), the shown next-event pass too.
+  const faintCount = listed.faint.length;
   const hidden = listed.showFaint ? null : faint;
   /**
    * Which nights the reader has opened or closed. Only the ones actually
@@ -276,16 +278,16 @@ export function PassList({ onOpenPass, selectedPassId = null, onlyTonight = fals
             </div>
           ) : (
             <p role="status" aria-live="polite" aria-busy={busy} className={styles.status}>
-              {statusText(observer, elements, onlyTonight ? { ...passes, spanHours: SPAN_HOURS } : passes, shown.length, t, faint.size)}
+              {statusText(observer, elements, onlyTonight ? { ...passes, spanHours: SPAN_HOURS } : passes, shown.length, t, faintCount)}
             </p>
           )}
-          {showList && faint.size > 0 && <span className={styles.lineBreak} data-line-break="" aria-hidden="true" />}
-          {showList && faint.size > 0 && (
+          {showList && faintCount > 0 && <span className={styles.lineBreak} data-line-break="" aria-hidden="true" />}
+          {showList && faintCount > 0 && (
             <div className={styles.sortSide} data-side="" data-testid="faint-side">
               <span className={styles.separator} aria-hidden="true">
                 {' · '}
               </span>
-              <FaintToggle count={faint.size} />
+              <FaintToggle count={faintCount} />
             </div>
           )}
           {showList && <span className={styles.lineBreak} data-line-break="" aria-hidden="true" />}

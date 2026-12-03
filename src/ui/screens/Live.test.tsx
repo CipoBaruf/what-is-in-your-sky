@@ -40,6 +40,12 @@ import { LIVE_WINDOW_MS, livePasses } from '../../lib/livePasses';
 import { TONIGHT_LEAD_MS } from '../../lib/tonightJump';
 import { LivePage, TICK_MS } from './Live';
 import { COMPACT_CONDITIONAL, LIVE_ROW_TEST_ID, LIVE_ROWS, rowsFor, WIDE_CORNERS } from './liveRows';
+import { closePlaceRequest, usePlaceRequested } from './home/placeRequest';
+
+/** FR-STRIP-7: whether the place dialog was asked for. */
+function PlaceProbe() {
+  return usePlaceRequested() ? <p data-testid="place-probe" /> : null;
+}
 
 const pass = goldenPassFixture();
 /** R216 (FR-NOW-1, D-1239): the sheet's rows — each group's rows in order, then the footer — and its groups. */
@@ -1079,9 +1085,12 @@ describe('<LivePage>', () => {
     expect(Number(stripe.getAttribute('aria-valuenow'))).toBe(T + 300_000);
     frame(1700); // a dropped frame: the gap is still simulated time
     expect(Number(stripe.getAttribute('aria-valuenow'))).toBe(T + 420_000);
-    // Playing is still scrubbing: the instant is held, at a speed (FR-WATCH-1).
-    expect(screen.getByTestId('live-state-word')).toHaveTextContent('held');
+    // Playing is still scrubbing (FR-WATCH-1), but `held` means paused: the head shows the offset (FR-REV-14).
+    expect(screen.getByTestId('live-indicator')).toHaveAttribute('data-state', 'held');
+    expect(screen.getByTestId('live-state-word')).not.toHaveTextContent('held');
+    expect(screen.getByTestId('live-state-offset')).toHaveTextContent('+7 min');
     fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(screen.getByTestId('live-state-word')).toHaveTextContent('held');
     expect(Number(stripe.getAttribute('aria-valuenow'))).toBe(T + 420_000);
     // `[ back to live ]`: back to the tick, which keeps moving — and the scrub block goes with the state.
     fireEvent.click(screen.getByRole('button', { name: 'back to live' }));
@@ -1410,7 +1419,8 @@ describe('<LivePage>', () => {
       expect(screen.queryByTestId('live-now')).toBeNull();
       if (shell === 'compact') {
         expect(strip.closest('[data-slot]')).toHaveAttribute('data-slot', 'overlay');
-        expect(screen.getByTestId('strip-text').textContent).toBe('Next  Tiangong · 12:48 UTC · in 3 h 00');
+        expect(screen.getByTestId('strip-lead').textContent).toBe(`${observer.label} · Next`);
+        expect(screen.getByTestId('strip-pass').textContent).toBe('Tiangong · 12:48 UTC · in 3 h 00');
         expect(chip()).toHaveAttribute('data-kind', 'now');
         expect(shownAt()).toBe(T);
       } else {
@@ -1508,7 +1518,7 @@ describe('<LivePage>', () => {
       withSky([over, beyond]);
       open();
       expect(screen.getByTestId('live-strip')).toHaveAttribute('data-kind', 'none');
-      if (shell === 'compact') expect(screen.getByTestId('strip-text')).toHaveTextContent(/^No visible pass in the next 24 h$/);
+      if (shell === 'compact') expect(screen.getByTestId('strip-pass')).toHaveTextContent(/^No visible pass in the next 24 h$/);
       expect(screen.queryByTestId('live-watch')).toBeNull();
     });
 
@@ -1520,7 +1530,25 @@ describe('<LivePage>', () => {
       });
       media = stubMatchMedia(390, 844);
       open();
-      expect(screen.getByTestId('strip-text').textContent?.startsWith('[example] Salta · Next  Tiangong')).toBe(true);
+      expect(screen.getByTestId('strip-lead').textContent).toBe('[example] Salta · Next');
+      expect(screen.getByTestId('strip-pass').textContent?.startsWith('Tiangong')).toBe(true);
+    });
+
+    it('FR-STRIP-7, US-67 AC5: the example’s city opens the place dialog', () => {
+      withSky([later, tomorrow]);
+      act(() => {
+        const example: Observer = { ...observer, label: 'Salta', source: 'example' };
+        appStore.setState({ observer: example, passes: { ...appStore.getState().passes, observer: example } });
+      });
+      media = stubMatchMedia(390, 844);
+      open();
+      render(<PlaceProbe />);
+      expect(screen.queryByTestId('place-probe')).toBeNull();
+      fireEvent.click(screen.getByTestId('strip-place'));
+      expect(screen.getByTestId('place-probe')).toBeInTheDocument();
+      act(() => {
+        closePlaceRequest();
+      });
     });
 
     it('sends watch once per visit, however often it is pressed (D-1242)', () => {

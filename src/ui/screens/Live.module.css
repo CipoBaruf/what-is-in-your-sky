@@ -60,6 +60,9 @@
    layout's own gaps are its slots' (`SkyViewLayout.module.css`). */
 .page[data-compact='true'] {
   --live-row-gap: calc(var(--row) / 6);
+  /* R229 (D-1323): the strip is two rows now, so what stands over it — the hint, `[ follow ]` and `[ controls ]` —
+     is a row higher than D-1268 put it. */
+  --live-over-strip: calc(var(--tap) + var(--row));
   /* `--chart-floor-on` (D-233) → R144 (FR-TONIGHT-9): the frame's own square floor is off again. The square is the
      layout's rule now (`SkyViewLayout.module.css`, capped at the room the rows leave), and a floor inside the frame
      would spill the drawing over the track and the taps on a short phone rather than let the box give. */
@@ -103,7 +106,7 @@
 .hintArea {
   position: absolute;
   inset-inline-start: var(--space-3);
-  inset-block-end: var(--tap);
+  inset-block-end: var(--live-over-strip, var(--tap));
   display: flex;
   align-items: center;
   box-sizing: border-box;
@@ -114,7 +117,7 @@
 
 .hintArea[data-beside='false'] {
   /* R157: the row's controls are `--tap` tall (`.target`'s box), so the row above starts there and not at `--target`. */
-  inset-block-end: calc(2 * var(--tap));
+  inset-block-end: calc(var(--live-over-strip, var(--tap)) + var(--tap));
 }
 
 .hintArea > p {
@@ -130,7 +133,7 @@
   --screen-overlay: color-mix(in srgb, var(--bg-raised) var(--screen-overlay-alpha), transparent);
   position: absolute;
   inset-inline-end: var(--space-3);
-  inset-block-end: var(--tap);
+  inset-block-end: var(--live-over-strip, var(--tap));
   display: flex;
   align-items: center;
   gap: 0 var(--cell);

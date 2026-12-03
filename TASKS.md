@@ -64,7 +64,7 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Out of scope:** `Field`'s `box` look (R231); the gaps between groups (R239).
   - **Done when:** `npm run check` green; `focus.spec.ts` and `rhythm.spec.ts` green on the new cases; the primitives' tests cover the disabled and focus forms; `contrast.ts` green in both themes.
 
-- [ ] **R229 — The strip in two rows, the name whole, the list's passes, the city link**
+- [x] **R229 — The strip in two rows, the name whole, the list's passes, the city link** (row 1 names a set place; the capture is shot paused: D-1335, D-1336)
   - **Lane:** live
   - **Tier:** standard
   - **Turns:** 400

@@ -76,6 +76,18 @@ Phase file of PLAN.md (FR-SDD-3); ids resolve through `docs/sdd/ids.md`.
 - **D-1334 — Only a card that is a control loses its frame.** *(R228; FR-REV-17.)*
   FR-REV-17 names `emphasis`'s `--edge` frame and the accent on hover; a `button` or `a` card now draws no frame and takes `--hover-ground` under the pointer. A card that is no control (the next event's `section`, the place group) keeps its `--rule` frame: a divider, not a control's edge.
   `ZoomKeys`' disabled face is dashed on its own edges; its end edge is the next key's start edge and stays solid.
+- **D-1335 — Row 1 names the place, and row 2 gives by whole parts.** *(R229)*
+  (FR-STRIP-1 as amended, FR-STRIP-7, D-1323.) With a place set, row 1 is the place's name and the lead (`Neuquén · Next`), the name plain text; while the example is the observer it is the `[example] <city>` link. Row 2 wraps into a hidden second line, so the rise time is read whole or not at all, never `20:2…`.
+  The parts give in this order (`data-give`): the countdown or the look, with an ellipsis; the time, whole; the lead; the place's name. The tag, the example's city link and the pass's name never give; the name is clamped at `STRIP_NAME_MAX_CH` instead.
+- **D-1336 — `live-strip-watch` is shot paused, at 390 alone.** *(R229)*
+  (US-67 AC3, FR-CAP-1.) A playing frame never settles, so the capture presses `▶ watch` under reduced motion, where it lands paused at the watch's start (D-1268): the strip's two rows with `● back to live` in `▶ watch`'s place. A desk's strip is the rail's head, which `live-tonight` at 1280 already shows; the e2e spec, not the capture, proves the strip while playing.
+- **D-1374 — With the faint passes hidden, the next-event block picks among the bright ones.** *(R229, the review's finding on `nextPassStrip.ts`; owner's call, 2026-12-03.)*
+  (FR-FAINT-1 as amended, FR-REV-4, D-1323.) FR-FAINT-1 exempted the pass the next-event block names, while FR-REV-4 has the strip skip faint passes, so at the DAWN seed in Neuquén the list led with the faint `Titan 4B R/B` (+4.5) and the strip named `SL-16 R/B (Cosmos 2369)`.
+  This supersedes the next-event exemption while the faint passes are hidden: the block chooses its pass from the passes not faint by their own figures, the ISS and the open pass still never faint (`lib/faint.ts`'s `nextEventCandidates`).
+  So the satellites list, the block, the strip and the desk rail's head all name SL-16. Faint passes shown, nothing changes: the block names the first pass and its card is not tagged.
+  No cycle: the candidates are read off the figures and the two remaining exemptions, never off the next event.
+  `useListedPasses`' `faint` is then the passes the switch hides in both states, so FR-FAINT-2's one number holds (`show 5 faint` / `hide 5 faint` on the stored run); `faintIds` leaves the shown next-event pass untagged.
+  `Live.tsx`'s highlighted pass (the window's facing and the landmark line's) still reads every pass: moved to the candidates, the window's `Reset view` and its opening camera part on a pass with no legend key (`window-zoom.spec.ts`), a `chart`-lane follow-up.
 - **D-1347 — The one form has no row for a hidden object.** *(R233; FR-REV-2, D-1326.)*
   `upNowRows` already left FR-LIVE-6's hidden objects out of wide's `Up now` (R217: not a visible satellite); with the compact branch gone, the compact sheet and the pass sheet lose their `Envisat · in shadow` rows too. The drawing keeps the dimmed marker and its key; the reason's words now live nowhere, a follow-up for R237 or a spec change.
 - **D-1348 — `SkyChart`'s `moonPhase` and `legendUpOnly` go, and `Live.tsx` with them.** *(R233; D-1326.)*

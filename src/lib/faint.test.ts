@@ -7,7 +7,8 @@
 import { describe, expect, it } from 'vitest';
 import run from '../../tests/fixtures/stored-run-neuquen.json';
 import type { Pass } from '../model';
-import { FAINT_MAG, FAINT_MAG_MOON, faintLimit, isFaint, splitFaint, type FaintExemptions } from './faint';
+import { FAINT_MAG, FAINT_MAG_MOON, faintLimit, isFaint, nextEventCandidates, splitFaint, type FaintExemptions } from './faint';
+import { isNoEvent, nextEvent } from './nextEvent';
 
 const ISS = 25544;
 const passes = run.passes as unknown as Pass[];
@@ -78,5 +79,46 @@ describe('isFaint (FR-FAINT-1)', () => {
     const rocket = byId('26474-1789203849375');
     expect(isFaint(rocket, { ...none, openId: rocket.id })).toBe(false);
     expect(splitFaint(passes, { ...none, openId: rocket.id }).faint).toHaveLength(4);
+  });
+});
+
+describe('nextEventCandidates (D-1374)', () => {
+  const isIss = (id: number): boolean => id === ISS;
+  const T = 1_800_000_000_000;
+  const shaped = (pass: Pass, id: string, startMs: number, peakMagnitude: number, noradId = pass.noradId): Pass => ({
+    ...pass,
+    id,
+    noradId,
+    peakMagnitude,
+    moonGlare: { glare: false, separationDeg: 90 },
+    start: { ...pass.start, t: startMs },
+    peak: { ...pass.peak, t: startMs + 120_000 },
+    end: { ...pass.end, t: startMs + 240_000 },
+  });
+  const template = passes[0] as Pass;
+  const faintFirst = shaped(template, 'faint', T + 600_000, 4.5, 1);
+  const brightSecond = shaped(template, 'bright', T + 3_600_000, 2, 2);
+  const run2 = [faintFirst, brightSecond];
+  const named = (candidates: readonly Pass[]): string | null => {
+    const next = nextEvent(candidates, T);
+    return isNoEvent(next) ? null : next.pass.id;
+  };
+
+  it('hidden: a faint next pass gives way to the bright one', () => {
+    expect(named(nextEventCandidates(run2, { showFaint: false, isIss, openId: null }))).toBe('bright');
+  });
+
+  it('shown: the faint next pass is the next event, as FR-FAINT-1 has it', () => {
+    expect(named(nextEventCandidates(run2, { showFaint: true, isIss, openId: null }))).toBe('faint');
+  });
+
+  it('hidden: the ISS and the open pass stay candidates whatever their figures', () => {
+    expect(named(nextEventCandidates([shaped(faintFirst, 'iss', T + 600_000, 4.5, ISS), brightSecond], { showFaint: false, isIss, openId: null }))).toBe('iss');
+    expect(named(nextEventCandidates(run2, { showFaint: false, isIss, openId: 'faint' }))).toBe('faint');
+  });
+
+  it('returns the same array when nothing is faint', () => {
+    const bright = [brightSecond];
+    expect(nextEventCandidates(bright, { showFaint: false, isIss, openId: null })).toBe(bright);
   });
 });

@@ -104,7 +104,8 @@ describe('the v1 capture set', () => {
     // size, the phone upright, on the live page and the stars page — a desk has no sensor to follow.
     // R161 (FR-PHONE-16, D-993): and the whole sky's outline while following, at the same one size.
     // R222 (FR-LAND-3): the stars page's two left with the page.
-    const FOLLOWING = new Set(['live-following']);
+    // R229 (US-67 AC3, D-1323): and the strip playing, the phone upright — a desk's strip is the rail's head.
+    const FOLLOWING = new Set(['live-following', 'live-strip-watch']);
     // R171 (FR-GLOBE-18, D-1042): the whole sky keeps its 390 alone — its wide file left for the globe.
     // R222: `stars-whole` left with the stars page.
     const UPRIGHT_ONLY = new Set<string>([]);
@@ -220,7 +221,8 @@ describe('the v1 capture set', () => {
     // for `stars-sheet` and `stars-zoom`, − 4 `first-stars`.
     // R227 (FR-LAND-4, FR-NOW-3, D-1245): + 2 `first-live` at 1024, + 2 `first-sheet` (390), + 4 `live-tonight` at 1280.
     // R231 (FR-OPEN-5 as amended, FR-REV-18, FR-REV-3): + 8 each for `place-dialog`, `place-suggest` and `settings-example` (390, 1280).
-    expect(captureSet()).toHaveLength(312);
+    // R229 (FR-STRIP-1 as amended, D-1323): + 4 `live-strip-watch` (390).
+    expect(captureSet()).toHaveLength(316);
   });
 
   it("FR-WIDE-12: the eight v2.14 desk screens at 1280 in the set's themes and languages, and polar a phone's", () => {
