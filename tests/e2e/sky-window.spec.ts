@@ -193,7 +193,7 @@ test.describe('the sky window on a desk (wide, no sensor)', () => {
     const figure = await openDetail(page, 'es');
     await expect(figure).toHaveAttribute('data-view', 'window');
     await expect(figure.locator('[data-look-az]')).toHaveAttribute('data-state', 'hand');
-    await expect(guide(page).getByRole('group', { name: 'Mirando' }).getByRole('button')).toHaveText(['pico', 'N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW', 'arriba']);
+    await expect(guide(page).getByRole('group', { name: 'Mirando' }).getByRole('button')).toHaveText(['pico', 'N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO', 'arriba']); // R238: west is O in Spanish
     await expect(guide(page).getByTestId('window-readout')).toContainText('Hacia el');
     await boxSettled(page, figure.getByTestId('chart-box'));
     await figure.getByTestId('chart-box').evaluate((el) => { el.scrollIntoView({ block: 'end' }); });
@@ -370,7 +370,7 @@ test.describe('the landmark and the facing key (R127)', () => {
       // FR-SKY-13: the picker ends with the pass's key, after `up` — one capital, the legend's (the arc itself is not drawn yet five minutes out).
       // R186 (FR-WIDE-1) → R216 (FR-NOW-1): the picker is the rail's `View` group's.
       const picker = page.getByTestId('live-facing-group').getByRole('group', { name: locale === 'es' ? 'Mirando' : 'Facing' });
-      const points = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW', locale === 'es' ? 'arriba' : 'up'];
+      const points = [...(locale === 'es' ? ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO', 'arriba'] : ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW', 'up'])]; // R238
       await expect(picker.getByRole('button')).toHaveText([...points, /^[A-Z]$/]);
       const key = (await picker.getByRole('button').last().textContent()) ?? '';
       const keyOption = picker.locator(`[data-option="pass:${passId}"]`);
