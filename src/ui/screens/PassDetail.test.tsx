@@ -396,7 +396,8 @@ describe('<PassDetail> (US-6, FR-X-5)', () => {
     // R164 (FR-CLEAN-5): on compact the row is the sheet's.
     const row = toggle.closest('[data-testid="pass-view-row"]') as HTMLElement;
     expect(row).not.toBeNull();
-    expect(row.lastElementChild).toBe(toggle);
+    // R234 (FR-REV-7): `stars` is the row's second line, after the views and share.
+    expect(row.lastElementChild?.contains(toggle)).toBe(true);
     const control = within(row).getByRole('group', { name: en.chart.viewGroup });
     expect(within(control).getAllByRole('button').map((b) => b.textContent)).toEqual(['Window', 'Polar', 'Dome']);
     // R136 (FR-FLOW-14, D-876): nothing saved, so the phone opens on the window.
