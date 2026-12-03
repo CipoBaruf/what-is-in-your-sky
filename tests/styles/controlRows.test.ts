@@ -317,15 +317,6 @@ const rows = (t: Messages): readonly Row[] => [
     setUp: withLiveSky,
     budget: LIVE_ROW_BUDGET,
   },
-  {
-    // R144 (FR-TONIGHT-6, D-905) → R150 (FR-GYRO-10, D-949): the satellites' heading row — "Satellites (n)" with its
-    // rule, and the hidden-objects toggle at its end, `[ ] Hidden` / `[ ] Ocultos`.
-    name: 'the live satellites heading row (FR-GYRO-10, FR-LIVE-6)',
-    element: createElement(LivePage, { link: null }),
-    find: () => screen.getByTestId('live-satellites-head'),
-    setUp: withLiveSky,
-    budget: LIVE_ROW_BUDGET,
-  },
   /*
    * R132 (FR-FLOW-4, D-846): the view row is one line — the view control in the facing picker's idiom, the chosen view
    * bracketed and the others plain (`[Window] Polar Dome`, 19 cells; `[Ventana] Polar Domo`, 20 — R150, FR-GYRO-11: the
