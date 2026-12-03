@@ -1335,7 +1335,7 @@ describe('<LivePage>', () => {
    * readout as a button that opens the picker under it on the window and the polar chart, and the readout alone on the
    * dome; a pick closes it, a second tap closes it, and `[ hold up to the sky ]` beside the points leaves it open.
    */
-  it.each(['polar', 'window', 'dome'] as const)('holds the sheet’s rows in FR-FULL-4’s order on the %s, the facing row with its picker where the view has one', async (view) => {
+  it.each(['polar', 'window', 'dome'] as const)('holds the sheet’s rows in FR-FULL-4’s order on the %s, the facing row with its picker where the view has one, FR-REV-11: named for it', async (view) => {
     withSky();
     act(() => {
       appStore.getState().setChartView(view);
