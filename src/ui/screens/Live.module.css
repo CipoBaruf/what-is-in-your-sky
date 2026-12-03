@@ -78,6 +78,14 @@
 .fullHeader {
   grid-area: top;
   min-width: 0;
+  /* The tabs' 44 px targets (D-851) hang a few px under the row: they stay the header's over the box's top edge. */
+  position: relative;
+  z-index: var(--z-raised);
+}
+
+/* The header stands where `#pass` draws it, at the viewport's top: no page padding over it. */
+.page[data-form='full'] {
+  padding-block-start: 0;
 }
 
 .page[data-form='full'] [data-sky-full] {
