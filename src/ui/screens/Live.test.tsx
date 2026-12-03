@@ -357,9 +357,10 @@ describe('<LivePage>', () => {
     expect(context.textContent).toMatch(/ · peaks [NESW]{1,3} \d+:\d\d$/);
     expect(screen.queryByTestId('status-strip')).toBeNull();
     expect(screen.queryByTestId('live-time')).toBeNull();
-    // FR-MOON-3 as amended: the Moon's phase and illumination are the list panel's Moon line.
+    // FR-MOON-3 as amended: the Moon's phase and illumination are the list panel's Moon line; R237 (FR-REV-2): and the
+    // `Moon` row of `Up now` in the sheet, as on the rail.
     const expected = skyBodiesAt(T, observer);
-    expect(screen.queryByTestId('live-moon')).toBeNull();
+    expect(within(screen.getByTestId('live-satellites')).getByTestId('live-moon')).toBeInTheDocument();
     // R132 (D-842): the legend is the layout's `list` slot, outside the figure. The bodies arrive with the astronomy chunk.
     await act(async () => {
       await Promise.resolve();
@@ -640,47 +641,37 @@ describe('<LivePage>', () => {
   });
 
   /**
-   * R71 (FR-LEG-7, FR-LEG-8; D-388) → R150 (FR-GYRO-10, D-949, D-951): on compact the list stands open at the sheet's
-   * end under "Satellites (n)", with no control to open it. `n` is the rows `lib/legend.ts` derives — the drawn
-   * passes — and not the panel's lines: on an empty sky the heading reads `Satellites (0)` while the list still
-   * carries a line, which is the number OQ-26 says it must not get wrong.
+   * R71 (FR-LEG-7, FR-LEG-8; D-388) → R237 (FR-REV-2, D-1326): on compact the sheet's satellites group is the rail's
+   * `Up now` — headed `Up now` / `Arriba ahora`, the list open with no control, the Sun's and the Moon's rows, then
+   * `Clouds` and `Moon` (FR-NOW-3). With nothing up its first line is `No satellite up` (FR-NOW-2).
    */
   it.each([
     ['en', en],
     ['es', es],
-  ] as const)('heads the open list “Satellites (n)” in %s, counting the drawn passes, not the panel’s lines (FR-GYRO-10, D-388)', (locale, m) => {
+  ] as const)('FR-REV-2: the sheet’s satellites group is the rail’s Up now in %s', (locale, m) => {
     withSky();
     render(
       <I18nProvider locale={locale}>
         <LivePage link={null} />
       </I18nProvider>,
     );
-    const word = locale === 'en' ? 'Satellites' : 'Satélites';
     expect(screen.queryByTestId('live-legend-toggle')).toBeNull();
     const satellites = screen.getByTestId('live-satellites');
     const heading = within(satellites).getByRole('heading', { level: 2 });
-    expect(heading).toHaveTextContent(`${word} (1)`);
-    expect(satellites).toHaveAccessibleName(`${word} (1)`);
-    // The heading's row: the heading alone; R216 (FR-NOW-1) moved the hidden toggle to `Layers`.
-    const head = screen.getByTestId('live-satellites-head');
-    expect([...head.children].map((el) => el.getAttribute('data-testid') ?? el.tagName.toLowerCase())).toEqual(['h2']);
+    expect(heading).toHaveTextContent(m.live.upNowHeading);
+    expect(satellites).toHaveAccessibleName(m.live.upNowHeading);
     expect(within(screen.getByTestId('live-layers')).getByTestId('live-hidden-toggle')).toHaveAccessibleName(m.live.hiddenToggle);
-    expect([...satellites.children].map((el) => el.getAttribute('data-testid') ?? el.getAttribute('data-chart-slot'))).toEqual(['live-satellites-head', 'list']);
+    expect([...satellites.children].map((el) => el.getAttribute('data-testid') ?? el.getAttribute('data-chart-slot') ?? el.tagName.toLowerCase())).toEqual(['h2', 'list', 'live-sky-rows']);
+    expect(within(satellites).getByTestId('live-cloud')).toHaveTextContent(m.live.cloudLabel);
+    expect(within(satellites).getByTestId('live-moon')).toHaveTextContent(m.live.moonLabel);
     // Open with no tap, and listing exactly the passes the drawing draws.
     const panel = screen.getByTestId('chart-legend-slot');
     expect(satellites).toContainElement(panel);
     expect(panel.querySelectorAll('[data-pass-id]')).toHaveLength(1);
-    // Five passes up at once: the heading counts them all.
-    act(() => {
-      appStore.setState({ passes: { ...IDLE_PASSES, jobId: 'job-2', status: 'done', observer, passes: [pass, ...[1, 2, 3, 4].map((n) => shifted(`twin-${String(n)}`, `Twin ${String(n)}`, n * 1000))], hasDarkness: true } });
-    });
-    expect(heading).toHaveTextContent(`${word} (5)`);
-    expect(screen.getByTestId('chart-legend-slot').querySelectorAll('[data-pass-id]')).toHaveLength(5);
-    // An empty sky: `(0)`, and the list says so in its first line (FR-NOW-2, D-1326) rather than standing blank.
+    // An empty sky: the list says so in its first line (FR-NOW-2, D-1326) rather than standing blank.
     act(() => {
       appStore.setState({ passes: { ...IDLE_PASSES, jobId: 'job-3', status: 'done', observer, passes: [], hasDarkness: true } });
     });
-    expect(heading).toHaveTextContent(`${word} (0)`);
     expect(screen.getByTestId('legend-up-none')).toHaveTextContent(m.chart.legend.upNone);
     expect(screen.getByTestId('chart-legend-slot').querySelectorAll('[data-pass-id]')).toHaveLength(0);
   });
@@ -781,7 +772,7 @@ describe('<LivePage>', () => {
     expect(screen.queryByTestId('step-controls')).toBeNull();
     expect(screen.queryByTestId('time-readout')).toBeNull();
     // R150 (FR-GYRO-10): the satellites are always on the page, the sheet's last group; R216 (FR-NOW-1): after `Layers`.
-    expect([...screen.getByTestId('live-satellites').children].map((el) => el.getAttribute('data-testid') ?? el.getAttribute('data-chart-slot'))).toEqual(['live-satellites-head', 'list']);
+    expect([...screen.getByTestId('live-satellites').children].map((el) => el.getAttribute('data-testid') ?? el.getAttribute('data-chart-slot') ?? el.tagName.toLowerCase())).toEqual(['h2', 'list', 'live-sky-rows']);
     expect(screen.getByTestId('live-satellites').closest('[data-group]')?.previousElementSibling).toBe(screen.getByTestId('live-layers').closest('[data-group]'));
     const toggle = within(screen.getByTestId('live-layers')).getByTestId('live-hidden-toggle');
     expect(toggle).toHaveAccessibleName('Hidden objects');
@@ -1344,9 +1335,9 @@ describe('<LivePage>', () => {
     render(<LivePage link={null} />);
     fireEvent.click(screen.getByTestId('live-controls'));
     const body = screen.getByTestId('sheet-body');
-    // R150 (FR-GYRO-10, D-949): the satellites last, open, under their heading.
+    // R150 (FR-GYRO-10, D-949) → R237 (FR-REV-2): the satellites open under the rail's `Up now` heading.
     expect(sheetRows(body)).toEqual(['live-context', 'live-view-row', 'live-facing', 'live-timeline', 'live-layers', 'live-satellites', 'live-up-from', 'app-footer']);
-    expect(within(screen.getByTestId('live-satellites')).getByRole('heading', { name: 'Satellites (1)' })).toBeInTheDocument();
+    expect(within(screen.getByTestId('live-satellites')).getByRole('heading', { name: 'Up now' })).toBeInTheDocument();
     expect(within(screen.getByTestId('live-satellites')).getByTestId('chart-legend-slot')).toBeInTheDocument();
     // R150 (FR-GYRO-11, D-950): the window first in the view row.
     expect(

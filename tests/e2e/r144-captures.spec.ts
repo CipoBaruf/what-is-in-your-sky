@@ -84,7 +84,7 @@ test('390 × 844, en: the list open, the hidden toggle in its head', async ({ pa
   // R153 (FR-GYRO-10): the list is the sheet's open satellites now, with no `[ list (n) ]` to press (R150).
   await openSheet(page);
   await page.getByTestId('live-satellites').scrollIntoViewIfNeeded();
-  await expect(page.getByTestId('live-satellites-head')).toBeVisible();
+  await expect(page.getByTestId('live-satellites').getByRole('heading', { level: 2 })).toBeVisible();
   await page.clock.runFor(300);
   await page.screenshot({ path: `${CAPTURE_DIR}/r144-live-390-list-dark-en.png` });
 });

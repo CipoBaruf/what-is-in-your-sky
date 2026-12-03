@@ -17,8 +17,8 @@
  * same list before and after the instant leaves real time, none lies over
  * another inside the sheet, the box is the viewport in both (the floors of
  * v2.7 are `live-full.spec.ts`'s edges now), and the page never scrolls, in
- * both languages. The list panel is two tap rows inside the sheet, open, under
- * "Satellites (n)" with the hidden-objects toggle at its end; the readout's tap opens the facing picker
+ * both languages. The list panel is open inside the sheet under `Up now` (R237,
+ * FR-REV-2), the hidden-objects toggle in `Layers`; the readout's tap opens the facing picker
  * under it in the sheet; none of it moves the box.
  *
  * `hasTouch`, because the rows were measured on a phone.
@@ -153,10 +153,10 @@ test.describe('the compact live page: one inventory, the box the viewport (FR-TO
     /**
      * R71 (FR-LEG-7, FR-LEG-8, FR-COMP-5 as amended v1.4; V14-5): F-62, closed by measurement — R148 (FR-FULL-4,
      * FR-FULL-6) and R150 (FR-GYRO-10, D-949): the list panel stands open at the sheet's end, under the actions,
-     * exactly two rows of `--tap` whatever it holds, under "Satellites (n)" with the hidden-objects toggle at its end
-     * (D-905); the box does not move and the page does not scroll.
+     * under its heading — R237 (FR-REV-2, D-1326): the rail's `Up now`, the hidden-objects toggle in `Layers` (FR-NOW-1);
+     * the box does not move and the page does not scroll.
      */
-    test(`the satellites are two tap rows under their heading with the hidden toggle at its end, last in the sheet at 390 × ${String(height)}, and nothing resizes the box`, async ({ page }) => {
+    test(`the satellites are open under their heading, the hidden toggle in Layers, last in the sheet at 390 × ${String(height)}, and nothing resizes the box`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height });
       await homeAt(page, T);
       await page.getByTestId('live-link').click();
@@ -167,11 +167,12 @@ test.describe('the compact live page: one inventory, the box the viewport (FR-TO
       await openSheet(page);
 
       await expect(page.getByTestId('live-legend-toggle')).toHaveCount(0);
-      await expect(page.getByTestId('live-satellites').getByRole('heading', { level: 2 })).toHaveText(/^Satellites \(\d+\)$/);
+      const heading = page.getByTestId('live-satellites').getByRole('heading', { level: 2 });
+      await expect(heading).toHaveText('Up now');
       // The sheet's body scrolls to the panel where the rows are taller than the sheet (the short phone).
       await page.getByTestId('chart-legend-slot').scrollIntoViewIfNeeded();
       const panel = await page.getByTestId('chart-legend-slot').boundingBox();
-      const head = await page.getByTestId('live-satellites-head').boundingBox();
+      const head = await heading.boundingBox();
       if (!panel || !head) throw new Error('the panel is not laid out');
       // R216 (FR-CTRL-10, D-1239): R71's two-row panel is gone — the panel holds its rows and does not scroll inside the sheet.
       expect(await page.getByTestId('chart-legend-slot').evaluate((el) => el.scrollHeight <= el.clientHeight + 1), 'the panel scrolls inside the sheet').toBe(true);
@@ -180,7 +181,7 @@ test.describe('the compact live page: one inventory, the box the viewport (FR-TO
       expect(head.y + head.height).toBeLessThanOrEqual(panel.y + 0.5);
       const toggle = page.getByTestId('live-layers').getByRole('button', { name: 'Hidden objects' });
       await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-      await expect(page.getByTestId('live-satellites-head').getByRole('button', { name: 'Hidden objects' })).toHaveCount(0);
+      await expect(page.getByTestId('live-satellites').getByRole('button', { name: 'Hidden objects' })).toHaveCount(0);
       // The panel and its head are inside the sheet, under `Layers`; the page still does not scroll; the box is the same.
       const layers = await page.getByTestId('live-layers').boundingBox();
       expect(head.y).toBeGreaterThanOrEqual((layers?.y ?? 0) + (layers?.height ?? 0) - 1);

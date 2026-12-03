@@ -250,32 +250,6 @@
   min-width: 0;
 }
 
-/* R150 (FR-GYRO-10, D-949): the satellites at the sheet's end, always open — "Satellites (n)" with the
-   hidden-objects toggle at its right end (D-905's place), one tap row, over the list. */
-.satellites {
-  display: grid;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-/* The heading takes the row and its rule gives; the toggle keeps its cells. */
-.satellitesHead {
-  display: flex;
-  align-items: center;
-  gap: var(--cell);
-  min-height: var(--tap);
-  min-width: 0;
-}
-
-.satellitesHead > h2 {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.satellitesHead > :not(h2) {
-  flex: none;
-}
-
 /* R144 (FR-TONIGHT-3, FR-TONIGHT-4): the timeline slot — the track with its label row, then the taps, a row apart
    (one control group, FR-FLOW-10); each is a marked block for `rhythm.spec.ts`. */
 .timeline {

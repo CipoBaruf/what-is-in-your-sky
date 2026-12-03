@@ -482,7 +482,6 @@
 | FR-GYRO-7 | `src/ui/components/sky/ControlsSheet.test.tsx`, `tests/e2e/live-full.spec.ts` |
 | FR-GYRO-8 | `src/lib/layout.test.ts`, `src/ui/components/sky/ControlsSheet.test.tsx`, `tests/e2e/live-full.spec.ts` |
 | FR-GYRO-9 | `src/ui/components/sky/FollowToggle.test.tsx` |
-| FR-GYRO-10 | `src/ui/screens/Live.test.tsx` |
 | FR-HOME-1 | `tests/styles/controlRows.test.ts` |
 | FR-HOME-3 | `tests/styles/breakpoint.test.ts` |
 | FR-HOME-4 | `tests/styles/breakpoint.test.ts` |
@@ -608,7 +607,7 @@
 | FR-PUB-15 | `tests/docs/readme.test.ts` |
 | FR-PUB-16 | `tests/docs/public.test.ts` |
 | FR-REV-1 | `tests/e2e/live-compact.spec.ts`, `tests/styles/controlRows.test.ts` |
-| FR-REV-2 | `src/lib/legend.test.ts`, `src/ui/components/guide/skychart/Legend.test.tsx`, `src/ui/components/guide/skychart/SkyChart.contract.test.tsx`, `src/ui/components/guide/skychart/SkyChart.test.tsx` |
+| FR-REV-2 | `src/lib/legend.test.ts`, `src/ui/components/guide/skychart/Legend.test.tsx`, `src/ui/components/guide/skychart/SkyChart.contract.test.tsx`, `src/ui/components/guide/skychart/SkyChart.test.tsx`, `src/ui/screens/Live.test.tsx`, `tests/e2e/live-rail.spec.ts` |
 | FR-REV-3 | `tests/e2e/rhythm.spec.ts` |
 | FR-REV-4 | `src/lib/nextPassStrip.test.ts`, `tests/e2e/live-strip.spec.ts` |
 | FR-REV-5 | `src/ui/components/passes/PassCard.test.tsx` |

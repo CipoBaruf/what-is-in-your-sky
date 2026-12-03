@@ -176,7 +176,9 @@ test.describe('the live page on a portrait phone', () => {
     await page.getByTestId('chart-legend-slot').scrollIntoViewIfNeeded();
     // The list's panel (R216, FR-CTRL-10: uncapped, `live-compact.spec.ts`).
     const legend = await box(page, 'chart-legend-slot');
-    const listHead = await box(page, 'live-satellites-head');
+    // R237 (FR-REV-2, D-1326): the satellites' heading is `Up now`'s, the group's first child.
+    const listHead = await page.getByTestId('live-satellites').getByRole('heading', { level: 2 }).boundingBox();
+    if (!listHead) throw new Error('the Up now heading is not laid out');
     const layersAtList = await box(page, 'live-layers');
     // FR-FULL-1: the box is the viewport; FR-FULL-2: the head over its top-left.
     expect(Math.round(chart.width)).toBe(PORTRAIT.width);

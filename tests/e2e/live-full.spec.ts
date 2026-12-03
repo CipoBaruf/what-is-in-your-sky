@@ -15,7 +15,7 @@
  *
  * R150 (FR-GYRO-7, FR-GYRO-8, FR-GYRO-10; US-44 AC5, AC6): at 844 × 390 the sheet is the same bottom sheet — its
  * bottom edge on the viewport's, the full width, at most `SHEET_MAX_SHARE` of the height, its body scrolling; the
- * sheet ends with "Satellites (n)", `n` the drawn passes the open list holds, inside the scrolling body; and touch
+ * sheet ends with the satellites under `Up now` (R237, FR-REV-2), inside the scrolling body; and touch
  * drags on the head row: 40 px snaps back, 80 px closes, a short fast flick closes.
  *
  * The seed is `seedStoredRun`'s stored run at Neuquén with the elements refused (FR-OFF-8), so the run is the
@@ -99,14 +99,14 @@ async function box(page: Page, testId: string): Promise<Box> {
 }
 
 /**
- * R150 (FR-GYRO-8): the satellites' heading reads "Satellites (n)" / "Satélites (n)" with `n` the drawn passes, the
- * rows of the open list that carry a pass, and the list stands inside the sheet's body, its last group.
+ * R150 (FR-GYRO-8) → R237 (FR-REV-2, D-1326): the satellites' heading is the rail's, `Up now` / `Arriba ahora`; `n` is
+ * the drawn passes, the rows of the open list that carry a pass, and the list stands inside the sheet's body.
  */
 async function satellitesCounted(page: Page, locale: (typeof LOCALES)[number]): Promise<number> {
   const satellites = page.getByTestId('live-satellites');
   await expect(satellites.getByTestId('chart-legend-slot')).toHaveCount(1);
   const n = await satellites.locator('[data-testid="chart-legend"] [data-pass-id]').count();
-  await expect(satellites.getByRole('heading', { level: 2 })).toHaveText(`${locale === 'en' ? 'Satellites' : 'Satélites'} (${String(n)})`);
+  await expect(satellites.getByRole('heading', { level: 2 })).toHaveText(locale === 'en' ? 'Up now' : 'Arriba ahora');
   await expect(page.getByTestId('sheet-body').getByTestId('live-satellites')).toHaveCount(1);
   return n;
 }
@@ -210,7 +210,7 @@ for (const locale of LOCALES) {
           // FR-FULL-4: the sheet, open with the list open, at or under SHEET_MAX_SHARE of the height; its body scrolls
           // where the rows are taller than that; the page does not scroll; the box is unchanged (FR-FULL-6).
           await openSheet(page);
-          // R150 (FR-GYRO-10): the list is open with no tap, under "Satellites (n)" — the passes drawn at the shown instant.
+          // R150 (FR-GYRO-10) → R237 (FR-REV-2): the list is open with no tap, under `Up now` — the passes drawn at the shown instant.
           const n = await satellitesCounted(page, locale);
           const sheet = await box(page, 'live-sheet');
           expect(sheet.height, `the sheet is ${String(Math.round(sheet.height))} px of ${String(height)}`).toBeLessThanOrEqual(SHEET_MAX_SHARE * height + 1);
@@ -333,8 +333,8 @@ for (const locale of LOCALES) {
       await expect(page.getByTestId('sheet-head')).toBeInViewport({ ratio: 1 });
       // D-1023: the body ends in the footer's row, after the satellites, the last group.
       await expect(page.getByTestId('app-footer')).toBeInViewport();
-      await page.getByTestId('live-satellites-head').scrollIntoViewIfNeeded();
-      await expect(page.getByTestId('live-satellites-head')).toBeInViewport();
+      await page.getByTestId('live-satellites').getByRole('heading', { level: 2 }).scrollIntoViewIfNeeded();
+      await expect(page.getByTestId('live-satellites').getByRole('heading', { level: 2 })).toBeInViewport();
       expect(await scrolls(page)).toBe(false);
       expect(await box(page, 'chart-box')).toEqual(chart);
       test.info().annotations.push({ type: 'bottom sheet', description: `${locale}: ${String(Math.round(sheet.width))} × ${String(Math.round(sheet.height))} at 844 × 390 (${(sheet.height / 390).toFixed(2)} of the height), bottom at ${String(Math.round(sheet.y + sheet.height))}, the heading's count ${String(n)}` });

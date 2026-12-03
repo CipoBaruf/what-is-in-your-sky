@@ -85,6 +85,8 @@ test.describe('at 1280 × 800', () => {
 test.describe('at 390 × 844', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
+  // FR-LAND-3 and FR-NOW-1 as amended v3.0.1 (V301-18): `faint` is in `Layers` only where the globe is drawn, as
+  // FR-GLOBE-10 built it; the phone's window has no deep catalogue, so the sheet has no `[ ] faint`.
   test('FR-LAND-3: each layer toggles in the sheet, with no Turn and no [ ] faint', async ({ page }) => {
     await openLive(page);
     await openSheet(page);

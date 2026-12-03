@@ -45,7 +45,7 @@
  * R216 (FR-NOW-1, FR-CTRL-10; D-1239): the rail reads strip, `View` with `[ Share ]`, `Time`, `Layers`, `Up now` (`Turn` and
  * `Up from` are empty until R222) and is the column's one scroll; the phone's sheet holds the same groups in that order.
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { MIN_EXTENT_RATIO, painted, shorterSide, shorterSideFloor } from './domeInk';
 import { bandUnderBox, domeDrawn, enterScrubbing, NINE_DAYS_ON, openSheet, seedStoredRun, sheetOrder, SPACE_3_PX, stripFilled, stubNetwork } from './liveHelpers';
 
@@ -436,5 +436,59 @@ test.describe('R219: what is up now, as rows (FR-NOW-2, FR-NOW-3, FR-LAND-4)', (
       await domeDrawn(page);
       await expectPlaceFirst(page, 'set');
     });
+  });
+});
+
+/**
+ * R237 (FR-REV-2, D-1326): one `Up now` at both widths — the sheet's satellites group is the rail's, headed
+ * `Arriba ahora`, the legend's one form with the Sun's and the Moon's rows, then `Nubes` and `Luna`; the star count and
+ * the planets line are the first lines of `Sobre <place>`, under its heading. Both widths open the same stored run at
+ * the same fixed instant, so the texts are compared whole.
+ */
+async function oneUpNow(page: Page, upNow: Locator, label: string): Promise<string[]> {
+  const legend = upNow.getByTestId('chart-legend');
+  await expect(legend.locator('[data-body="sun"]'), `${label}: the Sun's row`).toHaveCount(1);
+  await expect(legend.locator('[data-body="moon"]'), `${label}: the Moon's row`).toHaveCount(1);
+  await expect(upNow.getByTestId('live-moon'), `${label}: the Moon's light`).toContainText(/% iluminada|% lit/);
+  expect(await upNow.evaluate((el) => el.firstElementChild?.tagName), `${label}: the heading first`).toBe('H2');
+  const upFrom = page.getByTestId('live-up-from').getByTestId('stars-field');
+  // The count lines straight under the heading, and the list under them.
+  expect(await upFrom.evaluate((el) => [...el.children].slice(0, 2).map((child) => child.getAttribute('data-testid') ?? child.tagName)), `${label}: Up from's order`).toEqual(['H2', 'globe-count']);
+  await upFrom.scrollIntoViewIfNeeded();
+  const heading = await upFrom.getByRole('heading').first().boundingBox();
+  const count = await upFrom.getByTestId('globe-count').boundingBox();
+  if (!heading || !count) throw new Error(`${label}: Up from is not laid out`);
+  expect(count.y, `${label}: the count line under Up from's heading`).toBeGreaterThanOrEqual(heading.y + heading.height - 1);
+  return [
+    ...(await upNow.getByRole('heading').first().evaluate((el) => [(el.textContent ?? '').replace(/\s+/g, ' ').trim()])),
+    ...(await legend.locator(':scope > li').evaluateAll((items) => items.map((li) => (li.textContent ?? '').replace(/\s+/g, ' ').trim()))),
+    ...(await upNow.getByTestId('live-sky-rows').evaluate((el) => [...el.children].map((row) => (row.textContent ?? '').replace(/\s+/g, ' ').trim()))),
+    ...(await upFrom.evaluate((el, n) => [...el.children].slice(0, n).map((child) => (child.textContent ?? '').replace(/\s+/g, ' ').trim()), 2)),
+  ];
+}
+
+test.describe('R237: one Up now at both widths (FR-REV-2, D-1326)', () => {
+  test('FR-REV-2: the rail at 1280 × 800 and the 390 × 844 sheet carry the same Up now and the count under Up from', async ({ browser }) => {
+    const read = async (phone: boolean): Promise<string[]> => {
+      const context = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 800 }, hasTouch: false });
+      const page = await context.newPage();
+      await seedStoredRun(page, { locale: 'es', settled: true });
+      await page.getByTestId('live-link').click();
+      await domeDrawn(page);
+      if (phone) await openSheet(page);
+      const upNow = phone ? page.getByTestId('sheet-body').getByTestId('live-satellites') : page.getByTestId('live-layout').locator('[data-slot="upNow"]').getByTestId('live-group');
+      const lines = await oneUpNow(page, upNow, phone ? 'the sheet' : 'the rail');
+      // The legend's compact form is gone (D-1326): no `Satélites (n)` heading anywhere on the page.
+      await expect(page.getByRole('heading', { name: /^Satélites \(/ })).toHaveCount(0);
+      await context.close();
+      return lines;
+    };
+    const rail = await read(false);
+    const sheet = await read(true);
+    expect(rail[0]).toBe('Arriba ahora');
+    expect(rail.some((line) => line.startsWith('Nubes'))).toBe(true);
+    expect(rail.some((line) => line.startsWith('Luna'))).toBe(true);
+    expect(rail.some((line) => line.startsWith('Sobre '))).toBe(true);
+    expect(sheet, 'the same heading and row texts').toEqual(rail);
   });
 });

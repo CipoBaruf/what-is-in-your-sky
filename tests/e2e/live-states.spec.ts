@@ -178,9 +178,9 @@ for (const [width, height, placement] of COMPACT_SHAPES) {
     await expect(page.getByTestId('live-sheet')).not.toHaveAttribute('data-form');
     // R222 (D-1230): live is a tab, with no Back.
     const OVERLAY = ['live-head', 'live-controls', 'live-strip'] as const;
-    // R150 (FR-GYRO-10): `[ list (n) ]` is gone; the satellites and their heading are the sheet's last group. R216 (FR-NOW-1):
-    // `[ Share ]` is the view row's, the hidden toggle `Layers`'.
-    const SHEET = ['live-context', 'live-view-row', 'live-share', 'live-facing', 'live-track', 'live-taps', 'live-layers', 'live-hidden-toggle', 'live-satellites', 'live-satellites-head'] as const;
+    // R150 (FR-GYRO-10): `[ list (n) ]` is gone. R216 (FR-NOW-1): `[ Share ]` is the view row's, the hidden toggle `Layers`'.
+    // R237 (FR-REV-2, D-1326): the satellites are the rail's `Up now`, ending on `Clouds` and `Moon`.
+    const SHEET = ['live-context', 'live-view-row', 'live-share', 'live-facing', 'live-track', 'live-taps', 'live-layers', 'live-hidden-toggle', 'live-satellites', 'live-sky-rows'] as const;
     const GONE = ['live-back', 'live-top-row', 'live-state-mark', 'live-headline', 'live-indicator', 'live-state-word', 'next-event', 'status-strip', 'overview-row', 'time-stripe', 'step-controls', 'playback-row', 'time-row', 'live-scrub', 'live-legend-toggle', 'stripe-block'] as const;
     const inventory = async (state: string, sheetOpen: boolean): Promise<void> => {
       for (const id of OVERLAY) await expect(page.getByTestId(id), `${state}: ${id} is visible`).toBeVisible();
