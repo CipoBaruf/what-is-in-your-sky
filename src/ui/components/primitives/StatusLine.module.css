@@ -6,14 +6,17 @@
 }
 
 /* R231 (FR-REV-19, D-1373): `under` — after a control in a host whose rows are `--gap-row` apart, the line is pulled
-   up by the control's hit extension on compact, `(--tap − --control-h) / 2`, so it stands `--gap-row` under the drawn
-   box; on wide the control is its drawn box and nothing moves (a `width >=` fold: FR-DS-3 keeps `width <` for the footer). */
-.under {
+   up by the control's hit extension, `(--tap − --control-h) / 2`, so it stands `--gap-row` under the drawn box.
+   `always`: a control under global.css's `--tap` floor at every width (a lone button). `compact`: a control in a
+   `SettingRow`, which draws it at `--control-h` on wide, where there is no extension and nothing moves (a `width >=`
+   fold: FR-DS-3 keeps `width <` for the footer). */
+.under,
+.underCompact {
   margin-block-start: calc(-1 * (var(--tap) - var(--control-h)) / 2);
 }
 
 @media (width >= 964px) {
-  .under {
+  .underCompact {
     margin-block-start: 0;
   }
 }

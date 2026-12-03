@@ -39,15 +39,15 @@ describe.each(THEMES)('<StatusLine> under data-theme=%s', (theme) => {
 });
 
 describe('<StatusLine under> (R231; FR-REV-19, D-1373)', () => {
-  it('FR-REV-19: under a control it is pulled up by the hit extension on compact, and only there', () => {
+  it('FR-REV-19: under a control it is pulled up by the hit extension — always, or on compact alone (a SettingRow\'s control)', () => {
     render(
-      <StatusLine tone="progress" under>
+      <StatusLine tone="progress" under="always">
         Finding your location…
       </StatusLine>,
     );
     expect(screen.getByRole('status').className).toMatch(/under/);
     const css = readFileSync('src/ui/components/primitives/StatusLine.module.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(css).toMatch(/\.under \{\s*margin-block-start: calc\(-1 \* \(var\(--tap\) - var\(--control-h\)\) \/ 2\);\s*\}/);
-    expect(css).toMatch(/@media \(width >= 964px\) \{\s*\.under \{\s*margin-block-start: 0;/);
+    expect(css).toMatch(/\.under,\s*\.underCompact \{\s*margin-block-start: calc\(-1 \* \(var\(--tap\) - var\(--control-h\)\) \/ 2\);\s*\}/);
+    expect(css).toMatch(/@media \(width >= 964px\) \{\s*\.underCompact \{\s*margin-block-start: 0;\s*\}\s*\}/);
   });
 });

@@ -195,7 +195,7 @@ export const PRIMITIVES: readonly PrimitiveEntry[] = [
   entry<StatusLineOwnProps>('StatusLine', 'The one line of feedback under or after a control: progress, an error, success, or an empty list.', ['rest', 'error'], {
     tone: { type: "'progress' | 'failure' | 'ok' | 'empty'", text: 'What it reports: dim progress or emptiness, success in `--ok` (all three `role="status"`), or a failure in `--danger` (`role="alert"`).' },
     children: { type: 'ReactNode', text: 'The sentence.' },
-    under: { type: 'boolean', text: 'Right after a control in a host whose rows are `--gap-row` apart: pulled up by the control’s hit extension on compact, so the line stands `--gap-row` under the drawn box (D-1373).' },
+    under: { type: "'always' | 'compact'", text: 'Right after a control in a host whose rows are `--gap-row` apart: pulled up by the control’s hit extension, so the line stands `--gap-row` under the drawn box (D-1373) — at every width, or on compact alone for a `SettingRow`’s control.' },
     className: PLACEMENT,
   }),
   // R107 (FR-DS-4 item 8; D-725): the layout helpers and the hidden-text block.

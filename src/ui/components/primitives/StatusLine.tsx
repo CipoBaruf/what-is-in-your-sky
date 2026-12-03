@@ -15,8 +15,8 @@ export interface StatusLineOwnProps {
   tone: StatusTone;
   /** The sentence. */
   children: ReactNode;
-  /** In a host whose rows are `--gap-row` apart, right after a control whose hit box is `--tap` tall on compact and its drawn box on wide: pulled up by the hit extension, so the line stands `--gap-row` under the drawn box (D-1373). */
-  under?: boolean;
+  /** In a host whose rows are `--gap-row` apart, right after a control: pulled up by its hit extension, so the line stands `--gap-row` under the drawn box (D-1373) — `always` for a control `--tap` tall at every width, `compact` for one in a `SettingRow`, drawn-box tall on wide. */
+  under?: 'always' | 'compact' | undefined;
   /** Placement only — a grid area, a margin from the space scale (D-704). */
   className?: string | undefined;
 }
@@ -26,9 +26,9 @@ export type StatusLineProps = StatusLineOwnProps & Omit<ComponentPropsWithoutRef
 const DIM = { tone: 'status', ink: 'dim' } as const;
 const LOOK: Record<StatusTone, Pick<LineOwnProps, 'tone' | 'ink'>> = { progress: DIM, empty: DIM, failure: { tone: 'failure', ink: 'tone' }, ok: { tone: 'ok', ink: 'tone' } };
 
-export function StatusLine({ tone, children, under = false, className, ...rest }: StatusLineProps) {
+export function StatusLine({ tone, children, under, className, ...rest }: StatusLineProps) {
   return (
-    <Line {...LOOK[tone]} role={tone === 'failure' ? 'alert' : 'status'} className={[styles.statusLine, under ? styles.under : undefined, className].filter(Boolean).join(' ')} {...rest}>
+    <Line {...LOOK[tone]} role={tone === 'failure' ? 'alert' : 'status'} className={[styles.statusLine, under === 'always' ? styles.under : under === 'compact' ? styles.underCompact : undefined, className].filter(Boolean).join(' ')} {...rest}>
       {children}
     </Line>
   );

@@ -142,7 +142,8 @@ test.describe('from the example to a place (US-61, FR-OPEN-5, FR-LAND-4, D-1238)
       await page.getByTestId('place-change').first().click({ timeout: 60_000 });
       const dialog = page.getByTestId('place-dialog');
       await expect(dialog).toBeVisible();
-      // The dialog's coordinates are open, and a typed pair waits for its continue (D-1275).
+      // R231 (FR-OPEN-5 as amended, V301-21): the coordinates open in place from the disclosure; a typed pair waits for its continue (D-1275).
+      await dialog.getByTestId('coords-disclosure').click();
       await dialog.getByLabel(LABEL.en.coords).fill(PAIR);
       await dialog.getByTestId('place-dialog-continue').click();
       await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('wiys:prefs:v1') ?? '{}') as { observer?: unknown }).observer ?? null), { timeout: 30_000 }).not.toBeNull();

@@ -119,11 +119,11 @@ export function UseMyLocation({ onObserver, env, primary = false, className }: U
       {/* FR-CTRL-17: the status line is mounted before its words arrive, so a reader announces them; empty, it
           stands out of the Stack's flow (`.status`) and takes no row. R231 (FR-REV-19, D-1373): `under` measures both
           from the button's drawn box. */}
-      <StatusLine tone="progress" under className={styles.status}>
+      <StatusLine tone="progress" under="always" className={styles.status}>
         {locating && t.location.locating}
       </StatusLine>
       {error !== null && (
-        <StatusLine tone="failure" under>
+        <StatusLine tone="failure" under="always">
           {error}
         </StatusLine>
       )}

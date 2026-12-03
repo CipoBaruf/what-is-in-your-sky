@@ -310,7 +310,7 @@ export function PlacePicker({ search, onObserver, observer, coordsInputId, initi
       </ul>
       </div>
       {/* FR-CTRL-17: mounted before its words arrive, so they are announced; empty, it takes no row (`.status`). */}
-      <StatusLine tone={list.kind === 'searching' ? 'progress' : 'empty'} under className={styles.status} data-testid="place-search-status">
+      <StatusLine tone={list.kind === 'searching' ? 'progress' : 'empty'} under={inRow ? 'compact' : undefined} className={styles.status} data-testid="place-search-status">
         {offline && linked(t.location.searchOffline)}
         {!offline && list.kind === 'searching' && t.location.searching(list.query)}
         {!offline && list.kind === 'results' && list.places.length === 0 && linked(t.location.noMatch(list.query))}
