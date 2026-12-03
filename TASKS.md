@@ -98,7 +98,7 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Out of scope:** the dialog's look (unchanged).
   - **Done when:** `useFollow.test.tsx`'s new cases; `follow-ask.spec.ts` at 390 × 844 with an iOS-like stub: no `role="dialog"` on load, one after a tap on the sky, none after a drag; `npm run check` green.
 
-- [ ] **R231 — One place form; the settings page's gaps**
+- [x] **R231 — One place form; the settings page's gaps** — `StatusLine under` has two modes, since a lone button is `--tap` tall on wide too (D-1342)
   - **Lane:** ui
   - **Tier:** standard
   - **Turns:** 300

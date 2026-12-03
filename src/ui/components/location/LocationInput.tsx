@@ -41,7 +41,7 @@ import { accuracyText, UseMyLocation, type GeolocationEnv } from './UseMyLocatio
  * forecast fills in later (D-3) — either would remount the field under the
  * hands of whoever is typing in it.
  */
-export const COORDS_INPUT_ID = 'coords';
+const COORDS_INPUT_ID = 'coords';
 const PLACE_INPUT_ID = 'place';
 
 export interface LocationInputProps {
