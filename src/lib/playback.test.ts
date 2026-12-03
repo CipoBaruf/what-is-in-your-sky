@@ -3,9 +3,53 @@
  * simulated time, the instant stops at the end of the span, and the wall-time
  * budgets are one rule.
  */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { advance, advanceAuto, autoRates, autoSpeed, BODIES_EVERY_MS, DEFAULT_SPEED, due, heldOffset, HIDDEN_EVERY_MS, isSpeed, linkInstant, nightEnd, noonBefore, passUp, spanFor, rateSpan, SPEEDS } from './playback';
+import { TONIGHT_LEAD_MIN } from '../physics/constants';
+import { advance, advanceAuto, autoRates, autoSpeed, BODIES_EVERY_MS, DEFAULT_SPEED, due, heldOffset, HIDDEN_EVERY_MS, isSpeed, linkInstant, loopFrame, nightEnd, noonBefore, passUp, spanFor, rateSpan, SPEEDS, WATCH_HOLD_MS, WATCH_PASS_MIN_S, watchLoop, watchRate } from './playback';
 import type { SkyBand } from './timeStripe';
+
+describe('the watch loop (R235: FR-STRIP-2, FR-TONIGHT-5 as amended, D-1327)', () => {
+  const RISE = Date.UTC(2026, 11, 3, 23, 0, 0);
+  const lasting = (seconds: number) => ({ start: { t: RISE }, end: { t: RISE + seconds * 1_000 } });
+
+  it('FR-STRIP-2: plays the visible part in WATCH_PASS_MIN_S, clamped to 1–60× (60 s at 6×, 360 s at 36×, 900 s at 60×)', () => {
+    expect(WATCH_PASS_MIN_S).toBe(10);
+    expect(watchRate(lasting(60))).toBe(6);
+    expect(watchRate(lasting(360))).toBe(36);
+    expect(watchRate(lasting(900))).toBe(60);
+    expect(watchRate(lasting(600))).toBe(60);
+    expect(watchRate(lasting(5))).toBe(1);
+    expect(watchRate(lasting(0))).toBe(1);
+  });
+
+  it('FR-STRIP-2: WATCH_HOLD_MS is the pass page’s LOOP_HOLD_MS (FR-STRIP-4; the two loops merge in a later phase)', () => {
+    // PassDetail.tsx keeps its own constant this phase (D-1327), unexported; its source is read for the value.
+    const source = readFileSync(new URL('../ui/screens/PassDetail.tsx', import.meta.url), 'utf8');
+    const match = /const LOOP_HOLD_MS = ([\d_]+);/.exec(source);
+    expect(match).not.toBeNull();
+    expect(Number(match?.[1]?.replace(/_/g, ''))).toBe(WATCH_HOLD_MS);
+    expect(WATCH_HOLD_MS).toBe(2_000);
+  });
+
+  it('FR-STRIP-2: the loop runs from the rise − TONIGHT_LEAD_MIN to the set at the pass’s rate, holding WATCH_HOLD_MS', () => {
+    expect(watchLoop(lasting(360))).toEqual({ fromMs: RISE - TONIGHT_LEAD_MIN * 60_000, toMs: RISE + 360_000, holdMs: WATCH_HOLD_MS, speed: 36 });
+  });
+
+  it('FR-STRIP-2: a frame advances to the set and stops on it, holds there, and starts again once the hold is spent', () => {
+    const loop = watchLoop(lasting(60));
+    const speed = loop.speed;
+    // Ten seconds of wall time at 6× is the lead minute.
+    expect(loopFrame({ t: loop.fromMs, heldMs: 0 }, 10_000, loop, speed)).toEqual({ t: RISE, heldMs: 0 });
+    // A long frame stops on the set rather than past it; the hold starts at the next frame.
+    expect(loopFrame({ t: RISE, heldMs: 0 }, 30_000, loop, speed)).toEqual({ t: loop.toMs, heldMs: 0 });
+    expect(loopFrame({ t: loop.toMs, heldMs: 0 }, 1_999, loop, speed)).toEqual({ t: loop.toMs, heldMs: 1_999 });
+    expect(loopFrame({ t: loop.toMs, heldMs: 1_999 }, 1, loop, speed)).toEqual({ t: loop.fromMs, heldMs: 0 });
+    // A backwards or missing wall delta moves nothing and holds nothing.
+    expect(loopFrame({ t: loop.toMs, heldMs: 500 }, -5, loop, speed)).toEqual({ t: loop.toMs, heldMs: 500 });
+    expect(loopFrame({ t: RISE, heldMs: 0 }, Number.NaN, loop, speed)).toEqual({ t: RISE, heldMs: 0 });
+  });
+});
 
 const HOUR_MS = 3_600_000;
 const T = Date.UTC(2026, 8, 11, 9, 30, 0);

@@ -166,7 +166,7 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Out of scope:** the pass page's loop (unchanged, D-1327); compass points (R238).
   - **Done when:** `pass-page.spec.ts` at 390 × 844, 1024 × 768 and 1280 × 800 (the back's words and no border, one share at the view row's top, the faint control with no border, the status line inside the column); `PassCard.test.tsx`, `PlaceLine.test.tsx`, `Header.test.tsx`; `npm run check` green.
 
-- [ ] **R235 — Watch plays the pass slowly and loops**
+- [x] **R235 — Watch plays the pass slowly and loops** — the loop is `usePlayback`'s `watch` (D-1353), so `usePlayback.ts` and `PlaybackControls.tsx` changed too.
   - **Lane:** live
   - **Tier:** standard
   - **Turns:** 300

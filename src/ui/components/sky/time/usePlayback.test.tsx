@@ -721,6 +721,19 @@ describe('usePlayback', () => {
       expect(appStore.getState().playSpeed).toBe(600);
     });
 
+    it('D-1327: a watch loop at 60× is watching, and a press on 60× leaves it at that speed', () => {
+      const { result } = renderHook(() => usePlayback({ span, realNow: NOW, initial: null }));
+      expect(result.current.watching).toBe(false);
+      act(() => {
+        result.current.watch({ fromMs: NOW + HOUR_MS, toMs: NOW + HOUR_MS + 20 * 60_000, holdMs: 2000, speed: 60 });
+      });
+      expect(result.current).toMatchObject({ playing: true, speed: 60, watching: true });
+      act(() => {
+        result.current.setSpeed(60);
+      });
+      expect(result.current).toMatchObject({ playing: true, speed: 60, watching: false });
+    });
+
     it('FR-KEEP-2: a link instant wins for the open and writes nothing', () => {
       const { result } = renderHook(() => usePlayback({ span, realNow: NOW, initial: NOW + HOUR_MS }));
       expect(result.current.t).toBe(NOW + HOUR_MS);

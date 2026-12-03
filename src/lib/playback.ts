@@ -1,6 +1,6 @@
 import type { EpochMs } from '../model';
 // D-896 keeps FR-TONIGHT-5's thresholds in `physics/constants.ts` beside FR-TRAJ-2's (`eslint.config.js` allows this one import, D-907).
-import { AUTO_NEAR_MIN, AUTO_SPEED_GAP, AUTO_SPEED_NEAR } from '../physics/constants';
+import { AUTO_NEAR_MIN, AUTO_SPEED_GAP, AUTO_SPEED_NEAR, TONIGHT_LEAD_MIN } from '../physics/constants';
 import { DAY_MS, zoneOffsetMs, type SkyBand, type Span } from './timeStripe';
 
 /**
@@ -30,10 +30,56 @@ export interface Advance {
  * A negative or non-finite delta (a clock that went backwards, a first frame
  * with no previous one) moves nothing.
  */
-export function advance(t: EpochMs, wallDeltaMs: number, speed: Speed, end: EpochMs): Advance {
+export function advance(t: EpochMs, wallDeltaMs: number, speed: number, end: EpochMs): Advance {
   const delta = Number.isFinite(wallDeltaMs) && wallDeltaMs > 0 ? wallDeltaMs : 0;
   const next = Math.min(end, t + delta * speed);
   return { t: next, atEnd: next >= end };
+}
+
+/** R235 (FR-STRIP-2 as amended, D-1327): a watched pass’s visible part lasts at least this many seconds of wall time. */
+export const WATCH_PASS_MIN_S = 10;
+/** R235 (FR-STRIP-2, D-1327): the hold at the set before the watch starts again; the pass page’s `LOOP_HOLD_MS` (FR-STRIP-4). */
+export const WATCH_HOLD_MS = 2_000;
+const WATCH_RATE_MIN = 1;
+const WATCH_RATE_MAX = 60;
+
+/**
+ * R235 (FR-STRIP-2, D-1327): the rate `▶ watch` plays a pass at — its visible duration over `WATCH_PASS_MIN_S`,
+ * clamped to 1–60×: a one-minute pass at 6×, a six-minute one at 36×, anything of ten minutes or more at 60×.
+ */
+export function watchRate(pass: PassTimes): number {
+  const rate = (pass.end.t - pass.start.t) / (WATCH_PASS_MIN_S * 1_000);
+  return Number.isFinite(rate) ? Math.min(WATCH_RATE_MAX, Math.max(WATCH_RATE_MIN, rate)) : WATCH_RATE_MIN;
+}
+
+/** A loop between two instants: played at `speed` (the caller’s chosen one where absent), held `holdMs` at `toMs`, then from `fromMs` again. */
+export interface Loop {
+  fromMs: EpochMs;
+  toMs: EpochMs;
+  holdMs: number;
+  speed?: number;
+}
+
+/** R235 (FR-STRIP-2, D-1327): the watch’s loop — from the rise − `TONIGHT_LEAD_MIN` to the set at `watchRate`, holding `WATCH_HOLD_MS`. */
+export function watchLoop(pass: PassTimes): Required<Loop> {
+  return { fromMs: pass.start.t - TONIGHT_LEAD_MIN * 60_000, toMs: pass.end.t, holdMs: WATCH_HOLD_MS, speed: watchRate(pass) };
+}
+
+/** Where a loop stands: the instant, and the wall time it has held at the set so far. */
+export interface LoopState {
+  t: EpochMs;
+  heldMs: number;
+}
+
+/**
+ * R235 (D-1327): one frame of a loop. Before the set the instant advances at `speed` and stops on the set; at the
+ * set the wall time is counted, and once it reaches `holdMs` the instant is back at `fromMs`. Clock-free (D-15).
+ */
+export function loopFrame(state: LoopState, wallDeltaMs: number, loop: Loop, speed: number): LoopState {
+  if (state.t < loop.toMs) return { t: advance(state.t, wallDeltaMs, speed, loop.toMs).t, heldMs: 0 };
+  const delta = Number.isFinite(wallDeltaMs) && wallDeltaMs > 0 ? wallDeltaMs : 0;
+  const heldMs = state.heldMs + delta;
+  return heldMs >= loop.holdMs ? { t: loop.fromMs, heldMs: 0 } : { t: state.t, heldMs };
 }
 
 /** FR-TONIGHT-5: the two rates the compact page's playback runs at. */

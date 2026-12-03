@@ -7,7 +7,7 @@ import { legendKeys, legendRows } from '../../lib/legend';
 import { LIVE_WINDOW_MS, livePasses } from '../../lib/livePasses';
 import { isNoEvent, nextEvent as nextEventOf } from '../../lib/nextEvent';
 import { contextLine } from '../../lib/contextLine';
-import { BODIES_EVERY_MS, due, HASH_EVERY_MS, heldOffset, linkInstant, nightEnd, type Speed } from '../../lib/playback';
+import { BODIES_EVERY_MS, due, HASH_EVERY_MS, heldOffset, linkInstant, nightEnd, watchLoop } from '../../lib/playback';
 import { liveLinkHash, shareUrl, type LiveLink } from '../../lib/shareLinks';
 import { tonightBand } from '../../lib/shownTime';
 import { formatClock } from '../../lib/timeFormat';
@@ -521,8 +521,6 @@ const UpFrom = lazy(() => import('../components/live/UpFrom').then((module) => (
 
 /** FR-LAND-2, FR-STRIP-4 (D-1233): a desk opens on real time running at 1×. */
 const WIDE_OPENING: Opening = { speed: 1 };
-/** FR-STRIP-2: `▶ watch` on a desk. */
-const WATCH_SPEED: Speed = 60;
 
 /** The page with something to draw: the chart, the headline, the conditions, the timelines, the controls and the share action, for one observer. */
 function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Observer; link: LiveLink | null; wakeLock: WakeLockState; escRef: RefObject<() => boolean>; visitHand: ChartHand | undefined }) {
@@ -596,21 +594,26 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
   const readClock = useCallback(() => clockRef.current, []);
   const playback = usePlayback({ span, realNow: now, initial, ...(compact ? { speed: 'auto' as const, passes, end: nightEndRule, realFrom: readClock } : { opening: WIDE_OPENING }) });
   // The members are each `usePlayback`'s own callbacks; the object around them is new every render (R144 review).
-  const { scrub, play, pause, toNow } = playback;
+  const { scrub, play, pause, toNow, watch } = playback;
   const shown = playback.t;
   const reducedMotion = useMediaQuery(REDUCED_MOTION);
   /*
-   * R213 (FR-STRIP-2, D-1242): `▶ watch` lands a minute before the rise and plays — at the automatic rate on compact,
-   * at 60× on wide — or lands paused under reduced motion (FR-TONIGHT-2). `count` sends one `watch` per visit.
+   * R213 (FR-STRIP-2, D-1242): `▶ watch` lands a minute before the rise, or lands paused under reduced motion
+   * (FR-TONIGHT-2). R235 (FR-STRIP-2 and FR-TONIGHT-5 as amended, D-1327): it plays the pass at `watchRate` at both
+   * widths, holds at the set and starts again, until a pause, a move or `● back to live` (the hook's end conditions);
+   * `autoSpeed` is not read meanwhile. `count` sends one `watch` per visit.
    */
   const watchPass = useCallback(
     (pass: Pass) => {
       count('watch');
+      if (!reducedMotion) {
+        watch(watchLoop(pass));
+        return;
+      }
       scrub(watchInstant(pass));
-      if (reducedMotion) pause();
-      else play(undefined, compact ? undefined : WATCH_SPEED);
+      pause();
     },
-    [scrub, play, pause, reducedMotion, compact],
+    [scrub, pause, watch, reducedMotion],
   );
   /*
    * R188 (FR-FACT-2, FR-FACT-3; D-1101): on wide a click, a tap or `Enter` on a legend row or an arc shows its

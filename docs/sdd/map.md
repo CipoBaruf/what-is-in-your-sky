@@ -139,7 +139,7 @@ Tests, `.d.ts` files and snapshots are left out.
 - `src/lib/passSort.ts` — exports: DEFAULT_PASS_SORT, bestScore, sortPasses, nextFeaturedPass — US-5 AC2 (R12): the two list orders.
 - `src/lib/phrases.ts` — exports: ElevationBand, elevationBand, BrightnessBand, brightnessBand, GuideParams, guideParams — FR-GUIDE-1 / FR-GUIDE-3 / US-6 AC1, AC4: the bands the guide is built from and the parameters its sentence is written with.
 - `src/lib/place.ts` — exports: placeLabel, placeRegion, observerFromPlace, coordsLabel, observerFromCoords, LATITUDE_RANGE, LONGITUDE_RANGE, ALTITUDE_RANGE, +3 — PLAN §7.2: a chosen place becomes an `Observer { source: 'geocode' }` whose label is "name, admin1, country" (whatever of the three the pro…
-- `src/lib/playback.ts` — exports: SPEEDS, Speed, DEFAULT_SPEED, isSpeed, Advance, advance, AutoSpeed, PassTimes, +21 — R33 (FR-LIVE-5, D-81): playback arithmetic, pure and clock-free (D-15).
+- `src/lib/playback.ts` — exports: SPEEDS, Speed, DEFAULT_SPEED, isSpeed, Advance, advance, WATCH_PASS_MIN_S, WATCH_HOLD_MS, +28 — R33 (FR-LIVE-5, D-81): playback arithmetic, pure and clock-free (D-15).
 - `src/lib/readiness.ts` — exports: ReadinessInput, lastPassEnd, forecastEnd, readiness — FR-OFF-4 (PLAN §7.5): how long the app can keep answering with no signal.
 - `src/lib/riseSet.ts` — exports: RiseSet, RiseSetBody, nightOf, starRiseSet, bodyRiseSet, starAltAz, BodyNow, bodyNow — FR-FACT-3 (R183, D-1101): rise and set as geometric horizon crossings of the centre (no refraction) on the night that holds `t`, the 24 h f…
 - `src/lib/routeTitle.ts` — exports: RouteName, TitledPass, routeTitle — R92 (FR-A11Y-3, D-531): the document title of each route, in the active language.

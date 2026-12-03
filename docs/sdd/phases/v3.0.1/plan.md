@@ -132,6 +132,13 @@ Phase file of PLAN.md (FR-SDD-3); ids resolve through `docs/sdd/ids.md`.
 - **D-1352 — A card's cloud tag words are the short ones, and `unknown` is `[no forecast]`.** *(R234; FR-REV-5, FR-CTRL-14.)*
   `weather.tag` holds `clear` / `partly` / `obscured` and `despejado` / `parcial` / `cubierto`; FR-REV-5 names no fourth, so the unknown state reads `[no forecast]` / `[sin pronóstico]`, the live band's Spanish word, in `--fg-dim`.
   `CloudBadge` gains a `tag` form. The card's tag stays text inside the card's one control (D-548): its explanation is its accessible description, not a hover target of its own.
+- **D-1353 — The watch loop runs in `usePlayback`, beside the pass page's.** *(R235; FR-STRIP-2, D-1327.)*
+  The opening's loop already lived in `usePlayback.ts` (the `window` lane's file, no other task's in wave 3), so `watch(loop)` starts the same loop at any time rather than a second frame loop in `Live.tsx`. A loop with its own `speed` is a watch: it runs whatever the opening says, ignores the chosen and the automatic speed, and is ended by the hook's one `mark` (a pause, a move, `toNow`).
+  `loopFrame` in `playback.ts` is both loops' frame step, so the pass page's loop is unchanged in behaviour and the arithmetic is tested pure. `Playback.speed` and `PlaybackControls`' `speed` widen to `number`: the watch's rate (6×, 36×) presses no option.
+- **D-1354 — A speed pressed during a watch plays on from where the loop stood.** *(R235; D-1327.)*
+  The press is saved like any press (FR-KEEP-2), and the run continues past the set at that speed, to the span's end; a press during the hold at the set starts from the set. The run's first frame only reads the wall clock, as every `play` does.
+- **D-1355 — The loop restarts at the rise − `TONIGHT_LEAD_MIN`, so a one-minute pass's set comes 10 s after its rise.** *(R235; FR-STRIP-2 as amended.)*
+  The task's "set at 10 s" is read as 10 s after the rise: the spec has the loop start a minute before the rise, which at 6× is 10 s more. The strip carries `data-set` beside `data-rise` so `live-strip.spec.ts` reads the pass's rate.
 
 ### 8.23 The review's fixes *(v3.0.1, FR-STRIP, FR-PHONE-17, FR-REV, FR-DS-12, FR-CTRL-17, FR-I18N-4)*
 

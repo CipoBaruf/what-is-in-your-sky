@@ -1468,7 +1468,78 @@ describe('<LivePage>', () => {
       expect(window.location.hash).toBe('#live');
     });
 
-    it('on wide ▶ watch plays at 60× without saving it; ● back to live is real time at 1×, running (US-63 AC2, FR-STRIP-2)', () => {
+    /** R235: a one-minute pass, so `watchRate` is 6× and the lead minute and the pass take 10 s each. */
+    const brief: Pass = { ...later, end: { ...later.end, t: later.start.t + 60_000 } };
+
+    it('FR-STRIP-2, FR-TONIGHT-5 as amended: on compact ▶ watch plays a one-minute pass in 10 s, holds 2 s at the set and starts again, until a pause (D-1327)', () => {
+      const frame = scriptedFrames();
+      withSky([brief, tomorrow]);
+      media = stubMatchMedia(390, 844);
+      open();
+      fireEvent.click(screen.getByTestId('live-watch'));
+      const from = brief.start.t - LEAD;
+      expect(shownAt()).toBe(from);
+      frame(0);
+      frame(10_000);
+      // Not the automatic 60× near a rise: the lead minute took 10 s at 6×, and so does the pass.
+      expect(shownAt()).toBe(brief.start.t);
+      frame(20_000);
+      expect(shownAt()).toBe(brief.end.t);
+      frame(21_000);
+      expect(shownAt()).toBe(brief.end.t);
+      expect(screen.getByTestId('live-play')).toHaveAttribute('data-playing', 'true');
+      frame(22_000);
+      expect(shownAt()).toBe(from);
+      frame(32_000);
+      expect(shownAt()).toBe(brief.start.t);
+      fireEvent.click(screen.getByTestId('live-play'));
+      expect(screen.getByTestId('live-play')).toHaveAttribute('data-playing', 'false');
+      frame(40_000);
+      expect(shownAt()).toBe(brief.start.t);
+    });
+
+    it('FR-STRIP-2 (D-1327): a move of the time ends the watch loop on compact', () => {
+      const frame = scriptedFrames();
+      withSky([brief, tomorrow]);
+      media = stubMatchMedia(390, 844);
+      open();
+      fireEvent.click(screen.getByTestId('live-watch'));
+      frame(0);
+      frame(5_000);
+      hold();
+      const moved = shownAt();
+      expect(moved).not.toBe(brief.start.t - LEAD + 30_000);
+      frame(15_000);
+      expect(shownAt()).toBe(moved);
+      expect(screen.getByTestId('live-play')).toHaveAttribute('data-playing', 'false');
+    });
+
+    it('FR-STRIP-2 (D-1327): on wide ▶ watch loops with no speed pressed, and a speed pressed leaves the loop at that speed', () => {
+      const frame = scriptedFrames();
+      withSky([brief, tomorrow]);
+      media = stubMatchMedia(1280, 800);
+      open();
+      fireEvent.click(screen.getByTestId('live-watch'));
+      const group = screen.getByRole('group', { name: en.live.speedGroup });
+      expect(group.querySelector('[aria-pressed="true"]')).toBeNull();
+      frame(0);
+      frame(20_000);
+      expect(stripeAt()).toBe(brief.end.t);
+      frame(22_000);
+      expect(stripeAt()).toBe(brief.start.t - LEAD);
+      fireEvent.click(within(group).getByRole('button', { name: /^600×$/ }));
+      // The run's first frame only reads the wall clock, as every play's does.
+      frame(23_000);
+      expect(screen.getByRole('group', { name: en.live.speedGroup }).querySelector('[aria-pressed="true"]')).toHaveTextContent(/^600×$/);
+      frame(24_000);
+      expect(stripeAt()).toBe(brief.start.t - LEAD + 600_000);
+      frame(44_000);
+      // Past the set: the loop is over, and the run goes on at 600×.
+      expect(stripeAt()).toBe(brief.start.t - LEAD + 12_600_000);
+      expect(screen.getByTestId('live-play')).toHaveAttribute('data-playing', 'true');
+    });
+
+    it('on wide ▶ watch plays at the pass’s own rate without saving it; ● back to live is real time at 1×, running (US-63 AC2, FR-STRIP-2)', () => {
       scriptedFrames();
       withSky([later, tomorrow]);
       media = stubMatchMedia(1280, 800);
@@ -1477,7 +1548,6 @@ describe('<LivePage>', () => {
       fireEvent.click(screen.getByTestId('live-watch'));
       expect(stripeAt()).toBe(later.start.t - LEAD);
       expect(screen.getByTestId('live-play')).toHaveAttribute('data-playing', 'true');
-      expect(screen.getByRole('group', { name: en.live.speedGroup }).querySelector('[aria-pressed="true"]')).toHaveTextContent(/^60×$/);
       expect(appStore.getState().playSpeed).toBe(saved);
       fireEvent.click(screen.getByTestId('live-now'));
       expect(screen.getByTestId('live-indicator')).toHaveAttribute('data-state', 'live');

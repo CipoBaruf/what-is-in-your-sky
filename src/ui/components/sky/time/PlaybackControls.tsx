@@ -39,20 +39,26 @@ import styles from './PlaybackControls.module.css';
  */
 export interface PlaybackControlsProps {
   playing: boolean;
-  speed: Speed;
+  /** The speed running. */
+  speed: number;
+  /**
+   * R235 (FR-STRIP-2, D-1327): a watch loop runs at its own rate, so no option is pressed — even where that rate is
+   * 1× or 60× — and a press on any of them, the one equal to the rate included, leaves the loop at that speed.
+   */
+  watching?: boolean;
   onPlay: () => void;
   onPause: () => void;
   onSpeed: (speed: Speed) => void;
 }
 
-export function PlaybackControls({ playing, speed, onPlay, onPause, onSpeed }: PlaybackControlsProps) {
+export function PlaybackControls({ playing, speed, watching = false, onPlay, onPause, onSpeed }: PlaybackControlsProps) {
   const t = useT();
   const playWord = playing ? t.live.pause : t.live.play;
   const speeds = (
     <ToggleGroup
       name={t.live.speedGroup}
       options={SPEEDS.map((value) => ({ value: String(value), label: t.live.speed(value) }))}
-      value={String(speed)}
+      value={watching ? '' : String(speed)}
       onChange={(value) => {
         const next = Number(value);
         if (isSpeed(next)) onSpeed(next);

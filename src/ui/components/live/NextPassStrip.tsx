@@ -78,7 +78,7 @@ export function NextPassStrip({ strip, t: at, timeZone, form, block, exampleCity
     );
 
   return (
-    <div ref={root} className={row ? styles.row : styles.head} style={row ? NAME_MAX : undefined} role="group" aria-label={words.region} tabIndex={-1} data-testid="live-strip" data-kind={strip.kind} data-rise={strip.kind === 'none' ? undefined : strip.pass.start.t}>
+    <div ref={root} className={row ? styles.row : styles.head} style={row ? NAME_MAX : undefined} role="group" aria-label={words.region} tabIndex={-1} data-testid="live-strip" data-kind={strip.kind} data-rise={strip.kind === 'none' ? undefined : strip.pass.start.t} data-set={strip.kind === 'none' ? undefined : strip.pass.end.t}>
       {row ? (
         <div className={styles.text} data-testid="strip-text">
           <p className={styles.leadLine} data-testid="strip-lead">

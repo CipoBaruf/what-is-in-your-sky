@@ -96,19 +96,30 @@ for (const viewport of SIZES) {
       await expect(watch).toHaveText('▶ watch');
       // The rise the strip offers (R229: the list's first bright one, FR-REV-4, so not the track's first tick).
       const rise = Number(await strip.getAttribute('data-rise'));
+      const set = Number(await strip.getAttribute('data-set'));
       expect(rise).toBeGreaterThan(MIDDAY);
+      // R235 (FR-STRIP-2 as amended, D-1327): the pass's visible part lasts 10 s of the clock, between 1× and 60×.
+      const rate = Math.min(60, Math.max(1, (set - rise) / 10_000));
 
       await watch.click();
       await expect(page.getByTestId('live-play')).toHaveAttribute('data-playing', 'true');
+      const from = rise - TONIGHT_LEAD_MS;
       const before = await shown(page);
-      expect(before).toBeGreaterThanOrEqual(rise - TONIGHT_LEAD_MS);
-      expect(before).toBeLessThan(rise + 4 * 60_000);
-      // Playing at 60×: a second of the clock is a minute of the pass, on both shells this near the rise.
+      expect(before).toBe(from);
+      // The pace: a second of the clock is `rate` seconds of the pass, on both shells, whatever the automatic speed says.
       await page.clock.runFor(1000);
       const moved = (await shown(page)) - before;
-      expect(moved).toBeGreaterThan(50_000);
-      expect(moved).toBeLessThan(70_000);
-      if (wide) await expect(page.getByRole('group', { name: 'Playback speed' }).locator('[aria-pressed="true"]')).toHaveText('60×');
+      expect(moved).toBeGreaterThan(rate * 850);
+      expect(moved).toBeLessThan(rate * 1150);
+      if (wide) await expect(page.getByRole('group', { name: 'Playback speed' }).locator('[aria-pressed="true"]')).toHaveCount(0);
+      // At the set it holds 2 s, then starts again a minute before the rise.
+      await page.clock.runFor(Math.ceil((set - from) / rate) - 1000 + 300);
+      expect(await shown(page)).toBe(set);
+      await page.clock.runFor(1200);
+      expect(await shown(page)).toBe(set);
+      await page.clock.runFor(1000);
+      expect(await shown(page)).toBeLessThan(from + rate * 1000);
+      await expect(page.getByTestId('live-play')).toHaveAttribute('data-playing', 'true');
 
       const back = strip.getByTestId('live-now');
       await expect(back).toHaveText('● back to live');
