@@ -297,6 +297,29 @@ test.describe('R216, R222: the live rail, in order (FR-NOW-1, FR-LAND-3, FR-CTRL
         expect(await nestedScrolls(page, 'body'), `held ${String(held)}: a scroll inside a scroll`).toEqual([]);
       }
     });
+
+    test('FR-REV-13: at real time `Time` holds ❚❚ pause and the four speeds, 1× pressed, and the pause holds the clock', async ({ page }) => {
+      await openLive(page);
+      const time = page.getByTestId('live-layout').locator('[data-rail] > [data-slot="time"]');
+      await expect(time.getByTestId('time-control')).toHaveAttribute('data-state', 'watching');
+      const play = time.getByTestId('live-play');
+      await expect(play).toBeVisible();
+      await expect(play).toHaveAttribute('data-playing', 'true');
+      await expect(play).toContainText('❚❚');
+      const speeds = time.getByTestId('playback-controls').getByRole('button').filter({ hasText: /×$/ });
+      await expect(speeds).toHaveText(['1×', '60×', '600×', '3600×']);
+      for (const [i, pressed] of ['true', 'false', 'false', 'false'].entries()) await expect(speeds.nth(i)).toHaveAttribute('aria-pressed', pressed);
+      await play.click();
+      // The pause holds the second on screen (D-1253): the indicator says held, the button is play, and keeps the focus.
+      await expect(page.getByTestId('live-indicator')).toHaveAttribute('data-state', 'held');
+      await expect(time.getByTestId('live-play')).toHaveAttribute('data-playing', 'false');
+      await expect(time.getByTestId('live-play')).toBeFocused();
+      const stripe = time.getByTestId('time-stripe');
+      const held = await stripe.getAttribute('aria-valuenow');
+      await page.waitForTimeout(2_000);
+      await expect(stripe).toHaveAttribute('aria-valuenow', held ?? '');
+      await expect(time.getByTestId('held-offset')).toHaveText(/^ · [+−]\d+ min$/);
+    });
   });
 
   test.describe('at 390 × 844', () => {
