@@ -705,7 +705,7 @@
 | FR-STAR-11 | `src/ui/components/guide/skychart/window/SkyWindow.stars.test.tsx`, `src/ui/components/guide/skychart/window/SkyWindow.test.tsx` |
 | FR-STAR-14 | `src/ui/components/guide/skychart/window/starLabels.test.ts` |
 | FR-STRIP-1 | `src/lib/nextPassStrip.test.ts`, `src/ui/components/live/NextPassStrip.test.tsx`, `src/ui/screens/Live.test.tsx`, `tests/e2e/live-strip.spec.ts`, `tests/styles/controlRows.test.ts` |
-| FR-STRIP-2 | `src/lib/nextPassStrip.test.ts`, `src/lib/playback.test.ts`, `src/ui/screens/Live.test.tsx`, `tests/e2e/live-strip.spec.ts`, `tests/e2e/live-tonight.spec.ts` |
+| FR-STRIP-2 | `src/lib/nextPassStrip.test.ts`, `src/lib/playback.test.ts`, `src/ui/components/sky/time/PlaybackControls.test.tsx`, `src/ui/screens/Live.test.tsx`, `tests/e2e/live-strip.spec.ts`, `tests/e2e/live-tonight.spec.ts` |
 | FR-STRIP-3 | `src/ui/components/live/NextPassStrip.test.tsx`, `src/ui/screens/Live.test.tsx`, `tests/e2e/live-strip.spec.ts` |
 | FR-STRIP-4 | `src/lib/playback.test.ts`, `src/ui/components/sky/time/usePlayback.test.tsx`, `src/ui/screens/Live.test.tsx`, `src/ui/screens/PassDetail.test.tsx`, `tests/e2e/landing.spec.ts`, `tests/e2e/pass-page.spec.ts` |
 | FR-STRIP-5 | `src/ui/screens/Live.test.tsx`, `tests/docs/ci-graph.test.ts`, `tests/e2e/live-strip.spec.ts` |
