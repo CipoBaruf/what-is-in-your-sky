@@ -1,9 +1,10 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { useT } from '../../../i18n/useT';
 import type { Observer } from '../../../model';
 import { sameLocation } from '../../../state/slices/location';
-import { Rule } from '../primitives/Rule';
 import { SectionHeading } from '../primitives/SectionHeading';
+import { SettingRow } from '../primitives/SettingRow';
 import { Stack } from '../primitives/Stack';
 import { TextButton } from '../primitives/TextButton';
 import { CoordsInput, coordsLabel } from './CoordsInput';
@@ -40,7 +41,7 @@ import { accuracyText, UseMyLocation, type GeolocationEnv } from './UseMyLocatio
  * forecast fills in later (D-3) — either would remount the field under the
  * hands of whoever is typing in it.
  */
-export const COORDS_INPUT_ID = 'coords';
+const COORDS_INPUT_ID = 'coords';
 const PLACE_INPUT_ID = 'place';
 
 export interface LocationInputProps {
@@ -59,47 +60,29 @@ export interface LocationInputProps {
    * the location, not a label for the button.
    */
   showClear?: boolean;
-  /**
-   * R75 (FR-SET-1, D-445): how the coordinate fields and the device button are
-   * laid out. The settings page puts the button on one row with a
-   * `[ coordinates ]` disclosure and the fields under it; left out, the fields
-   * come first and the button after them, as the wide panel always had it. The
-   * fields stay this component's — their seed and their remount key are what
-   * F-29 depends on — and only their placement is handed over.
-   */
-  arrangeInputs?: (parts: { coords: ReactNode; device: ReactNode }) => ReactNode;
   /** R75 (FR-SET-1): whether the "saved in this browser only" sentence is here. The settings page says it at its foot instead. */
   showSavedHere?: boolean;
   /** R75 (FR-SET-1): whether the saved places close this section. The settings page makes them a block of their own. */
   showFavourites?: boolean;
   /**
-   * R76 (FR-FIRST-2): `group` is the home page's input group — the cold open's
-   * and the one `[ change ]` opens in place. `[ Use my location ]` comes first
-   * as the one primary action, then the place field and the coordinate fields
-   * as its equal alternatives (under it on a narrow group, beside it on a wide
-   * one), and at the foot of the group the precision note and "Saved in this
-   * browser only." — with the clear action beside that sentence when there is
-   * a place to clear. The group has no heading of its own: the page's heading
-   * names it (`labelledBy`), or, under the location line, the word "Location".
-   * `panel`, the default, is the section the settings page arranges.
+   * R76 (FR-FIRST-2): `group` is the place dialog's group (and the live page's fallback card), named by the
+   * page's heading (`labelledBy`) and closed by the clear action and the saved places; `panel`, the default,
+   * is the settings page's section under its own `Location` heading. R231 (FR-OPEN-5 as amended, V301-21):
+   * both draw the one form below — the variant decides only what stands round it.
    */
   variant?: 'panel' | 'group';
   /**
-   * R76 (FR-FIRST-1, FR-FIRST-2, board 1B): the group's two looks. `boxed`, a
-   * phone: each alternative in a ruled box, and the group's foot the line
-   * "Saved in this browser only. No account, no tracking." at the foot of the
-   * screen. `plain`, the wide Where pane: no boxes, and the foot the precision
-   * note. The board gives each look one of the two notes, and the question's
-   * own sentence on a phone already says what the precision note says.
+   * R231 (V301-21): no longer read. The group had a boxed (phone) and a plain (wide) look; the one form has
+   * neither. Kept so the live page's `PlaceGroup`, another lane's file, still compiles; it goes with that file's next task.
    */
   look?: 'boxed' | 'plain';
   /** The id of the heading that names the group (`variant: 'group'`). */
   labelledBy?: string;
-  /** R84 (FR-FIRST-2 as amended v2.1, D-548): drawn under the coordinate fields (`variant: 'group'`) — the where step's `[ continue ]`. */
+  /** R84 (FR-FIRST-2 as amended v2.1, D-548): drawn under the coordinate fields, at the column's edge — the dialog's `[ continue ]`. */
   afterCoords?: ReactNode;
 }
 
-export function LocationInput({ observer, onObserver, onClear, search, geolocation, showClear = true, arrangeInputs, showSavedHere = true, showFavourites = true, variant = 'panel', labelledBy, look = 'boxed', afterCoords }: LocationInputProps) {
+export function LocationInput({ observer, onObserver, onClear, search, geolocation, showClear = true, showSavedHere = true, showFavourites = true, variant = 'panel', labelledBy, afterCoords }: LocationInputProps) {
   const t = useT();
   // The observer the inputs were seeded from; a new key remounts them. `focus`
   // is set only by the clear, the one reseed that moves the reader's focus.
@@ -108,6 +91,10 @@ export function LocationInput({ observer, onObserver, onClear, search, geolocati
   // what they were last seeded from. Anything else is a change from outside.
   const shown = useRef(observer);
   const headingId = useId();
+  const coordsRegionId = useId();
+  // R75 (FR-SET-1) → R231: the coordinates disclosure is open at first when the observer came from coordinates, since
+  // those fields are then what the reader set. Its fields stay mounted while it is closed, so what was typed survives.
+  const [coordsOpen, setCoordsOpen] = useState(() => observer?.source === 'coords');
 
   const emit = (next: Observer | null): void => {
     shown.current = next;
@@ -141,41 +128,61 @@ export function LocationInput({ observer, onObserver, onClear, search, geolocati
   }, [seed]);
 
   const accuracy = observer?.source === 'device' ? accuracyText(observer.accuracyM, t) : null;
-  const fieldLook = variant === 'group' ? look : 'panel';
-  const coords = <CoordsInput key={`coords-${String(seed.key)}`} id={COORDS_INPUT_ID} onObserver={emit} look={fieldLook} {...(seed.observer?.source === 'coords' ? { initial: { lat: seed.observer.lat, lon: seed.observer.lon, altM: seed.observer.altM } } : {})} />;
-  const device = <UseMyLocation onObserver={emit} primary={variant === 'group'} look={look} {...(geolocation ? { env: geolocation } : {})} />;
-  const place = <PlacePicker key={`place-${String(seed.key)}`} search={search} onObserver={emit} observer={observer} coordsInputId={COORDS_INPUT_ID} inputId={PLACE_INPUT_ID} look={fieldLook} {...(seed.observer?.source === 'geocode' ? { initialText: seed.observer.label } : {})} />;
+  const coords = <CoordsInput key={`coords-${String(seed.key)}`} id={COORDS_INPUT_ID} onObserver={emit} look="plain" {...(seed.observer?.source === 'coords' ? { initial: { lat: seed.observer.lat, lon: seed.observer.lon, altM: seed.observer.altM } } : {})} />;
+  const device = <UseMyLocation onObserver={emit} primary className={styles.device} {...(geolocation ? { env: geolocation } : {})} />;
+  const place = <PlacePicker key={`place-${String(seed.key)}`} search={search} onObserver={emit} observer={observer} coordsInputId={COORDS_INPUT_ID} inputId={PLACE_INPUT_ID} look="row" {...(seed.observer?.source === 'geocode' ? { initialText: seed.observer.label } : {})} />;
   const favourites = showFavourites && <Favourites />;
   const clearShown = observer !== null && showClear;
 
+  /** The picker's "enter coordinates instead" link: open the fields first, so its own handler finds one to focus. */
+  const openCoordsForLink = (event: MouseEvent<HTMLElement>): void => {
+    if (coordsOpen || !(event.target instanceof Element)) return;
+    if (event.target.closest(`a[href="#${COORDS_INPUT_ID}"]`)) {
+      flushSync(() => {
+        setCoordsOpen(true);
+      });
+    }
+  };
+
+  // R231 (FR-OPEN-5, FR-LAND-4 as amended, V301-21): the one place form, in the dialog and on the settings page alike —
+  // the place input in a `SettingRow`, a row of the primary `Use my location` and the coordinates disclosure, the fields
+  // it opens in place with `continue` at the column's edge, the note under them. Its rows are `--gap-row` apart (FR-DS-12).
+  const form = (
+    <Stack gap="row" className={styles.form} data-testid="location-form" onClickCapture={openCoordsForLink}>
+      <SettingRow label={<span aria-hidden="true">{t.location.placeRow}</span>} className={styles.placeRow}>
+        {place}
+      </SettingRow>
+      <div className={styles.actions} data-testid="location-actions">
+        {device}
+        <TextButton
+          label={t.settings.coordinates}
+          aria-expanded={coordsOpen}
+          aria-controls={coordsRegionId}
+          className={styles.disclosure}
+          data-testid="coords-disclosure"
+          onClick={() => {
+            setCoordsOpen((open) => !open);
+          }}
+        />
+      </div>
+      <div id={coordsRegionId} hidden={!coordsOpen} className={styles.coords} data-testid="location-coords">
+        {coords}
+        {afterCoords}
+      </div>
+      <p className={styles.note}>{t.location.precisionNote}</p>
+    </Stack>
+  );
+
   if (variant === 'group') {
     return (
-      // R218 (FR-DS-12): the dialog is one group, its rows `Stack`'s `row` apart: the button, the fields, the foot, the saved places.
-      <Stack as="section" gap="row" {...(labelledBy ? { 'aria-labelledby': labelledBy } : { 'aria-label': t.location.heading })} className={styles.group} data-testid="location-group" data-look={look}>
-        {/* Where US-3 AC1 withholds the device button, the alternatives are the group's only child and take its whole width. */}
-        <Stack gap="row" className={styles.inputs}>
-          {device}
-          <div className={styles.alternatives} data-testid="location-alternatives">
-            {place}
-            {coords}
-            {afterCoords}
-          </div>
-        </Stack>
-        {/* D-1150: the boxed foot holds only the clear action, and is gone without it. */}
-        {(look !== 'boxed' || clearShown) && (
-          <div className={styles.foot} data-testid="location-foot">
-            {/* R105 (D-720): the boxed group's foot is ruled off above; the plain one is not. */}
-            {look === 'boxed' && <Rule className={styles.footRule} />}
-            <p className={styles.note}>
-              {look !== 'boxed' ? t.location.precisionNote : null}
-              {clearShown && (
-                <>
-                  {look !== 'boxed' ? ' ' : null}
-                  <TextButton inline label={t.location.clearSaved} onClick={clear} data-testid="clear-saved-location" />
-                </>
-              )}
-            </p>
-          </div>
+      // R218 (FR-DS-12): the dialog is one group, its rows `Stack`'s `row` apart: the form, the clear action, the saved places.
+      <Stack as="section" gap="row" {...(labelledBy ? { 'aria-labelledby': labelledBy } : { 'aria-label': t.location.heading })} className={styles.group} data-testid="location-group">
+        {form}
+        {/* D-1150: the foot holds only the clear action, and is gone without it. */}
+        {clearShown && (
+          <p className={styles.foot} data-testid="location-foot">
+            <TextButton inline label={t.location.clearSaved} onClick={clear} data-testid="clear-saved-location" />
+          </p>
         )}
         {favourites}
       </Stack>
@@ -185,15 +192,7 @@ export function LocationInput({ observer, onObserver, onClear, search, geolocati
   return (
     <section aria-labelledby={headingId} className={styles.section}>
       <SectionHeading id={headingId}>{t.location.heading}</SectionHeading>
-      {place}
-      {arrangeInputs ? (
-        arrangeInputs({ coords, device })
-      ) : (
-        <>
-          {coords}
-          {device}
-        </>
-      )}
+      {form}
       {observer && observer.source !== 'geocode' && (
         <p className={styles.active} data-testid="active-location">
           {t.location.active({
@@ -215,7 +214,6 @@ export function LocationInput({ observer, onObserver, onClear, search, geolocati
           )}
         </p>
       )}
-      <p className={styles.note}>{t.location.precisionNote}</p>
       {/* R28 (FR-OFF-7, US-17): the saved places, below the inputs and the notes about them. */}
       {favourites}
     </section>

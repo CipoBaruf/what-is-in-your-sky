@@ -44,7 +44,14 @@ export function PlaceLine({ place, onChangePlace = requestPlace, className }: Pl
       <span className={styles.name} data-testid="place-name">
         {place.label}
       </span>
-      {place.example && <span className={styles.example}>{` · ${t.header.place.example}`}</span>}
+      {/* R234 (FR-REV-10): a space each side of `·`, kept by `white-space: pre` (a flex item drops a leading space). */}
+      {place.example && (
+        <span className={styles.example}>
+          {' '}
+          <span data-testid="place-separator">·</span>
+          {` ${t.header.place.example}`}
+        </span>
+      )}
       <TextButton link label={t.header.place.change} className={`${styles.change} target`} data-testid="place-change" onClick={onChangePlace} />
     </p>
   );

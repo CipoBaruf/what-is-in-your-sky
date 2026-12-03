@@ -1,4 +1,4 @@
-import type { CompassPoint } from '../../lib/compass';
+import type { CompassLabel } from '../../lib/compass';
 import type { FACT_COUNTRIES, FACT_PURPOSES } from '../../data/catalog/facts';
 import type { PLANETS } from '../../lib/skyStars';
 
@@ -34,8 +34,8 @@ export const facts = {
   moon: 'Moon',
   planet: 'planet',
   mag: (p: { mag: string }) => `mag ${p.mag}`,
-  up: (p: { altitude: string; point: CompassPoint }) => `${p.altitude} up · ${p.point}`,
-  below: (p: { altitude: string; point: CompassPoint }) => `${p.altitude} below · ${p.point}`,
+  up: (p: { altitude: string; point: CompassLabel }) => `${p.altitude} up · ${p.point}`,
+  below: (p: { altitude: string; point: CompassLabel }) => `${p.altitude} below · ${p.point}`,
   rises: (p: { time: string }) => `rises ${p.time}`,
   sets: (p: { time: string }) => `sets ${p.time}`,
   neverSets: 'never sets',

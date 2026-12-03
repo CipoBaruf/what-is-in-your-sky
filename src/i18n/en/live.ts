@@ -1,4 +1,4 @@
-import type { CompassPoint } from '../../lib/compass';
+import type { CompassLabel } from '../../lib/compass';
 import type { UpEvent } from '../../lib/contextLine';
 import type { Landmark } from '../../lib/landmark';
 import type { MoonFacts } from '../../lib/moonPhrases';
@@ -209,7 +209,7 @@ export const live = {
      */
     context: {
       separator: ' · ',
-      up: (p: { event: UpEvent; point: CompassPoint; countdown: string }) => `${upVerb[p.event]} ${p.point} ${p.countdown}`,
+      up: (p: { event: UpEvent; point: CompassLabel; countdown: string }) => `${upVerb[p.event]} ${p.point} ${p.countdown}`,
       sky: (p: { sky: string; cloud: string; next: string }) => `${p.sky} · ${p.cloud} · next ${p.next}`,
       skyWord: { day: 'Day', 'bright-twilight': 'Twilight', dark: 'Dark' } satisfies Record<SkyState, string>,
       cloudWord: { clear: 'Clear', partly: 'Partly', obscured: 'Cloudy', unknown: 'Unknown' } satisfies Record<CloudState, string>,
@@ -233,8 +233,8 @@ export const live = {
       /** R229 (D-1323): row 2's tail in the parts that give way whole: the time stays, the countdown or the look goes first. */
       countdown: (p: { hours: number; minutes: number }) => `in ${stripSpan(p)}`,
       sets: (time: string) => `sets ${time}`,
-      look: (point: CompassPoint) => `look ${point}`,
-      up: (p: { time: string; point: CompassPoint }) => `sets ${p.time} · look ${p.point}`,
+      look: (point: CompassLabel) => `look ${point}`,
+      up: (p: { time: string; point: CompassLabel }) => `sets ${p.time} · look ${p.point}`,
       none: 'No visible pass in the next 24 h',
       watch: 'watch',
       watchName: (name: string) => `watch: ${name}, from a minute before its rise`,

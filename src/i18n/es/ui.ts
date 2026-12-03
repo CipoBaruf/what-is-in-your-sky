@@ -132,6 +132,7 @@ export const ui: typeof EnUi = {
   location: {
     heading: 'Ubicación',
     placeLabel: 'Nombre del lugar',
+    placeRow: 'Lugar',
     placePlaceholder: 'p. ej. Buenos Aires', // R218 (FR-CTRL-7)
     placeList: 'Lugares coincidentes',
     searching: (query) => `Búsqueda de “${query}”…`,
@@ -380,6 +381,7 @@ export const ui: typeof EnUi = {
 
   weather: {
     state: cloudState,
+    tag: { clear: 'despejado', partly: 'parcial', obscured: 'cubierto', unknown: 'sin pronóstico' },
     badge: (p) => (p.percent === null ? cloudState[p.state] : `${cloudState[p.state]}, ${p.percent} % de nubes`),
     momentNow: 'ahora mismo',
     momentPeak: 'en el máximo del pase',

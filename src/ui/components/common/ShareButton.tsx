@@ -87,7 +87,8 @@ export function ShareButton({ url, title, text, label, ariaLabel }: ShareButtonP
       />
       {/* R224 (FR-CTRL-17): success is StatusLine `ok`, live from the first render so it is announced when it arrives;
           a refused copy is the same failure line as every form's, with the link to copy by hand. */}
-      <StatusLine tone="ok" data-testid="share-status">
+      {/* R234 (FR-REV-7): while empty the line is out of the row's flow, so the button ends the view row with no gap after it. */}
+      <StatusLine tone="ok" data-testid="share-status" className={confirmation === 'copied' ? undefined : styles.idle}>
         {confirmation === 'copied' && t.share.copied}
       </StatusLine>
       {confirmation === 'failed' && (

@@ -309,7 +309,9 @@ test.describe('the settings page rows and the coordinates disclosure (FR-SET-1)'
     await disclosure.click();
     await expect(disclosure).toHaveAttribute('aria-expanded', 'true');
     const fields = page.getByTestId('coords-disclosure').locator('xpath=../following-sibling::div[1]');
-    expect(await isOneLine(fields.locator(':scope > div'))).toBe(true);
+    // R231 (V301-21): the place form's pair — the coordinates and the altitude, one label over both, on one line.
+    const [pair, altitude] = await Promise.all([fields.getByLabel('Coordinates · e.g. -38.93, -67.99').boundingBox(), fields.getByLabel('Altitude (m)').boundingBox()]);
+    expect(pair && altitude && pair.y < altitude.y + altitude.height && altitude.y < pair.y + pair.height).toBe(true);
     await page.getByLabel('Coordinates · e.g. -38.93, -67.99').fill('-38.93, -67.99');
     await expect(page.getByTestId('save-favourite')).toBeVisible();
     await disclosure.click();

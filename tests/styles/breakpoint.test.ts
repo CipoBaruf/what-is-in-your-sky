@@ -311,7 +311,7 @@ describe('every media and container condition (FR-DS-3, D-702)', () => {
     }
   });
 
-  it('keys something off each of the three heights, each where lib/layout.ts says it folds', () => {
+  it('keys the heights only where lib/layout.ts says they fold', () => {
     const at = (feature: string, px: number): string[] => conditions.filter((c) => c.feature === feature && c.value === `${String(px)}px`).map((c) => c.path);
     expect(SIDEWAYS_MAX_HEIGHT_PX).toBe(500);
     expect(SHORT_MAX_HEIGHT_PX).toBe(700);
@@ -321,7 +321,8 @@ describe('every media and container condition (FR-DS-3, D-702)', () => {
     expect(at('height', SIDEWAYS_MAX_HEIGHT_PX).sort()).toEqual([GLOBAL_PATH, 'src/ui/screens/Live.module.css', 'src/ui/components/sky/SkyViewLayout.module.css'].sort());
     // R106 (D-722): the boxed field's tighter padding on a short screen is the `Field`'s own rule; R218 (FR-DS-12)
     // took the place group's own short-screen gap away, its rows `--gap-row` apart at every height.
-    expect(at('height', SHORT_MAX_HEIGHT_PX)).toEqual(['src/ui/components/primitives/Field.module.css']);
+    // R231 (V301-21) took the boxed field away, the short window's last reader: nothing folds at 700 px now.
+    expect(at('height', SHORT_MAX_HEIGHT_PX)).toEqual([]);
     expect(at('height', WIDE_SHORT_MAX_HEIGHT_PX)).toEqual([SHELL_PATH]);
     // The landscape phone's height stands with its orientation and nothing else, in both files, and is the query the page asks in script.
     for (const query of queries.filter((q) => q.conditions.some((c) => c.feature === 'height' && c.value === `${String(SIDEWAYS_MAX_HEIGHT_PX)}px`))) expect(query.prelude).toBe(LANDSCAPE_PHONE_QUERY);

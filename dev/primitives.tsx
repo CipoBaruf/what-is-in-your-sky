@@ -408,9 +408,6 @@ function FieldCases() {
       <Case props='size="small" cells'>
         <Field id={sid('dev-field-small')} label="Latitude" size="small" cells={12} defaultValue="-41.15" />
       </Case>
-      <Case props="box">
-        <Field id={sid('dev-field-box')} label="Place" box placeholder="in its box" />
-      </Case>
       <Case props="trailing (a control)">
         <Field id={sid('dev-field-trailing')} label="Place" placeholder="with a control beside it" trailing={<TextButton label="search" onClick={noop} />} />
       </Case>

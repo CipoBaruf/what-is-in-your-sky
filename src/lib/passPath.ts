@@ -1,5 +1,5 @@
 import type { Pass } from '../model';
-import { compassPoint, type CompassPoint } from './compass';
+import { compassPoint, type CompassLabel } from './compass';
 
 /**
  * R81 (FR-FIRST-3, FR-FIRST-10, D-507): where a pass goes, as the next-event
@@ -20,14 +20,14 @@ import { compassPoint, type CompassPoint } from './compass';
  * two languages order them as they like.
  */
 export interface PathEnd {
-  point: CompassPoint;
+  point: CompassLabel;
   /** Whole degrees above the horizon, or `low` for a rise at the threshold, or null where the end carries none. */
   altitude: number | 'low' | null;
 }
 
 export interface PassPath {
   start: PathEnd;
-  peak: { point: CompassPoint; altitude: number };
+  peak: { point: CompassLabel; altitude: number };
   end: PathEnd;
 }
 

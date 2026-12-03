@@ -34,7 +34,6 @@ import { FIXTURES_DIR } from '../../../../../tests/support/fixtures';
 import { stubMatchMedia } from '../../../../../tests/support/matchMedia';
 import { MOON_FIXTURE } from '../../../../../tests/support/moonFixtures';
 import { toPolar } from '../../../../lib/skyGeometry';
-import { formatClock } from '../../../../lib/timeFormat';
 import { PassNumbers } from '../PassNumbers';
 import type { ChartOrientation, Observer } from '../../../../model';
 import { appStore } from '../../../../state';
@@ -61,7 +60,10 @@ const GLYPH_TEXT = /^[*+.@]$/;
 /** Every element a view writes text into: the polar's `<text>`, the dome's label spans (each carries `data-side`). */
 const TEXT_ELEMENTS = '[data-drawing] text, [data-drawing] span[data-side]';
 
-const other = { ...pass, id: 'other', name: 'Tiangong', start: { ...pass.start, t: pass.start.t + 3_600_000 } };
+/** A second pass over the same sky at the same time: the legend is `Up now` (FR-REV-2, D-1326), so both are up at `UP`. */
+const other = { ...pass, id: 'other', name: 'Tiangong' };
+/** The shown instant the legend's rows are read at: the pass's peak, where its marker (and `other`'s) is above the horizon. */
+const UP = pass.peak.t;
 /** The legend order each view showed for `[other, pass]`, compared across views once both have run (FR-LEG-2). */
 const legendOrders = new Map<string, string[]>();
 
@@ -169,7 +171,7 @@ describe.each(SKY_CHART_VIEWS)('<SkyChart> contract: $id view', (view) => {
 
   it('labels N, E, S, W and the pass by its key at the peak, nothing else in words; the drawing is aria-hidden and is not a canvas', async () => {
     // With the pass pages' scene, so the stars' glyphs are in the drawing the rule reads (R122).
-    const { container } = render(<SkyChart {...props({ scene: passPageScene })} />);
+    const { container } = render(<SkyChart {...props({ scene: passPageScene, now: UP })} />);
     // The polar chart's star group is a lazy chunk (D-813), as the window is.
     if (view.id !== 'dome') {
       await waitFor(() => {
@@ -202,7 +204,7 @@ describe.each(SKY_CHART_VIEWS)('<SkyChart> contract: $id view', (view) => {
     if (view.id !== 'dome') expect(glyphs.map((el) => el.textContent)).toEqual(expect.arrayContaining(['*', '@']));
     expect(glyphs.map((el) => el.textContent ?? '').filter((text) => !GLYPH_TEXT.test(text))).toEqual([]);
     expect(drawing?.textContent).not.toContain(pass.name);
-    // FR-LEG-2 / US-23 AC2: the legend beside it carries the words — the same key, the name and the three times.
+    // FR-LEG-2 / US-23 AC2: the legend beside it carries the words — the same key and the name (`Up now`, FR-REV-2).
     const legend = container.querySelector('[data-testid="chart-legend"]');
     expect(legend).not.toBeNull();
     expect(legendEntries(container)).toEqual([['A', pass.id]]);
@@ -213,7 +215,7 @@ describe.each(SKY_CHART_VIEWS)('<SkyChart> contract: $id view', (view) => {
 
   /** FR-LEG-2: the legend lists exactly the drawn passes, in one order, and the drawing carries the same keys. */
   it('lists every drawn pass in the legend in the drawing order of its keys, the explained pass first', () => {
-    const { container } = render(<SkyChart {...props({ passes: [other, pass] })} />);
+    const { container } = render(<SkyChart {...props({ passes: [other, pass], now: UP })} />);
     const entries = legendEntries(container);
     expect(entries).toEqual([
       ['A', pass.id],
@@ -232,7 +234,7 @@ describe.each(SKY_CHART_VIEWS)('<SkyChart> contract: $id view', (view) => {
   it('FR-WIDE-7 (R188): a hover on a row emphasises its arc while it stays and changes nothing; leaving restores the highlight', () => {
     const onSelectPass = vi.fn();
     const onPassHover = vi.fn();
-    const { container, rerender } = render(<SkyChart {...props({ passes: [other, pass], onSelectPass, onPassHover })} />);
+    const { container, rerender } = render(<SkyChart {...props({ passes: [other, pass], onSelectPass, onPassHover, now: UP })} />);
     const row = (id: string) => container.querySelector(`[data-testid="chart-legend"] button[data-pass-id="${id}"]`) as Element;
     fireEvent.pointerEnter(row('other'));
     expect(row('other')).toHaveAttribute('data-hovered', 'true');
@@ -248,14 +250,14 @@ describe.each(SKY_CHART_VIEWS)('<SkyChart> contract: $id view', (view) => {
     expect(onPassHover).toHaveBeenLastCalledWith(null);
     expect(onSelectPass).not.toHaveBeenCalled();
     // The page's card under the pointer (`hoveredPassId`) reads the same.
-    rerender(<SkyChart {...props({ passes: [other, pass], hoveredPassId: 'other' })} />);
+    rerender(<SkyChart {...props({ passes: [other, pass], hoveredPassId: 'other', now: UP })} />);
     expect(row('other')).toHaveAttribute('data-hovered', 'true');
     expect(row(pass.id)).toHaveAttribute('data-highlighted', 'false');
   });
 
   it('highlights the pass whose legend row is clicked and lists it first; focus highlights without reordering', () => {
     const onSelectPass = vi.fn();
-    const { container } = render(<SkyChart {...props({ passes: [other, pass], onSelectPass })} />);
+    const { container } = render(<SkyChart {...props({ passes: [other, pass], onSelectPass, now: UP })} />);
     const row = (id: string) => container.querySelector(`[data-testid="chart-legend"] button[data-pass-id="${id}"]`);
     expect(row(pass.id)).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(row('other') as Element);
@@ -290,7 +292,7 @@ describe.each(SKY_CHART_VIEWS)('<SkyChart> contract: $id view', (view) => {
   });
 
   it('captions the highlighted pass among several, and says so when there is none to draw', () => {
-    const { rerender } = render(<SkyChart {...props({ passes: [other, pass] })} />);
+    const { rerender } = render(<SkyChart {...props({ passes: [other, pass], now: UP })} />);
     expect(screen.getByTestId('guide-sentence').textContent).toBe(golden.en.asComputed);
     rerender(<SkyChart {...props({ passes: [], highlightedPassId: null })} />);
     expect(screen.getByRole('figure')).toHaveTextContent('No pass to draw.');
@@ -398,7 +400,7 @@ describe.each(SKY_CHART_VIEWS)('<SkyChart> contract: $id view', (view) => {
 
   /** FR-LIVE-1 / FR-LIVE-10 (R32): the live page's chart is the same component, named rather than captioned, filling its box. */
   it('with fill: no caption, a named figure, the frame in fill mode, and the same labelled anchors', async () => {
-    const { container } = render(<SkyChart {...props({ fill: true, highlightedPassId: null, colorBy: 'pass' })} />);
+    const { container } = render(<SkyChart {...props({ fill: true, highlightedPassId: null, colorBy: 'pass', now: UP })} />);
     const figure = screen.getByRole('figure', { name: 'The whole sky at the shown instant' });
     expect(figure.querySelector('figcaption')).toBeNull();
     expect(screen.queryByTestId('guide-sentence')).toBeNull();
@@ -738,26 +740,21 @@ describe("<SkyChart> with the detail's numeric table as the legend (FR-LEG-3, US
     expect(container.querySelector('[data-anchor="key"]')?.textContent).toBe('A');
   });
 
-  it('follows the table with one row per pass drawn dim, rise and end only', () => {
-    const { container } = render(detail({ passes: [pass, other] }));
+  it('follows the table with the other passes up, as Up now rows in their dim colour (FR-REV-2, D-1326)', () => {
+    const { container } = render(detail({ passes: [pass, other], now: UP }));
     expect(legendEntries(container)).toEqual([['B', 'other']]);
     const row = container.querySelector('[data-testid="chart-legend"] button[data-pass-id="other"]');
     expect(row?.querySelector('[data-color]')).toHaveAttribute('data-color', 'pass-dim');
     expect(row?.textContent).toContain(other.name);
-    // The dim row times the arc's ends, the zone once after the last (D-863); the explained pass's peak is a line of the table.
-    const times = row?.textContent ?? '';
-    const hms = (t: number): string => formatClock(t, null, 'en').split(' ', 1)[0] ?? '';
-    expect(times).toContain(hms(other.start.t));
-    expect(times).toContain(formatClock(other.end.t, null, 'en'));
-    expect(times).not.toContain(hms(other.peak.t));
+    expect(row?.textContent).toMatch(/° up$/);
   });
 
-  it('keeps the Sun and the Moon to one line each under the rows (FR-DOME-6 as amended)', () => {
+  it('keeps the Moon and the Sun to one row each under the rows, the Sun below the horizon too (FR-REV-2)', () => {
     const { container } = render(detail());
     const bodies = [...container.querySelectorAll('[data-testid="chart-legend"] [data-body]')];
-    expect(bodies.map((line) => line.getAttribute('data-body'))).toEqual(['sun', 'moon']);
-    expect(bodies[0]?.textContent).toContain('Sun');
-    expect(bodies[1]?.textContent).toContain('Moon');
+    expect(bodies.map((line) => line.getAttribute('data-body'))).toEqual(['moon', 'sun']);
+    expect(bodies[0]?.textContent).toContain('Moon');
+    expect(bodies[1]?.textContent).toMatch(/^Sun.*9° below$/);
   });
 
   it("names a boundary crossed in Earth's shadow in the table rather than repeating it (D-257)", () => {

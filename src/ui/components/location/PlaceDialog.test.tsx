@@ -2,10 +2,14 @@
  * R215 (FR-LAND-4, FR-OPEN-5 as amended; D-1238): the place dialog sets a place each of three ways — a searched
  * name, the device, a typed pair on `continue` — and closes; `Esc` and `×` leave it with nothing set; it counts
  * `where_shown` as it opens, and the page behind is inert while it is up.
+ * R231 (FR-OPEN-5, FR-LAND-4 as amended, V301-21; FR-REV-19, D-1373): the group is the settings page's one form — the
+ * place in a `SettingRow`, `Use my location` (primary) beside the coordinates disclosure, the fields in place with
+ * `continue` after them at the column's edge — and no field is framed. `rhythm.spec.ts` measures it.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Observer, Place } from '../../../model';
 import { appStore } from '../../../state';
@@ -87,6 +91,10 @@ describe('<PlaceDialog> (FR-LAND-4, D-1238)', () => {
     const { onClose, page } = open();
     const go = screen.getByTestId('place-dialog-continue');
     expect(go).toBeDisabled();
+    // R231: the fields open in place from the disclosure beside `Use my location`.
+    expect(go).not.toBeVisible();
+    await user.click(screen.getByTestId('coords-disclosure'));
+    expect(go).toBeVisible();
     await user.type(screen.getByLabelText('Coordinates · e.g. -38.93, -67.99'), '-38.9, -67.99');
     expect(appStore.getState().observer).toBeNull();
     expect(onClose).not.toHaveBeenCalled();
@@ -123,6 +131,46 @@ describe('<PlaceDialog> (FR-LAND-4, D-1238)', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onDocument).not.toHaveBeenCalled();
     document.removeEventListener('keydown', onDocument);
+    page.remove();
+  });
+});
+
+describe('<PlaceDialog> the one place form (R231; FR-OPEN-5 as amended, V301-21)', () => {
+  const css = (path: string): string => readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+
+  it('FR-OPEN-5 as amended: the place in a SettingRow, then Use my location (primary) and the disclosure on one row, then the fields', () => {
+    const { page } = open();
+    const form = screen.getByTestId('location-form');
+    const row = form.querySelector('[data-setting-row]');
+    expect(row).toHaveTextContent(/^Place/);
+    expect(row).toContainElement(screen.getByRole('combobox', { name: 'Place name' }));
+    const actions = screen.getByTestId('location-actions');
+    const device = screen.getByRole('button', { name: 'Use my location' });
+    expect(actions).toContainElement(device);
+    expect(device.className).toMatch(/accent/);
+    expect(actions).toContainElement(screen.getByTestId('coords-disclosure'));
+    // The rows in order: the place, the actions, the fields, the note.
+    expect(Array.from(form.children).map((c) => c.getAttribute('data-testid') ?? (c.hasAttribute('data-setting-row') ? 'place' : c.tagName.toLowerCase()))).toEqual(['place', 'location-actions', 'location-coords', 'p']);
+    page.remove();
+  });
+
+  it('FR-OPEN-5 as amended: no field is framed — no ruled box in the dialog, and Field has no box look', () => {
+    const { page } = open();
+    const dialog = screen.getByRole('dialog');
+    for (const el of Array.from(dialog.querySelectorAll('*'))) expect(el.className.toString()).not.toMatch(/(^|[\s_])box(_|\s|$)/);
+    expect(css('src/ui/components/primitives/Field.module.css')).not.toMatch(/\.box\b/);
+    expect(css('src/ui/components/location/LocationInput.module.css')).not.toMatch(/border:/);
+    page.remove();
+  });
+
+  it('FR-REV-19: continue is a lone button on its row, at the group’s edge and its own width', () => {
+    const { page } = open();
+    const go = screen.getByTestId('place-dialog-continue');
+    expect(go.parentElement).toBe(screen.getByTestId('location-coords'));
+    expect(go.parentElement?.lastElementChild).toBe(go);
+    const sheet = css('src/ui/components/location/LocationInput.module.css');
+    expect(sheet).toMatch(/\.coords > button \{\s*justify-self: start;\s*\}/);
+    expect(sheet).not.toMatch(/\.coords \{[^}]*padding/);
     page.remove();
   });
 });

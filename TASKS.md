@@ -98,7 +98,7 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Out of scope:** the dialog's look (unchanged).
   - **Done when:** `useFollow.test.tsx`'s new cases; `follow-ask.spec.ts` at 390 × 844 with an iOS-like stub: no `role="dialog"` on load, one after a tap on the sky, none after a drag; `npm run check` green.
 
-- [ ] **R231 — One place form; the settings page's gaps**
+- [x] **R231 — One place form; the settings page's gaps** — `StatusLine under` has two modes, since a lone button is `--tap` tall on wide too (D-1342)
   - **Lane:** ui
   - **Tier:** standard
   - **Turns:** 300
@@ -132,7 +132,7 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Out of scope:** `Up now` in the sheet (R237); the sheet's headings and gaps (R239).
   - **Done when:** `live-compact.spec.ts` at 390 × 844 and 360 × 740 (header visible, `en vivo` current, no page link in the sheet); `dark-sky.spec.ts` (the day line in the box with the sheet closed, absent at twilight, no `De día` in the sheet); `controlRows.test.ts`; `npm run check` green.
 
-- [ ] **R233 — `Legend`'s one form, the Sun and the Moon always**
+- [x] **R233 — `Legend`'s one form, the Sun and the Moon always**
   - **Lane:** chart
   - **Tier:** standard
   - **Turns:** 300
@@ -149,7 +149,7 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Out of scope:** the sheet's wiring and the count lines (R237).
   - **Done when:** `Legend.test.tsx`: nothing up with the Sun at −30° and the Moon below the horizon gives the empty line and both rows; `npm run check` green.
 
-- [ ] **R234 — The pass page and its cards: back, share, the cloud tag, the status line, the place line, the page name**
+- [x] **R234 — The pass page and its cards: back, share, the cloud tag, the status line, the place line, the page name** — on the phone's sheet `stars` is the view row's second line, since the three never fit one at 390 px (D-1350)
   - **Lane:** ui
   - **Tier:** standard
   - **Turns:** 300
@@ -217,7 +217,7 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Out of scope:** the gaps between the groups (R239).
   - **Done when:** `live-rail.spec.ts` at 1280 × 800 and in the 390 × 844 sheet (the same heading and row texts; the count line under `Up from`'s heading); `npm run check` green.
 
-- [ ] **R238 — Spanish compass points**
+- [x] **R238 — Spanish compass points**
   - **Lane:** chart
   - **Tier:** standard
   - **Turns:** 300

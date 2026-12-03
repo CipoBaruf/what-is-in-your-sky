@@ -6,7 +6,6 @@ import { appStore, useAppStore } from '../../../../state';
 import { useLayoutMode } from '../../../hooks/useLayoutMode';
 import { ToggleGroup } from '../../primitives/ToggleGroup';
 import { GuideText } from '../GuideText';
-import { moonVisible, sunListed } from './bodies';
 import { useChartSlot } from '../../sky/SkyViewLayout';
 import { ChartFrame, ChartFrameSlots, LEGEND_PANEL_ID } from './ChartFrame';
 import { Legend } from './Legend';
@@ -289,7 +288,6 @@ export function SkyChart(props: SkyChartProps) {
   // R132 (D-842): the control may stand in the page's view row rather than in the figure; the slot says where.
   const controlSlot = useChartSlot('control');
   const follow = props.follow ?? false;
-  const moonPhase = props.moonPhase ?? false;
   const offered = useMemo(() => offeredViews(props.views, !compact), [props.views, compact]);
   // R186 (FR-WIDE-6, D-1099): on wide the globe's chunk on idle — in the dome's place, which is fetched only when chosen.
   useGlobePrefetch(!compact);
@@ -439,7 +437,8 @@ export function SkyChart(props: SkyChartProps) {
     [baseRows, promotedId, shownHighlight],
   );
   const keys = useMemo(() => legendKeys(baseRows), [baseRows]);
-  const lines = bodyLines({ sun: bodies.sun, moon: bodies.moon }, { sun: bodies.sun ? sunListed(bodies.sun) : false, moon: bodies.moon ? moonVisible(bodies.moon) : false });
+  // D-1326: the Sun and the Moon are listed at every altitude, whether or not the drawing carries them.
+  const lines = bodyLines({ sun: bodies.sun, moon: bodies.moon });
 
   const captioned = passes.find((pass) => pass.id === highlightedPassId) ?? passes[0];
   // FR-LEG-3 (R51): on the pass detail the numeric table is the legend's first block, in place of the explained
@@ -447,7 +446,7 @@ export function SkyChart(props: SkyChartProps) {
   // top of the list, but the table is what the guide is about and stays at its head.
   const leadRow = props.legendLead === undefined ? undefined : rows.find((row) => row.passId === props.highlightedPassId);
   const lead = props.legendLead !== undefined && leadRow !== undefined ? { passId: leadRow.passId, node: props.legendLead(leadRow) } : undefined;
-  const legend = <Legend rows={rows} bodies={lines} timeZone={observer.timeZone} highlightedPassId={highlightedPassId} onActivate={select} onFocusRow={focusRow} lead={lead} moonPhase={moonPhase} hoveredPassId={hoverId} onHoverRow={hoverPass} upOnly={props.legendUpOnly ?? false} />;
+  const legend = <Legend rows={rows} bodies={lines} highlightedPassId={highlightedPassId} onActivate={select} onFocusRow={focusRow} lead={lead} hoveredPassId={hoverId} onHoverRow={hoverPass} />;
   // R54 (FR-LIVE-7 as amended v1.1.1, D-269): the view toggle and its note. On the guide they head the figure; on the live
   // page (`fill`) they go to the view for the frame's controls slot, so the row above the drawing is one row.
   const { viewAction } = useContext(ChartFrameSlots);

@@ -121,17 +121,22 @@ describe('<LocationInput>', () => {
     expect(screen.queryByRole('button', { name: 'Clear saved location' })).toBeNull();
   });
 
+  // R231 (FR-OPEN-5 as amended, V301-21): the place, then the row of the device and the coordinates disclosure, whose fields it opens in place.
   it('every control is reachable by Tab in order and the container has no axe violations', async () => {
     const user = userEvent.setup();
     const { container } = setup(device);
     await user.tab();
     expect(screen.getByRole('combobox', { name: 'Place name' })).toHaveFocus();
     await user.tab();
+    expect(screen.getByRole('button', { name: 'Use my location' })).toHaveFocus();
+    await user.tab();
+    const disclosure = screen.getByTestId('coords-disclosure');
+    expect(disclosure).toHaveFocus();
+    await user.keyboard('{Enter}');
+    await user.tab();
     expect(screen.getByLabelText('Coordinates · e.g. -38.93, -67.99')).toHaveFocus();
     await user.tab();
     expect(screen.getByLabelText('Altitude (m)')).toHaveFocus();
-    await user.tab();
-    expect(screen.getByRole('button', { name: 'Use my location' })).toHaveFocus();
     await user.tab();
     expect(screen.getByRole('button', { name: 'Clear saved location' })).toHaveFocus();
     expect(await axe(container)).toHaveNoViolations();

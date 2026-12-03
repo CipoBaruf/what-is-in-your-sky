@@ -1,4 +1,5 @@
 import { cutTrack } from '../../../../../lib/arcReveal';
+import { compassId, compassPoint, type CompassPoint } from '../../../../../lib/compass';
 import { interpolateTrack, resampleArc, splitArcAt, toDome, type Vec3 } from '../../../../../lib/skyGeometry';
 import type { MoonState, Pass, PassPoint } from '../../../../../model';
 import { moonVisible, sunVisible } from '../bodies';
@@ -425,25 +426,20 @@ export function pointMark(at: Tuple3, color?: string): Poly {
   return painted({ vertices: [at, at] }, color);
 }
 
-export const COMPASS: readonly { label: string; azDeg: number }[] = [
-  { label: 'N', azDeg: 0 },
-  { label: 'NE', azDeg: 45 },
-  { label: 'E', azDeg: 90 },
-  { label: 'SE', azDeg: 135 },
-  { label: 'S', azDeg: 180 },
-  { label: 'SW', azDeg: 225 },
-  { label: 'W', azDeg: 270 },
-  { label: 'NW', azDeg: 315 },
-];
+/** The eight compass names' bearings; the letters are `compassPoint`'s, in the active language (D-1328). */
+export const COMPASS_AZIMUTHS: readonly number[] = [0, 45, 90, 135, 180, 225, 270, 315];
 
 export interface CompassAnchor extends Anchor {
+  /** What the reader sees, in the active language (`O` for west in Spanish). */
   label: string;
+  /** The language-free id, for `data-anchor`. */
+  point: CompassPoint;
   azDeg: number;
 }
 
 /** Hotspot anchors for the eight compass names, just outside the horizon. */
 export function compassAnchors(): CompassAnchor[] {
-  return COMPASS.map(({ label, azDeg }) => ({ id: `compass-${label}`, label, azDeg, at: tuple(toDome(azDeg, 0), COMPASS_LABEL_RADIUS) }));
+  return COMPASS_AZIMUTHS.map((azDeg) => ({ id: `compass-${compassId(azDeg)}`, label: compassPoint(azDeg), point: compassId(azDeg), azDeg, at: tuple(toDome(azDeg, 0), COMPASS_LABEL_RADIUS) }));
 }
 
 /** FR-LEG-1 (R45): the legend key's anchor, at the peak marker, just outside the dome like the other pass labels were. */

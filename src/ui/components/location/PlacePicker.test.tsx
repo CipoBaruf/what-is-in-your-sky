@@ -14,6 +14,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { en } from '../../../i18n/en';
 import { es } from '../../../i18n/es';
@@ -148,6 +149,22 @@ describe('<PlacePicker>', () => {
     rerender(picker(search, onObserver, CIPOLLETTI_OBSERVER));
     expect(screen.getByTestId('place-confirmation')).toHaveTextContent('Using the centre of Cipolletti, Rio Negro, Argentina (−38.93, −67.99).');
     expect(input).toHaveAccessibleDescription('Using the centre of Cipolletti, Rio Negro, Argentina (−38.93, −67.99).');
+  });
+
+  it('FR-REV-18: the active row is FR-CTRL-2’s block with --radius-2, as an option that is on; the others take none', async () => {
+    const user = userEvent.setup();
+    const search = vi.fn<PlaceSearchFn>().mockResolvedValue([ROSARIO_AR, ROSARIO_PH, SINGAPORE]);
+    const { input } = setup(search);
+    await user.type(input, 'Rosario{Enter}');
+    const options = await screen.findAllByRole('option');
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    expect(options[1]?.className).toMatch(/optionActive/);
+    expect(options[0]?.className).not.toMatch(/optionActive/);
+    const css = readFileSync('src/ui/components/location/PlacePicker.module.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    // The rule of its own, after the one `.option` shares with it.
+    const rule = (sel: string): string => [...css.matchAll(new RegExp(`(?:^|\\n)${sel.replace(/\./g, '\\.')} \\{([^}]*)\\}`, 'g'))].at(-1)?.[1] ?? '';
+    expect(rule('.optionActive')).toMatch(/border-radius:\s*var\(--radius-2\)/);
+    expect(rule('.optionActive')).toMatch(/background:\s*var\(--fg\)/);
   });
 
   it('walks the list with the arrow keys and picks with Enter; Escape closes it', async () => {

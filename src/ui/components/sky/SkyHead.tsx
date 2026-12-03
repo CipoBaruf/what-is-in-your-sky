@@ -22,6 +22,8 @@ import styles from './SkyHead.module.css';
  * still the page's Back (`onBack`): every page's Back is the history-aware rule of §4.37, not an address.
  *
  * R212 (FR-LAND-1, D-1230): none on the live page a visit opened on, which is the first page.
+ *
+ * R234 (FR-REV-6): the back is `← back` / `← volver` in `--fg-dim` with no box, the header's own control (FR-CTRL-5).
  */
 export interface SkyHeadProps {
   /** The page's one line after `[ ← ]`: one `<p>` that sets its own sizes and does not wrap, cut with an ellipsis at its end. */
@@ -40,7 +42,7 @@ export function SkyHead({ line, onBack, backRef, className }: SkyHeadProps) {
   return (
     <div className={[styles.head, className].filter(Boolean).join(' ')} data-testid="live-head">
       {/* R222 (D-1230): a page with no Back (the live page, a tab) hands in no `onBack`. */}
-      {!atStart && onBack !== undefined && <TextButton label={t.header.back} aria-label={t.header.backName} className={`${styles.back} target`} onClick={onBack} ref={backRef} data-testid="live-back" />}
+      {!atStart && onBack !== undefined && <TextButton bare inline tone="dim" label={t.header.backWords} aria-label={t.header.backName} className={`${styles.back} target`} onClick={onBack} ref={backRef} data-testid="live-back" />}
       <div className={styles.time}>{line}</div>
     </div>
   );

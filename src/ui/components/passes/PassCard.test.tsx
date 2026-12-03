@@ -72,6 +72,19 @@ describe('<PassCard> (FR-FIRST-10)', () => {
     expect(screen.getByTestId('next-tag')).toHaveTextContent('Próxima ISS');
   });
 
+  it('writes west as O in Spanish, W in English (R238, FR-I18N-4 as amended, D-1328)', () => {
+    const pass = { ...samplePass, peak: { ...samplePass.peak, azDeg: 247.5 } };
+    const { unmount } = render(<PassCard pass={pass} timeZone={null} />);
+    expect(screen.getByTestId('card-detail')).toHaveTextContent('1 min · peak 10° WSW · mag +0.5');
+    unmount();
+    render(
+      <I18nProvider locale="es">
+        <PassCard pass={pass} timeZone={null} />
+      </I18nProvider>,
+    );
+    expect(screen.getByTestId('card-detail')).toHaveTextContent('1 min · máx. 10° OSO · mag +0,5');
+  });
+
   it('dense, is one line — the time, the name, the peak and the brightness, no minutes — in both languages (V214-38)', () => {
     const pass = { ...samplePass, durationS: 600, peakMagnitude: 3.6, peak: { ...samplePass.peak, elDeg: 32, azDeg: 112.5 } };
     const { unmount } = render(<PassCard pass={pass} timeZone={null} dense />);
@@ -127,7 +140,7 @@ describe('<PassCard> (FR-FIRST-10)', () => {
     rerender(<PassCard pass={{ ...upNoGlare, twilight: true, moonGlare: { glare: true, separationDeg: 8.2 } }} timeZone={null} weather={forecast} />);
     expect(within(card).queryByTestId('moon-at-peak')).toBeNull();
     const flags = within(card).getByTestId('card-flags');
-    expect(flags).toHaveTextContent(/^Clear.*sky still bright.*moon glare/);
+    expect(flags).toHaveTextContent(/^\[clear\].*sky still bright.*moon glare/);
     // The first line, the detail and the flags: three lines, nothing after them but the control.
     expect([...card.children].map((child) => child.getAttribute('data-testid') ?? child.tagName)).toEqual(['card-first-line', 'card-detail', 'card-flags']);
   });
@@ -141,22 +154,47 @@ describe('<PassCard> (FR-FIRST-10)', () => {
     expect([...tabStops]).toEqual([screen.getByRole('button', { name: 'Open guide → ISS (Zarya)' })]);
     // The stretched control comes last, so its box lies over the tags and the cloud line.
     expect(card.lastElementChild).toBe(screen.getByRole('button'));
-    expect(within(card).getByText('Clear')).not.toHaveAttribute('tabindex');
+    expect(within(card).getByText('[clear]').parentElement).not.toHaveAttribute('tabindex');
     expect(within(card).getByText('[moon glare]').parentElement).not.toHaveAttribute('tabindex');
     expect(container.querySelector('[tabindex="0"]')).toBeNull();
   });
 
-  it('wears the cloud word at the peak when given a forecast, "weather unknown" for null, and none when omitted (FR-WX-3, US-7 AC2)', () => {
+  it('wears the cloud tag at the peak when given a forecast, [no forecast] for null, and none when omitted (FR-WX-3, US-7 AC2)', () => {
     const { rerender } = render(<PassCard pass={samplePass} timeZone="America/Argentina/Salta" weather={forecast} />);
     const card = screen.getByRole('article');
     // max(10, 10, 0.7·40) = 28 %: clear, the figure in the tooltip (D-1028).
-    expect(within(card).getByText('Clear')).toHaveAttribute('data-state', 'clear');
+    expect(within(card).getByText('[clear]').parentElement).toHaveAttribute('data-state', 'clear');
     expect(within(card).getByRole('tooltip')).toHaveTextContent('28 % effective cloud at the pass peak.');
     expect(within(card).getByRole('tooltip')).toHaveTextContent('fetched 2026-09-11 04:48:14 GMT-3');
     rerender(<PassCard pass={samplePass} timeZone={null} weather={null} />);
-    expect(within(card).getByText('Weather unknown')).toHaveAttribute('data-state', 'unknown');
+    expect(within(card).getByText('[no forecast]').parentElement).toHaveAttribute('data-state', 'unknown');
     rerender(<PassCard pass={samplePass} timeZone={null} />);
-    expect(within(card).queryByText('Weather unknown')).toBeNull();
+    expect(within(card).queryByTestId('cloud-tag')).toBeNull();
+  });
+
+  // R234 (FR-REV-5, FR-CTRL-14): the cloud forecast is a `Tag` in its tone, in both languages, not words in `--danger`.
+  it('FR-REV-5: the cloud forecast is a tag in each state, its explanation the tag description', () => {
+    const cloudy = (pct: number): WeatherSnapshot => ({ ...forecast, hourly: forecast.hourly.map((h) => ({ ...h, totalPct: pct, lowPct: pct })) });
+    const cases = [
+      [20, 'clear', '[clear]', '[despejado]'],
+      [50, 'partly', '[partly]', '[parcial]'],
+      [95, 'obscured', '[obscured]', '[cubierto]'],
+    ] as const;
+    for (const [pct, state, en, es] of cases) {
+      const { unmount } = render(<PassCard pass={samplePass} timeZone={null} weather={cloudy(pct)} />);
+      const tag = screen.getByTestId('cloud-tag');
+      expect(tag).toHaveTextContent(en);
+      expect(tag.parentElement).toHaveAttribute('data-state', state);
+      expect(tag.parentElement).toHaveAccessibleDescription(/effective cloud at the pass peak/);
+      unmount();
+      const r = render(
+        <I18nProvider locale="es">
+          <PassCard pass={samplePass} timeZone={null} weather={cloudy(pct)} />
+        </I18nProvider>,
+      );
+      expect(screen.getByTestId('cloud-tag')).toHaveTextContent(es);
+      r.unmount();
+    }
   });
 
   it('is one control, named after the pass, only when it can open; the open card is marked', async () => {

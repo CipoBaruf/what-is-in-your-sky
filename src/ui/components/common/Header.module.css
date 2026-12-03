@@ -44,7 +44,8 @@
   font-size: inherit;
   line-height: inherit;
   font-weight: inherit;
-  color: var(--accent);
+  /* R234 (FR-REV-12): a page name is not a link — `--fg`, not the accent. */
+  color: var(--fg);
 }
 
 .compact .pageName::before {

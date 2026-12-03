@@ -15,8 +15,10 @@
   text-overflow: ellipsis;
 }
 
+/* R234 (FR-REV-10): `pre` keeps the space before `·`, which a flex item would otherwise drop. */
 .example {
   flex: 0 0 auto;
+  white-space: pre;
   color: var(--fg-dim);
 }
 

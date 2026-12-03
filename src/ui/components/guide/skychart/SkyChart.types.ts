@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { SkyPick } from '../../sky/facts/subject';
 import type { ArcState } from '../../../../lib/arcReveal';
-import type { CompassPoint } from '../../../../lib/compass';
+import { compassId, type CompassPoint } from '../../../../lib/compass';
 import type { LegendRow } from '../../../../lib/legend';
 import type { SunState } from '../../../../lib/skyBodies';
 import type { ChartView, EpochMs, GlobeTurn, MoonState, Observer, Pass } from '../../../../model';
@@ -17,8 +17,8 @@ import type { HandPose } from './window/useViewRotation';
  * pulling the camera and the projection in with it; `camera.ts` re-exports
  * them for the picker and the tests.
  */
-/** The picker's eight points, in the order the row shows them. */
-export const FACING_POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const satisfies readonly CompassPoint[];
+/** The picker's eight points, in the order the row shows them: the ids every 45° (D-1328: the buttons write them with `compassLabel`). */
+export const FACING_POINTS: readonly CompassPoint[] = [0, 45, 90, 135, 180, 225, 270, 315].map((azDeg) => compassId(azDeg));
 /**
  * R127 (FR-SKY-13, D-797): the live page's option that follows a pass, by the
  * pass's id — D-797's `{ pass: string }` written as a string, since the toggle
@@ -31,7 +31,7 @@ export const passFacing = (passId: string): PassFacing => `pass:${passId}`;
 export const facedPassId = (option: string): string | null => (option.startsWith('pass:') ? option.slice('pass:'.length) : null);
 export const isPassFacing = (option: string): option is PassFacing => option.startsWith('pass:');
 /** What the picker can offer: a point, the zenith, (the pass detail) the explained pass's peak, or (the live page) the highlighted pass's key. */
-export type FacingOption = (typeof FACING_POINTS)[number] | 'up' | 'peak' | PassFacing;
+export type FacingOption = CompassPoint | 'up' | 'peak' | PassFacing;
 /** The stars page's and the live page's list: the eight points, then the zenith. */
 export const FACING_OPTIONS: readonly FacingOption[] = [...FACING_POINTS, 'up'];
 /** The pass detail's list (D-790): `peak` first, then the eight points and the zenith. */
@@ -244,14 +244,6 @@ export interface SkyChartProps {
    * page turns its follow state off. A pinch does not call it.
    */
   onFollowEnd?: (pose: HandPose) => void;
-  /**
-   * R77 (FR-WATCH-3, FR-MOON-3 as amended v2.0): the legend's Moon line carries the phase and the
-   * illumination. The compact live page alone passes it — that is the line its conditions line hands
-   * them to — and FR-MOON-3 leaves the Now panel, the wide live page and every other legend unchanged.
-   */
-  moonPhase?: boolean;
-  /** R219 (FR-NOW-2, D-1239): the legend in its up-only form, `Up now` — the wide live page's rail alone. */
-  legendUpOnly?: boolean;
   /**
    * FR-WIN-4 / D-240 (R47): a view that cannot stay mounted says why — the
    * window after a refused orientation permission (`denied`) or on a phone

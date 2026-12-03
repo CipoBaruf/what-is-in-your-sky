@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MOON_DOWN, MOON_FIXTURE } from '../../../../../tests/support/moonFixtures';
 import type { MoonPhaseName } from '../../../../model';
-import { MOON_PHASE_GLYPH, moonGlyph, moonVisible, sunListed, sunVisible } from './bodies';
+import { MOON_PHASE_GLYPH, moonGlyph, moonVisible, sunVisible } from './bodies';
 
 /**
  * R22, FR-DOME-6: the reading both views share. These are the rules that keep
@@ -14,11 +14,6 @@ describe('the Sun', () => {
   it('FR-DARK-2: is drawn while its centre is above the horizon', () => {
     for (const altDeg of [0.01, 40, 90]) expect(sunVisible({ altDeg })).toBe(true);
     for (const altDeg of [0, -0.1, -8, -30]) expect(sunVisible({ altDeg })).toBe(false);
-  });
-
-  it('keeps its legend line down to −18° (D-1262)', () => {
-    for (const altDeg of [40, 0, -8, -17.9]) expect(sunListed({ altDeg })).toBe(true);
-    for (const altDeg of [-18, -30]) expect(sunListed({ altDeg })).toBe(false);
   });
 });
 

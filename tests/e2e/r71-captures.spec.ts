@@ -99,9 +99,9 @@ test('the compact live page at 390 × 844: the empty list', async ({ page }) => 
     }, { timeout: 30_000 })
     .toBe('next');
   await satellitesOpen(page);
-  await expect(page.getByTestId('legend-empty')).toHaveText('nothing up right now');
-  const panel = await page.getByTestId('chart-legend-slot').boundingBox();
-  expect(panel?.height, 'an empty panel is two tap rows like any other').toBeCloseTo(96, 0);
+  // R233 (FR-REV-2, D-1326): the one form — the empty line, then the Moon's and the Sun's rows at every altitude.
+  await expect(page.getByTestId('legend-up-none')).toHaveText('No satellite up');
+  await expect(page.getByTestId('chart-legend').locator('[data-body]')).toHaveCount(2);
   await page.screenshot({ path: `${CAPTURE_DIR}/r71-live-390x844-empty-dark-en.png` });
 });
 

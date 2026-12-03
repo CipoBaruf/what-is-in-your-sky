@@ -18,59 +18,10 @@
   padding-bottom: 0;
 }
 
-.location section > div:first-of-type,
-.coords > div > div {
-  gap: 0;
-}
-
-/* R104 (D-704): the coordinates disclosure is a `TextButton`; nothing here draws on it. R129 (D-845): the way back is the header's. */
-
-/* R75 (FR-SET-1): `[ Use my location ] [ coordinates ]`, one row of FR-COMP-4's
-   36 cells. The device button's own block keeps its bottom margin and its error
-   line; the disclosure sits beside the button, on its line. The device button is
-   the same text control as the disclosure (R104): a bordered box's two cells of
-   padding a side are what pushed `[ coordinates ]` onto a second line at 390 px. */
-.controlRow {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--cell);
-}
-
-.controlRow > * {
-  margin-bottom: 0;
-}
-
-/* The fields the disclosure opens, under the row; `hidden` takes them out, so
-   this block sets no `display` of its own. The two fields share one line:
-   22 + 2 + the altitude label's 12 is 36 cells, where the panel's 24-cell
-   coordinate field would wrap the altitude under it. */
-.coords > div {
-  margin-bottom: 0;
-}
-
-.coords input:not([inputmode='decimal']) {
-  width: calc(22 * var(--cell));
-}
-
-/* R84 (FR-FIRST-2 as amended v2.1, D-558): the coordinate label carries its
-   example, "Coordinates · e.g. -38.93, -67.99", which is wider than the field;
-   it wraps inside the field's 22 cells rather than widening it, and the two
-   fields line up at their boxes. */
-.coords > div {
-  align-items: flex-end;
-}
-
-.coords > div > div:first-child {
-  width: calc(22 * var(--cell));
-}
+/* R231 (V301-21): the place form, the coordinates disclosure with it, is `LocationInput`'s, the dialog's too; nothing here places its rows. R129 (D-845): the way back is the header's. */
 
 /* Each heading is a rule with the block directly under it: the rule is the separation. */
 .page section > h2 {
-  margin-bottom: 0;
-}
-
-/* The place field's own bottom margin is the wide panel's; here the control row under it is tap-tall. */
-.location section > div:first-of-type {
   margin-bottom: 0;
 }
 
@@ -121,13 +72,5 @@
   /* The heading's rule sits `--space-2` over the first row: the section's row gap less the difference. */
   .page section > h2 {
     margin-bottom: calc(var(--space-2) - var(--space-3));
-  }
-
-  /* The phone sets a field's label, box and help line flush (`gap: 0`, FR-SET-2's fit), and the focus ring, drawn
-     `--focus-offset` + `--focus-ring` (4 px) outside the box, then lies over the label and the help line. On a desk
-     they stand `--space-1` apart, clear of the ring. */
-  .location section > div:first-of-type,
-  .coords > div > div {
-    gap: var(--space-1);
   }
 }

@@ -9,7 +9,8 @@
 
 .active,
 .saved,
-.note {
+.note,
+.foot {
   margin: 0;
 }
 
@@ -27,35 +28,78 @@
   margin: 0;
 }
 
-/* R76 (FR-FIRST-2): the place dialog's input group — the primary action, then its two alternatives, one column at
-   every width, and the foot's note at 14 px. R218 (FR-DS-12): the group and its inputs are `Stack`s of rows, the
-   dialog's one rhythm. The alternatives' wrapper steps aside so the three are one list's items. */
+/* R231 (FR-OPEN-5, FR-LAND-4 as amended, V301-21): the one place form — the dialog's and the settings page's. Its rows
+   are the `Stack`'s `--gap-row` (`--space-1`, which only primitives read by name) apart (FR-DS-12), every one from the column's left edge, no frame round any of them. */
+
+/* The place row: the label in its `--label-col` column on the input's baseline (the field's rows — the list, the
+   status, the confirmation — hang under the input in the control's column), the input the rest of the row. */
+.placeRow {
+  align-items: baseline;
+}
+
+.placeRow > :last-child > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* `Use my location` and the coordinates disclosure on one row, a cell apart, each its own width; the device's feedback
+   lines (progress, failure) under the row across both columns, `--gap-row` under the drawn box (`StatusLine under`,
+   D-1373). The device's own `Stack` steps aside so its button and its lines are this grid's items. The third track
+   takes the rest of the column, so a line spanning all three is sized by the column and wraps in it; with only the two
+   `max-content` tracks its one-line width set theirs and ran the grid off the screen. */
+.actions {
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-1) var(--cell);
+}
+
+.actions > .device {
+  display: contents;
+}
+
+.actions > .device > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.actions > .device > :first-child {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.disclosure {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+/* Where US-3 AC1 withholds the device button, the disclosure is the row's first box, at the column's edge. */
+.actions:not(:has(> .device)) > .disclosure {
+  grid-column: 1;
+}
+
+/* The fields the disclosure opens, in place under the row; `continue` after them is a lone button on its row, its hit
+   box its own width at the column's edge (FR-REV-19, D-1373). `hidden` takes the block out. */
+.coords {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-1);
+}
+
+.coords[hidden] {
+  display: none;
+}
+
+.coords > button {
+  justify-self: start;
+}
+
+.note {
+  font-size: var(--small);
+  line-height: var(--small-row);
+}
 
 /* The saved places carry a row's margin for the settings panel, where they follow a sentence; in the group the grid's gap is already that row, and the two together left two. */
 .group > [data-testid='favourites'] {
   margin-top: 0;
 }
-
-.alternatives {
-  display: contents;
-}
-
-.foot {
-  display: grid;
-  gap: 0;
-}
-
-.group .note {
-  font-size: var(--small);
-  line-height: var(--small-row);
-}
-
-.group[data-look='boxed'] > .foot {
-  margin-top: auto;
-}
-
-/* R105 (D-720): the boxed foot's rule is a `Rule`, the foot's first row, with the 0.75 rem that was the foot's padding under it. */
-.footRule {
-  margin-bottom: var(--space-2);
-}
-

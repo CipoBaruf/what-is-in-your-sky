@@ -117,7 +117,8 @@ describe('the v1 capture set', () => {
     // 390 and 1280 and no 360 beside them — `stars-zoom` among them, FR-LOOK-12's 390 joining FR-SKY-9's 1280.
     // R165 (FR-CLEAN-9): `stars-whole-passes` left with the stars page's passes. R171: `stars-whole` kept its 390 alone.
     // R222: `stars-zoom` left with the stars page.
-    const NAMED_PAIR = new Set(['live-twilight']);
+    // R231 (FR-OPEN-5 as amended, FR-REV-18, FR-REV-3): the place dialog, its suggestions and the settings page with the example.
+    const NAMED_PAIR = new Set(['live-twilight', 'place-dialog', 'place-suggest', 'settings-example']);
     // R161 (FR-PHONE-16): the pass detail at 390 × 667, the one screen with a height of its own.
     const SHORT = new Set(['guide-short']);
     // R203 (FR-OPEN-7, D-1205): the pages the example opens, at the phone's and the desk's size. R212 (FR-LAND-1,
@@ -219,8 +220,9 @@ describe('the v1 capture set', () => {
     // `stars-globe-*`, − 4 `sky-stars-star-facts`, − 4 each for `stars-whole-following` and `stars-following`, − 8 each
     // for `stars-sheet` and `stars-zoom`, − 4 `first-stars`.
     // R227 (FR-LAND-4, FR-NOW-3, D-1245): + 2 `first-live` at 1024, + 2 `first-sheet` (390), + 4 `live-tonight` at 1280.
+    // R231 (FR-OPEN-5 as amended, FR-REV-18, FR-REV-3): + 8 each for `place-dialog`, `place-suggest` and `settings-example` (390, 1280).
     // R229 (FR-STRIP-1 as amended, D-1323): + 4 `live-strip-watch` (390).
-    expect(captureSet()).toHaveLength(292);
+    expect(captureSet()).toHaveLength(316);
   });
 
   it("FR-WIDE-12: the eight v2.14 desk screens at 1280 in the set's themes and languages, and polar a phone's", () => {
