@@ -1,4 +1,4 @@
-import { compassPoint, normalizeAzimuthDeg, type CompassPoint } from '../../../../../lib/compass';
+import { compassPoint, normalizeAzimuthDeg, type CompassLabel } from '../../../../../lib/compass';
 import { degrees } from '../../../../../lib/format';
 import { toDome } from '../../../../../lib/skyGeometry';
 import type { Pass } from '../../../../../model';
@@ -212,7 +212,7 @@ export function drag(state: CameraState, dxPx: number, dyPx: number): CameraStat
 }
 
 /** FR-GUIDE-4: what the readout under the dome says, as parameters; `Messages['chart']['readout']` words it (R17, FR-I18N-2). */
-export function readoutParams(state: CameraState): { point: CompassPoint; azimuth: string; tilt: string } {
+export function readoutParams(state: CameraState): { point: CompassLabel; azimuth: string; tilt: string } {
   return { point: compassPoint(state.facingAzDeg), azimuth: degrees(state.facingAzDeg), tilt: degrees(state.tiltDeg) };
 }
 

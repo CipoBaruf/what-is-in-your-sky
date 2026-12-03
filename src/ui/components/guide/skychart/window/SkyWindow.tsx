@@ -1234,15 +1234,15 @@ export function SkyWindow(props: SkyWindowProps) {
                     <line x1={-6} y1={0} x2={6} y2={0} />
                     <line x1={0} y1={-6} x2={0} y2={6} />
                   </g>
-                  {COMPASS.map(({ azDeg, name, major }) => (
+                  {COMPASS.map(({ azDeg, point, major }) => (
                     <text
-                      key={name}
+                      key={point}
                       className={major ? styles.compassMajor : styles.compass}
-                      {...(major ? { 'data-anchor': name } : { 'data-compass': name })}
+                      {...(major ? { 'data-anchor': point } : { 'data-compass': point })}
                       textAnchor="middle"
                       {...placed(at({ azDeg, elDeg: NAME_ALT_DEG }), view)}
                     >
-                      {name}
+                      {compassPoint(azDeg)}
                     </text>
                   ))}
                 </g>

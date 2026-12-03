@@ -1,4 +1,4 @@
-import type { CompassPoint } from '../../lib/compass';
+import type { CompassLabel } from '../../lib/compass';
 import { laterIsBetter } from '../../lib/nightClouds';
 import type { CloudState, PassBoundaryReason, TonightCloud } from '../../model';
 
@@ -31,7 +31,7 @@ export const home = {
        * `Tiangong · NE 11° → ENE`: the pass, where it peaks and how high, and where it goes. Under the example
        * (FR-OPEN-13, D-1210) the height is a word and stands alone, `Tiangong · almost overhead → ENE`, so the line keeps its 34 cells.
        */
-      path: (p: { name: string; peakPoint: CompassPoint | null; peak: string; endPoint: CompassPoint }) => `${p.name} · ${p.peakPoint === null ? '' : `${p.peakPoint} `}${p.peak} → ${p.endPoint}`,
+      path: (p: { name: string; peakPoint: CompassLabel | null; peak: string; endPoint: CompassLabel }) => `${p.name} · ${p.peakPoint === null ? '' : `${p.peakPoint} `}${p.peak} → ${p.endPoint}`,
       none: (hours: number) => `No visible pass in ${String(hours)} h`,
       pending: 'Looking for the next pass…',
     },
@@ -49,7 +49,7 @@ export const home = {
       },
       /** As `dark`'s: no cloud word with no zone yet. With no dark band to name a stretch of, a change is `Variable`. */
       noDark: (cloud: TonightCloud | null) => `No full dark${cloud === null ? '' : ` · ${doorCloud(cloud)}`}`,
-      brightest: (p: { name: string; point: CompassPoint }) => `Brightest now: ${p.name}, ${p.point}`,
+      brightest: (p: { name: string; point: CompassLabel }) => `Brightest now: ${p.name}, ${p.point}`,
       from: (time: string) => `Stars from ${time}`,
       /** The Sun up and no dark band tonight to wait for (a polar summer). */
       noNight: 'No dark sky tonight',

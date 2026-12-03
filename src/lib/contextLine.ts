@@ -1,5 +1,5 @@
 import type { CloudState, EpochMs, Pass, PassBoundaryReason, SkyState } from '../model';
-import { compassPoint, type CompassPoint } from './compass';
+import { compassPoint, type CompassLabel } from './compass';
 import { isTonight, type Interval } from './shownTime';
 import type { Span } from './timeStripe';
 
@@ -20,7 +20,7 @@ import type { Span } from './timeStripe';
 export type UpEvent = 'peak' | PassBoundaryReason;
 
 export type ContextParts =
-  | { kind: 'up'; name: string; event: UpEvent; point: CompassPoint; inMs: number }
+  | { kind: 'up'; name: string; event: UpEvent; point: CompassLabel; inMs: number }
   | { kind: 'none'; reason: NoPassReason }
   | { kind: 'sky'; sky: SkyState | null; cloud: CloudState; nextAt: EpochMs };
 
