@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, type FocusEvent, type ReactNode } from 'react';
 import { useT } from '../../../../i18n/useT';
 import type { Speed } from '../../../../lib/playback';
 import type { SkyBand } from '../../../../lib/timeStripe';
@@ -47,26 +47,27 @@ export function TimeControl({ playback, passes, bands, now, timeZone, clouds, un
   /*
    * The overview moves from the group's head into the scrub block as the state changes, so it is a new element: a
    * reader stepping it with the arrow keys — which is how a key enters scrubbing — would lose focus at the first key.
-   * The row remembers that it held focus, and the new one takes it back (R78's rule, moved here with the row).
+   * The row remembers that it held focus, and the new one takes it back (R78's rule, moved here with the row). R236: the
+   * playback row moves the same way, so a row names in `data-refocus` the control that takes the focus back.
    */
   const focused = useRef<string | null>(null);
   useLayoutEffect(() => {
     if (focused.current === null || (document.activeElement !== null && document.activeElement !== document.body)) return;
     document.querySelector<HTMLElement | SVGElement>(`[data-testid="${focused.current}"]`)?.focus();
   }, [scrubbing]);
-  const remember = (id: string) => ({
-    onFocus: () => {
-      focused.current = id;
+  const focusEvents = {
+    onFocus: (event: FocusEvent) => {
+      focused.current = (event.target as Element).closest('[data-refocus]')?.getAttribute('data-refocus') ?? null;
     },
     onBlur: () => {
       focused.current = null;
     },
-  });
+  };
   const overview = (
     <div
       className={styles.overviewRow}
       data-testid="overview-row"
-      {...remember('stripe-overview')}
+      data-refocus="stripe-overview"
     >
       <StripeOverview span={span} passes={passes} bands={bands} t={t} timeZone={timeZone} speed={speed} onScrub={playback.scrub} clouds={clouds} />
     </div>
@@ -77,13 +78,13 @@ export function TimeControl({ playback, passes, bands, now, timeZone, clouds, un
     if (!scrubbing && next !== 1) playback.play();
   };
   const controls = (
-    <div className={styles.timeRow} data-testid="playback-row" {...remember('live-play')}>
+    <div className={styles.timeRow} data-testid="playback-row" data-refocus="live-play">
       <PlaybackControls playing={playback.playing} speed={playback.speed} watching={playback.watching} onPlay={playback.play} onPause={playback.pause} onSpeed={onSpeed} />
     </div>
   );
   if (!scrubbing) {
     return (
-      <section className={styles.time} aria-labelledby={headingId} data-testid="time-control" data-state="watching">
+      <section className={styles.time} aria-labelledby={headingId} data-testid="time-control" data-state="watching" {...focusEvents}>
         {heading}
         {overview}
         {controls}
@@ -92,7 +93,7 @@ export function TimeControl({ playback, passes, bands, now, timeZone, clouds, un
     );
   }
   return (
-    <section className={styles.time} aria-labelledby={headingId} data-testid="time-control" data-state="scrubbing">
+    <section className={styles.time} aria-labelledby={headingId} data-testid="time-control" data-state="scrubbing" {...focusEvents}>
       {heading}
       <div className={styles.block} data-testid="stripe-block" data-placement="under">
         <div className={styles.timeRow} data-testid="time-row">
