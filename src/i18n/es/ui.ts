@@ -132,6 +132,7 @@ export const ui: typeof EnUi = {
   location: {
     heading: 'Ubicación',
     placeLabel: 'Nombre del lugar',
+    placeRow: 'Lugar',
     placePlaceholder: 'p. ej. Buenos Aires', // R218 (FR-CTRL-7)
     placeList: 'Lugares coincidentes',
     searching: (query) => `Búsqueda de “${query}”…`,

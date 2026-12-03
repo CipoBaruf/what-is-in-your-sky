@@ -20,7 +20,8 @@
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { openDeskPage } from './deskPages';
-import { caseName, FLOW_CASES, LOCALES, openFlowPage, PHONE, SHEET_CASES, TURNED, type SheetState } from './flowPages';
+import { caseName, FLOW_CASES, LOCALES, openFlowPage, PHONE, SHEET_CASES, TURNED, type Locale, type SheetState } from './flowPages';
+import { NINE_DAYS_ON, stubNetwork } from './liveHelpers';
 
 type Rhythm = 'row' | 'group' | 'section';
 const TOKEN: Record<Rhythm, string> = { row: '--space-1', group: '--space-3', section: '--space-5' };
@@ -171,7 +172,8 @@ for (const locale of LOCALES) {
       for (const gap of measured.sectionGaps) expect(Math.abs(gap - tokens.group), `a section gap of ${String(gap)} px`).toBeLessThanOrEqual(1);
       expect(measured.headings).toHaveLength(3);
       for (const gap of measured.headings) expect(Math.abs(gap - tokens.s2), `a heading gap of ${String(gap)} px`).toBeLessThanOrEqual(1);
-      expect(measured.rows.length).toBeGreaterThan(3);
+      // R231 (V301-21): the place group is one form, its rows `--gap-row` apart (FR-DS-12, measured in the one place form's case below).
+      expect(measured.rows.length).toBeGreaterThanOrEqual(3);
       for (const gap of measured.rows) expect(Math.abs(gap - tokens.s3), `a row gap of ${String(gap)} px`).toBeLessThanOrEqual(1);
       expect(measured.foot).toBeGreaterThanOrEqual(tokens.s5 - 1);
       // The page itself does not scroll: the pane does, where a short window asks it to.
@@ -201,21 +203,26 @@ for (const locale of LOCALES) {
       await openFlowPage(page, 'settings', locale);
       const input = page.locator('#root > main input').first();
       await input.focus();
-      // The field's rows (its label, its box, the help line once a place is picked) stand its row gap apart.
+      // The field's rows (its box, the help line once a place is picked) stand its row gap apart. R231 (V301-21): its
+      // label is the place row's, in the label column beside it.
       const clear = await input.evaluate((el) => {
         const style = getComputedStyle(el);
         // R209 (D-1226): the input stands in its box, which is the field's row.
         const box = el.parentElement;
         const field = box?.parentElement;
         if (!field) throw new Error('the input has no field');
+        // The label's words, not its column: the column runs to the control.
+        const label = el.closest('[data-setting-row]')?.firstElementChild;
+        const words = document.createRange();
+        if (label) words.selectNodeContents(label);
         return {
           ring: parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset),
           gap: parseFloat(getComputedStyle(field).rowGap),
-          above: el.getBoundingClientRect().top - (box?.previousElementSibling?.getBoundingClientRect().bottom ?? -Infinity),
+          beside: el.getBoundingClientRect().left - (label ? words.getBoundingClientRect().right : Infinity),
         };
       });
       expect(clear.ring).toBeGreaterThan(0);
-      expect(clear.above, 'the ring lies over the label').toBeGreaterThanOrEqual(clear.ring);
+      expect(clear.beside, 'the ring lies over the label').toBeGreaterThanOrEqual(clear.ring);
       expect(clear.gap, 'the ring lies over the help line').toBeGreaterThanOrEqual(clear.ring);
     });
   });
@@ -383,3 +390,194 @@ test.describe('FR-DS-12 as amended at 390 × 844, es', () => {
     expect(Math.abs(a.word - a.row)).toBeLessThanOrEqual(1);
   });
 });
+
+/**
+ * R231 (FR-OPEN-5, FR-LAND-4 as amended, V301-21; FR-REV-3, FR-REV-19; D-1373): one place form. In the place dialog at
+ * 390 × 844 and 1280 × 800 every row of the form starts at the group's left edge — the place row's label, `Use my
+ * location`'s drawn box, the coordinate field's box, `continue`'s drawn box and the note — and `continue`'s hit box is
+ * within a cell of its drawn box's width. The device's progress and failure lines stand `--gap-row` under its drawn box,
+ * in the dialog and on the settings page alike. On the settings page with the example (no stored place) no saved-places
+ * slot is drawn and the place and browser groups are `--gap-group` apart.
+ */
+const FORM_SIZES = [PHONE, { width: 1280, height: 800 }] as const;
+const EXAMPLE_ZONE = 'America/Argentina/Buenos_Aires';
+
+/** The example as the observer (no stored place), and a device location that never answers until the test refuses it. */
+async function openExample(page: Page, locale: Locale): Promise<void> {
+  await page.addInitScript((lang) => {
+    sessionStorage.setItem('wiys:followAsked:v1', '1');
+    if (localStorage.getItem('wiys:prefs:v1') === null) localStorage.setItem('wiys:prefs:v1', JSON.stringify({ locale: lang }));
+    // The press waits; the test refuses it (`__geoRefuse`) once the progress line is measured.
+    const w = window as unknown as { __geoRefuse?: () => void };
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        getCurrentPosition: (_ok: unknown, fail: (e: { code: number; message: string }) => void) => {
+          w.__geoRefuse = () => {
+            fail({ code: 1, message: 'denied' });
+          };
+        },
+      },
+    });
+  }, locale);
+  await page.clock.setFixedTime(NINE_DAYS_ON);
+  await stubNetwork(page);
+  await page.route('**/e', (route) => route.fulfill({ status: 204 }));
+}
+
+async function openPlaceDialog(page: Page, locale: Locale): Promise<Locator> {
+  await openExample(page, locale);
+  await page.goto('/');
+  await expect(page.getByRole('main')).toBeVisible({ timeout: 60_000 });
+  // A desk's `change` is the header's; a phone's is the satellites list's head.
+  if ((page.viewportSize()?.width ?? 0) < 964) {
+    await page.evaluate(() => {
+      location.hash = '#pass';
+    });
+  }
+  await page.getByTestId('place-change').first().click({ timeout: 60_000 });
+  const dialog = page.getByTestId('place-dialog');
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+/** The gap from the device button's drawn box to the line under it, and `--gap-row` in px. */
+async function lineGap(scope: Locator, role: 'status' | 'alert'): Promise<{ gap: number; gapRow: number; overrun: number }> {
+  const actions = scope.getByTestId('location-actions');
+  await expect(actions.getByRole(role).filter({ hasText: /\S/ })).toBeVisible();
+  return actions.evaluate((el, which) => {
+    const probe = document.createElement('div');
+    probe.style.height = 'var(--gap-row)';
+    document.body.append(probe);
+    const gapRow = probe.getBoundingClientRect().height;
+    probe.remove();
+    const drawn = el.querySelector('button > span');
+    const line = Array.from(el.querySelectorAll(`[role="${which}"]`)).find((s) => s.textContent?.trim());
+    // The column the form sits in: the dialog's frame, or the settings page's main column.
+    const column = el.closest('[data-testid="place-dialog"], main');
+    if (!drawn || !line || !column) throw new Error('no drawn box, no line or no column');
+    // The line wraps in the column: neither it nor the actions row passes the column's right edge or the viewport's.
+    const right = Math.min(column.getBoundingClientRect().right, document.documentElement.clientWidth);
+    const overrun = Math.max(el.getBoundingClientRect().right, line.getBoundingClientRect().right) - right;
+    return { gap: line.getBoundingClientRect().top - drawn.getBoundingClientRect().bottom, gapRow, overrun };
+  }, role);
+}
+
+async function deviceLines(page: Page, scope: Locator): Promise<void> {
+  const device = scope.getByRole('button', { name: /Use my location|Usar mi ubicación/ });
+  await device.click();
+  const progress = await lineGap(scope, 'status');
+  expect(Math.abs(progress.gap - progress.gapRow), `the progress line stands ${progress.gap.toFixed(1)} px under the drawn box`).toBeLessThanOrEqual(1);
+  await page.evaluate(() => {
+    (window as unknown as { __geoRefuse?: () => void }).__geoRefuse?.();
+  });
+  const failure = await lineGap(scope, 'alert');
+  expect(Math.abs(failure.gap - failure.gapRow), `the failure line stands ${failure.gap.toFixed(1)} px under the drawn box`).toBeLessThanOrEqual(1);
+  expect(failure.overrun, `the failure line runs ${failure.overrun.toFixed(1)} px past the column`).toBeLessThanOrEqual(1);
+}
+
+/** The search's progress line under the place input's drawn box: the geocoder never answers, so it stays on «Searching». */
+async function searchLine(page: Page, scope: Locator): Promise<void> {
+  await page.route('https://geocoding-api.open-meteo.com/**', () => undefined);
+  await scope.getByRole('combobox').fill('Bue');
+  const status = scope.getByTestId('place-search-status');
+  await expect(status).toHaveText(/\S/, { timeout: 10_000 });
+  const measured = await status.evaluate((line) => {
+    const probe = document.createElement('div');
+    probe.style.height = 'var(--gap-row)';
+    document.body.append(probe);
+    const gapRow = probe.getBoundingClientRect().height;
+    probe.remove();
+    const frame = line.closest('[data-setting-row]')?.querySelector('input + span');
+    return { gap: line.getBoundingClientRect().top - (frame?.getBoundingClientRect().bottom ?? NaN), gapRow };
+  });
+  expect(Math.abs(measured.gap - measured.gapRow), `the search line stands ${measured.gap.toFixed(1)} px under the input's box`).toBeLessThanOrEqual(1);
+}
+
+for (const size of FORM_SIZES) {
+  for (const locale of LOCALES) {
+    test.describe(`R231 the one place form at ${String(size.width)} × ${String(size.height)}, ${locale}`, () => {
+      test.use({ viewport: size, timezoneId: EXAMPLE_ZONE, serviceWorkers: 'block' });
+
+      test('FR-OPEN-5 as amended, FR-DS-12, FR-REV-19: the dialog’s rows start at the group’s edge, and continue is its own width', async ({ page }) => {
+        const dialog = await openPlaceDialog(page, locale);
+        await dialog.getByTestId('coords-disclosure').click();
+        const measured = await dialog.getByTestId('location-form').evaluate((form) => {
+          const probe = document.createElement('div');
+          probe.style.width = 'var(--cell)';
+          document.body.append(probe);
+          const cell = probe.getBoundingClientRect().width;
+          probe.remove();
+          const left = form.getBoundingClientRect().left;
+          const at = (el: Element | null | undefined): number => el?.getBoundingClientRect().left ?? NaN;
+          const go = form.querySelector('[data-testid="place-dialog-continue"]');
+          const lefts = {
+            placeLabel: at(form.querySelector('[data-setting-row] > span')),
+            device: at(form.querySelector('[data-testid="location-actions"] button > span')),
+            coords: at(form.querySelector('[data-testid="location-coords"] input + span')),
+            continue: at(go?.querySelector('span')),
+            note: at(form.lastElementChild),
+          };
+          return { left, cell, lefts, hit: go?.getBoundingClientRect().width ?? NaN, drawn: go?.querySelector('span')?.getBoundingClientRect().width ?? NaN };
+        });
+        const off = Object.entries(measured.lefts)
+          .filter(([, x]) => !(Math.abs(x - measured.left) <= 1))
+          .map(([name, x]) => `${name} at ${x.toFixed(1)} px, the group at ${measured.left.toFixed(1)} px`);
+        expect(off).toEqual([]);
+        expect(measured.hit - measured.drawn, `continue’s hit box is ${measured.hit.toFixed(1)} px around a ${measured.drawn.toFixed(1)} px box`).toBeLessThanOrEqual(measured.cell + 1);
+      });
+
+      test('FR-LAND-4: a dialog taller than the window, eight saved places and the coordinates open, scrolls its last row into view', async ({ page }) => {
+        await page.setViewportSize({ width: size.width, height: size.width >= 964 ? 720 : 667 });
+        const places = Array.from({ length: 8 }, (_, i) => {
+          const observer = { lat: -30 - i, lon: -60 - i, altM: 0, label: `${String(-30 - i)}.00, ${String(-60 - i)}.00`, source: 'coords', timeZone: EXAMPLE_ZONE };
+          return { cellKey: `${String(-30 - i)},${String(-60 - i)}`, observer, addedAt: NINE_DAYS_ON - 1_000 * (i + 1), lastUsedAt: NINE_DAYS_ON - 1_000 * (i + 1) };
+        });
+        await page.addInitScript(
+          ([lang, saved]) => {
+            localStorage.setItem('wiys:prefs:v1', JSON.stringify({ locale: lang, favourites: saved }));
+          },
+          [locale, places] as const,
+        );
+        const dialog = await openPlaceDialog(page, locale);
+        await dialog.getByTestId('coords-disclosure').click();
+        await expect(dialog.getByTestId('favourites')).toBeVisible();
+        const reach = await dialog.evaluate((frame) => {
+          const last = frame.querySelector('[data-testid="favourites"]')?.lastElementChild;
+          if (!last) throw new Error('no saved-place rows');
+          last.scrollIntoView({ block: 'end' });
+          return { bottom: last.getBoundingClientRect().bottom, view: window.innerHeight, tall: frame.scrollHeight > window.innerHeight };
+        });
+        expect(reach.tall, 'the dialog is taller than the window').toBe(true);
+        expect(reach.bottom, `the last saved place ends at ${reach.bottom.toFixed(1)} px in a ${String(reach.view)} px window`).toBeLessThanOrEqual(reach.view + 1);
+      });
+
+      test('FR-REV-19: in the dialog the device’s progress and failure lines and the search’s stand --gap-row under the drawn box', async ({ page }) => {
+        const dialog = await openPlaceDialog(page, locale);
+        await deviceLines(page, dialog);
+        await searchLine(page, dialog);
+      });
+
+      test('FR-REV-3, FR-REV-19: settings with the example — no saved-places slot, the groups --gap-group apart, the lines --gap-row under the box', async ({ page }) => {
+        await openExample(page, locale);
+        await page.goto('/#settings');
+        const main = page.locator('#root > main');
+        await expect(page.getByTestId('settings-browser')).toBeVisible({ timeout: 60_000 });
+        await expect(page.getByTestId('favourites')).toHaveCount(0);
+        const measured = await main.evaluate((el) => {
+          const probe = document.createElement('div');
+          probe.style.height = 'var(--gap-group)';
+          document.body.append(probe);
+          const group = probe.getBoundingClientRect().height;
+          probe.remove();
+          const boxes = Array.from(el.querySelectorAll('[data-rhythm="group"]')).map((g) => g.getBoundingClientRect());
+          return { group, count: boxes.length, gaps: boxes.slice(1).map((b, i) => b.top - (boxes[i] as DOMRect).bottom) };
+        });
+        expect(measured.count, 'the place and browser groups, no empty slot between').toBe(2);
+        for (const gap of measured.gaps) expect(Math.abs(gap - measured.group), `a group gap of ${gap.toFixed(1)} px`).toBeLessThanOrEqual(1);
+        await deviceLines(page, main);
+        await searchLine(page, main);
+      });
+    });
+  }
+}

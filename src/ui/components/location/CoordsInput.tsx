@@ -105,13 +105,12 @@ export interface CoordsInputProps {
   initial?: { lat: number; lon: number; altM: number };
   /**
    * R76 (FR-FIRST-2, board 1B): how the pair is drawn. `panel`, the default, is
-   * the settings page's two labelled fields. The home group's two looks share
-   * one layout — one visible label over the pair, the altitude beside the
-   * coordinates with its unit inside its box ("0 m"), and the altitude's own
-   * label read by assistive technology only — and differ in the frame: `boxed`
-   * (a phone) sits in a ruled box, `plain` (the wide Where pane) does not.
+   * two labelled fields side by side. `plain` is the place form's (R231, V301-21: the
+   * phone's ruled `boxed` look went): one visible label over the pair, the altitude
+   * beside the coordinates with its unit inside its box ("0 m"), and the altitude's
+   * own label read by assistive technology only.
    */
-  look?: 'panel' | 'boxed' | 'plain';
+  look?: 'panel' | 'plain';
 }
 
 export function CoordsInput({ onObserver, id, initial, look = 'panel' }: CoordsInputProps) {
@@ -193,7 +192,7 @@ export function CoordsInput({ onObserver, id, initial, look = 'panel' }: CoordsI
     <Field
       id={inputId}
       label={t.location.coordsLabel}
-      {...(home ? { size: 'small' as const, box: look === 'boxed', trailing: altitude, className: look === 'plain' ? styles.plain : undefined } : { cells: 24 })}
+      {...(home ? { size: 'small' as const, trailing: altitude, className: styles.plain } : { cells: 24 })}
       inputMode="text"
       autoComplete="off"
       spellCheck={false}

@@ -88,6 +88,16 @@ Phase file of PLAN.md (FR-SDD-3); ids resolve through `docs/sdd/ids.md`.
   `phrases.ts` reads `compassId`, because its directions index the spelled-out names. The facing picker writes its points with `compassLabel(id)`, and `FACING_POINTS` is built from `compassId` every 45°; the polar view's four letters read `compassPoint` as the dome's, globe's and window's do.
 - **D-1364 — The literal test covers every point with a W, outside tests and one coordinate field.** *(R238; D-1328.)*
   `compassLiterals.test.ts` fails on a quoted `W`, `SW`, `NW`, `WSW`, `WNW`, `SSW` or `NNW` in any non-test source under `src/` but `compass.ts`; tests are exempt because they assert what English draws. `CoordsInput.tsx` is exempt by name: its `W` is a longitude's hemisphere, not a point.
+- **D-1341 — The one place form is `LocationInput`'s, and both variants draw it.** *(R231; FR-OPEN-5, FR-LAND-4 as amended, V301-21.)*
+  The settings page's arrangement (its `arrangeInputs` slot, its disclosure state and its link-opening capture) moves into `LocationInput`, so the dialog, the settings page and the live page's fallback card (`PlaceGroup`, the `live` lane's, unedited) draw one form.
+  The place in a `SettingRow` labelled `location.placeRow` (`Place` / `Lugar`; the input keeps `placeLabel` as its name), `Use my location` with the accent's edge beside the `coordinates` / `lat, lon` disclosure, the fields in place with `continue` after them, the precision note.
+  The coordinates are behind the disclosure in the dialog too (open at first when the observer came from coordinates); the coordinate pair is `CoordsInput`'s `plain` look everywhere. `look` on `LocationInput` is read by nothing and stays only for `PlaceGroup`; the device button lost its in-box note (`location.useMyLocationNote` is now unread).
+  The device's feedback lines are items of the actions row (its `Stack` is `display: contents`), spanning both columns, so a long line never pushes the disclosure aside. Feature modules write `--space-1` and `--radius-2`, not `--gap-row` and `--control-radius` (FR-DS-10's reader rule).
+- **D-1342 — `StatusLine`'s `under` has two modes.** *(R231; FR-REV-19, D-1373.)*
+  D-1373 reads "on compact"; measured, global.css's `--tap` floor makes a lone button `--tap` tall at every width, while a `SettingRow` draws its control at `--control-h` on wide.
+  So `under="always"` pulls up by the extension at every width (the device button) and `under="compact"` below the wide breakpoint only (the place input in its row), a `width >=` fold since FR-DS-3 keeps `width <` for the footer. Measured by `rhythm.spec.ts` at 390 × 844 and 1280 × 800 in the dialog and on settings.
+- **D-1343 — On wide the dialog lets the search's list hang past its frame.** *(R231; D-1033.)*
+  The shorter form left the floating list clipped inside the frame's scroll box; the frame is `overflow: visible` on wide, so the list floats over the page as on settings. A phone's list flows inside the frame as before. `place-suggest`'s geocoder answer to `Bue` is composed in the capture spec, since no recording of that query exists.
 
 ### 8.23 The review's fixes *(v3.0.1, FR-STRIP, FR-PHONE-17, FR-REV, FR-DS-12, FR-CTRL-17, FR-I18N-4)*
 

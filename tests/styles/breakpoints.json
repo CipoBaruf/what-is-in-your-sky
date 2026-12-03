@@ -12,16 +12,19 @@
     "@container (width >= 62ch)",
     "@media (orientation : portrait)"
   ],
-  "src/ui/components/location/PlacePicker.module.css": [
+  "src/ui/components/location/PlaceDialog.module.css": [
     "@media (width >= 964px)"
   ],
-  "src/ui/components/primitives/Field.module.css": [
-    "@media (height <= 700px)"
+  "src/ui/components/location/PlacePicker.module.css": [
+    "@media (width >= 964px)"
   ],
   "src/ui/components/primitives/PickRow.module.css": [
     "@media (width >= 964px)"
   ],
   "src/ui/components/primitives/SettingRow.module.css": [
+    "@media (width >= 964px)"
+  ],
+  "src/ui/components/primitives/StatusLine.module.css": [
     "@media (width >= 964px)"
   ],
   "src/ui/components/sky/SkyViewLayout.module.css": [

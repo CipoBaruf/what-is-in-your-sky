@@ -162,6 +162,8 @@ for (const language of [
         await expect.poll(() => walked(bodies), { timeout: 60_000 }).toEqual(['open:live', 'example_shown:pass']);
         await page.getByTestId('header').getByTestId('place-change').click();
         const dialog = page.getByTestId('place-dialog');
+        // R231 (V301-21): the coordinates open in place from the disclosure.
+        await dialog.getByTestId('coords-disclosure').click();
         await dialog.getByLabel(LABEL[language.lang].coords).fill(PAIR);
         await dialog.getByTestId('place-dialog-continue').click();
         await expect.poll(() => walked(bodies).length).toBe(4);

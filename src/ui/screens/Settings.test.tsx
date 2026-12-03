@@ -178,8 +178,8 @@ describe('<SettingsPage> coordinates disclosure (FR-SET-1)', () => {
     show();
     const link = document.createElement('a');
     link.href = '#coords';
-    // The picker's own link only appears after a failed search; the page's capture listener is what is under test.
-    screen.getByRole('region', { name: en.location.heading }).append(link);
+    // The picker's own link only appears after a failed search; the form's capture listener (R231: LocationInput's) is what is under test.
+    screen.getByTestId('location-form').append(link);
     fireEvent.click(link);
     expect(screen.getByTestId('coords-disclosure')).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByLabelText(en.location.coordsLabel)).toBeVisible();

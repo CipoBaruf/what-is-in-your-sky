@@ -597,6 +597,8 @@ const TWILIGHT = CLOCK + 165 * 60_000;
 
 /** R202 (FR-OPEN-11): the zone every capture of the example is shot in. */
 const EXAMPLE_ZONE = 'America/Argentina/Buenos_Aires';
+/** R231: the place form's screens, opened over the example, in its zone too. */
+const EXAMPLE_SCREENS = new Set(['place-dialog', 'place-suggest', 'settings-example']);
 
 /** The paused clock ticked until `locator` is in the document: the example starts a frame and a task after the first paint (D-1192). */
 async function ticked(page: Page, locator: Locator): Promise<void> {
@@ -656,6 +658,27 @@ async function fromExample(page: Page, width: CaptureWidth, theme: CaptureTheme,
 
 type Reach = (page: Page, width: CaptureWidth, theme: CaptureTheme, locale: CaptureLocale, view: boolean) => Promise<void>;
 
+/**
+ * R231 (FR-REV-18): the geocoder's answer to `Bue` for `place-suggest` — composed here, not recorded, since no
+ * recording of that query exists; the capture is of the list's rows and its active block, not of the data.
+ */
+const BUE_ANSWER = {
+  results: [
+    { id: 3435910, name: 'Buenos Aires', latitude: -34.61315, longitude: -58.37723, elevation: 25, timezone: 'America/Argentina/Buenos_Aires', country: 'Argentina', admin1: 'Buenos Aires F.D.' },
+    { id: 3624370, name: 'Buenos Aires', latitude: 9.16667, longitude: -83.33333, elevation: 360, timezone: 'America/Costa_Rica', country: 'Costa Rica', admin1: 'Puntarenas' },
+    { id: 3688451, name: 'Buenaventura', latitude: 3.8801, longitude: -77.03116, elevation: 7, timezone: 'America/Bogota', country: 'Colombia', admin1: 'Valle del Cauca' },
+  ],
+};
+
+/** R231 (FR-LAND-4): the place dialog over the example's satellites page, opened by its `change`. */
+async function placeDialog(page: Page, width: CaptureWidth, theme: CaptureTheme, locale: CaptureLocale): Promise<Locator> {
+  await fromExample(page, width, theme, locale, '#pass');
+  await page.getByTestId('place-change').first().click();
+  const dialog = page.getByTestId('place-dialog');
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
 /** Every screen's route to itself, by the name it carries in `captureSet.ts`. */
 const REACH: Record<string, Reach> = {
   // R203 (FR-OPEN-7): the pages the example opens, each with its line.
@@ -679,6 +702,42 @@ const REACH: Record<string, Reach> = {
 
   async guide(page, width, theme, locale) {
     await openChart(page, width, theme, locale, 'dome');
+  },
+
+  /** R231 (FR-OPEN-5, FR-LAND-4 as amended, V301-21): the one place form in the dialog, nothing typed. */
+  async 'place-dialog'(page, width, theme, locale) {
+    await placeDialog(page, width, theme, locale);
+    await blurFocus(page);
+    await page.mouse.move(0, 0);
+  },
+
+  /** R231 (FR-REV-18): `Bue` typed, the suggestions open and the second row active, as the arrow keys leave it. */
+  async 'place-suggest'(page, width, theme, locale) {
+    const dialog = await placeDialog(page, width, theme, locale);
+    // Registered after `stubNetwork`'s, so it answers first.
+    await page.route('https://geocoding-api.open-meteo.com/**', (route) => route.fulfill({ json: BUE_ANSWER, headers: { 'access-control-allow-origin': '*' } }));
+    const input = dialog.getByRole('combobox');
+    await input.fill('Bue');
+    await input.press('Enter');
+    await ticked(page, dialog.getByRole('option'));
+    await input.press('ArrowDown');
+    await input.press('ArrowDown');
+    await expect(dialog.getByRole('option').nth(1)).toHaveAttribute('aria-selected', 'true');
+    await page.mouse.move(0, 0);
+  },
+
+  /** R231 (FR-OPEN-7, FR-REV-3): the settings page with the example as the observer — no saved-places slot. */
+  async 'settings-example'(page, width, theme, locale) {
+    await firstVisit(page, width, theme, locale, CLOCK, '#pass');
+    await ticked(page, page.locator('[data-testid="header"], [data-testid="live-page"], article[data-pass-card]').first());
+    await page.evaluate(() => {
+      location.hash = '#settings';
+    });
+    await ticked(page, page.getByTestId('settings-browser'));
+    await page.clock.runFor(1000);
+    await expect(page.getByTestId('favourites')).toHaveCount(0);
+    await blurFocus(page);
+    await page.mouse.move(0, 0);
   },
 
   async polar(page, width, theme, locale) {
@@ -1112,7 +1171,7 @@ for (const screen of SCREENS.filter((candidate) => ONLY.length === 0 || ONLY.inc
   }
   const rest = captures.filter((capture) => !isTouch(screen.name, capture.width));
   // R202 (FR-OPEN-11, D-1183): the example is the zone's, and the zone is the browser context's — a describe's.
-  if (screen.name.startsWith('first-')) {
+  if (screen.name.startsWith('first-') || EXAMPLE_SCREENS.has(screen.name)) {
     test.describe(`${screen.name} (the example's zone, FR-OPEN-11)`, () => {
       test.use({ timezoneId: EXAMPLE_ZONE });
       shoot(screen, rest);
