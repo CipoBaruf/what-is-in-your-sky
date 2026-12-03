@@ -66,8 +66,14 @@ async function slotBoxes(layout: Locator): Promise<{ name: string; box: Box }[]>
   return out;
 }
 
-/** The view row's end control: `[ Share ]`'s block on the live page (R216, FR-NOW-1; its status line ends it), `[x] stars` elsewhere. */
-const endOfViewRow = (row: Locator, locale: Locale): Locator => row.getByTestId('live-share').or(row.getByRole('button', { name: WORDS[locale].stars }));
+/**
+ * The view row's end control: `[ Share ]`'s block on the live page (R216, FR-NOW-1; its status line ends it) and on the pass
+ * page (R234, FR-REV-7: on the phone's sheet `stars` is the row's second line, D-1350), `[x] stars` elsewhere.
+ */
+async function endOfViewRow(row: Locator, locale: Locale): Promise<Locator> {
+  const share = row.getByTestId('live-share').or(row.getByTestId('pass-share'));
+  return (await share.count()) > 0 ? share : row.getByRole('button', { name: WORDS[locale].stars });
+}
 
 const inside = (inner: Box, outer: Box, slack = 1): boolean => inner.x >= outer.x - slack && inner.y >= outer.y - slack && inner.x + inner.width <= outer.x + outer.width + slack && inner.y + inner.height <= outer.y + outer.height + slack;
 
@@ -75,7 +81,7 @@ const inside = (inner: Box, outer: Box, slack = 1): boolean => inner.x >= outer.
 async function expectViewRowOneLine(layout: Locator, locale: Locale): Promise<void> {
   const row = ['live-view-row', 'pass-view-row'].includes((await layout.getAttribute('data-testid')) ?? '') ? layout : layout.locator('[data-slot="view"]');
   const control = await box(row.getByRole('group', { name: WORDS[locale].viewGroup }));
-  const stars = await box(endOfViewRow(row, locale));
+  const stars = await box(await endOfViewRow(row, locale));
   // R216 (D-1279): the live row's `[ Compartir ]` takes the line under the views at 390 px, still at the row's right.
   const wraps = locale === 'es' && (await row.getByTestId('live-share').count()) > 0 && stars.y >= control.y + control.height - 1;
   if (!wraps) {
@@ -339,7 +345,7 @@ for (const viewport of TURNED) {
         const row = page.getByTestId('live-view-row');
         const rowBox = await box(row);
         const sheetBody = await box(page.getByTestId('sheet-body'));
-        for (const part of [row.getByRole('group', { name: WORDS[locale].viewGroup }), endOfViewRow(row, locale)]) {
+        for (const part of [row.getByRole('group', { name: WORDS[locale].viewGroup }), await endOfViewRow(row, locale)]) {
           await expect(part).toBeVisible();
           // The sheet's body scrolls on the shortest phone (667 × 375): the part is read where the body shows it.
           await part.scrollIntoViewIfNeeded();

@@ -16,6 +16,7 @@ import { groupByNight, type NightGroup } from './nightGroups';
 import { PassCard } from './PassCard';
 import styles from './PassList.module.css';
 import { SortToggle } from './SortToggle';
+import { useWrappedSides } from './useWrappedSides';
 
 /**
  * Every upcoming visible pass of the catalog as plain cards, chronological
@@ -163,6 +164,8 @@ export function PassList({ onOpenPass, selectedPassId = null, onlyTonight = fals
   const listedAll = useListedPasses(selectedPassId);
   // v2.14.1 (V214-37): on the pass page the list scrolls inside itself, so the open pass's card is brought into it.
   const sectionRef = useRef<HTMLElement>(null);
+  const countRowRef = useRef<HTMLDivElement>(null);
+  useWrappedSides(countRowRef);
   useEffect(() => {
     if (!onlyTonight || selectedPassId === null) return;
     const card = sectionRef.current?.querySelector<HTMLElement>(`[data-pass-id="${CSS.escape(selectedPassId)}"]`);
@@ -262,10 +265,10 @@ export function PassList({ onOpenPass, selectedPassId = null, onlyTonight = fals
       <SectionHeading id={headingId} visuallyHidden>
         {t.passes.heading}
       </SectionHeading>
-      {/* R84 (FR-FIRST-10 as amended v2.1, D-548, F-78): the ` · ` is a node on the sort's side, so a wrap
-          carries it to the start of the next line, where the row's clipped left margin hides it. */}
+      {/* R84 (FR-FIRST-10 as amended v2.1, D-548, F-78): the ` · ` is a node at the head of each side. R234 (FR-REV-8):
+          a side that wraps drops it, and the break before it keeps the side on its line (`useWrappedSides`). */}
       <div className={styles.countLine} data-testid="count-line">
-        <div className={styles.countRow}>
+        <div className={styles.countRow} ref={countRowRef}>
           {/* R91 (FR-FAIL-1, FR-FAIL-4): a failed load or job is the failure line, in the status line's place. */}
           {failed !== null ? (
             <div className={styles.failure} data-testid="list-failure">
@@ -276,16 +279,18 @@ export function PassList({ onOpenPass, selectedPassId = null, onlyTonight = fals
               {statusText(observer, elements, onlyTonight ? { ...passes, spanHours: SPAN_HOURS } : passes, shown.length, t, faint.size)}
             </p>
           )}
+          {showList && faint.size > 0 && <span className={styles.lineBreak} data-line-break="" aria-hidden="true" />}
           {showList && faint.size > 0 && (
-            <div className={styles.sortSide} data-testid="faint-side">
+            <div className={styles.sortSide} data-side="" data-testid="faint-side">
               <span className={styles.separator} aria-hidden="true">
                 {' · '}
               </span>
               <FaintToggle count={faint.size} />
             </div>
           )}
+          {showList && <span className={styles.lineBreak} data-line-break="" aria-hidden="true" />}
           {showList && (
-            <div className={styles.sortSide}>
+            <div className={styles.sortSide} data-side="">
               <span className={styles.separator} aria-hidden="true" data-testid="count-separator">
                 {' · '}
               </span>

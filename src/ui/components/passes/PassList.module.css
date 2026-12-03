@@ -8,28 +8,24 @@
 /* `7 visible passes in 72 h · Sort: [ Soonest ] Best` at `--small`: one line
    where the pane holds it, and two on a phone, broken at the separator.
 
-   R84 (FR-FIRST-10 as amended v2.1, D-548, F-78): the ` · ` is drawn only
-   while both are on one line. It is a node three characters wide at the head
-   of the sort's side, and the row starts as far left of the line, which clips
-   everything left of its own edge: on one line the separator follows the
-   count; when the sort wraps it stands at the head of the second line, in the
-   clipped margin, and the count line ends at its last word. The clip is the
-   left edge only — the controls' tap boxes above and below stay whole. */
+   R234 (FR-REV-8, replacing R84's clipped margin): the ` · ` is a node three characters wide at the head of each
+   side, drawn only while the side shares a line with what comes before it. `useWrappedSides` (PassList.tsx)
+   measures the row at its width: a side that starts a line is marked `data-wrapped`, its separator goes and
+   the break before it holds the side on its own line, so no `·` starts or ends a line and every glyph is
+   inside the column. */
 .countLine {
   font-size: var(--small);
   line-height: var(--small-row);
-  clip-path: inset(-100vh -100vw -100vh 0);
 }
 
 .countRow {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  margin-left: -3ch;
 }
 
 .status {
-  margin: 0 0 0 3ch;
+  margin: 0;
   min-width: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -37,10 +33,10 @@
 }
 
 /* R91 (FR-FAIL-1): the failure line in the status line's place takes the whole row, the sort wrapping under
-   it when a stored list stands below; the row's clipped left margin is kept like the status's. */
+   it when a stored list stands below. */
 .failure {
   flex: 1 1 100%;
-  margin: 0 0 0 3ch;
+  margin: 0;
   min-width: 0;
 }
 
@@ -55,6 +51,21 @@
   width: 3ch;
   white-space: pre;
   color: var(--fg-dim);
+}
+
+.sortSide[data-wrapped] > .separator {
+  display: none;
+}
+
+/* The break before a wrapped side: nothing until the side is marked, then the rest of the line it left. */
+.lineBreak {
+  display: none;
+}
+
+.lineBreak[data-wrapped] {
+  display: block;
+  flex: 0 0 100%;
+  height: 0;
 }
 
 .list {

@@ -343,7 +343,7 @@ const rows = (t: Messages): readonly Row[] => [
   {
     name: 'the pass detail view row (FR-FLOW-4, D-846)',
     element: createElement(PassDetail, { pass, observer, onClose: noop }),
-    find: () => screen.getByTestId('pass-view-row'),
+    find: () => viewLine(screen.getByTestId('pass-view-row')),
     budget: VIEW_ROW_BUDGET,
   },
   {
@@ -404,6 +404,13 @@ afterEach(() => {
   localStorage.clear();
   forgetInstallOffer();
 });
+
+/** R234 (FR-REV-7): a view row's first line — the views and share; the pass sheet's `stars` is its second line (a copy, the page untouched). */
+function viewLine(row: Element): Element {
+  const line = row.cloneNode(true) as Element;
+  line.querySelector('[data-testid="pass-view-stars"]')?.remove();
+  return line;
+}
 
 describe.each(LOCALES)('FR-COMP-4: every compact control row fits %s in 36 cells', (locale: Locale) => {
   it.each(rows(CATALOGS[locale]).map((row) => [row.name, row] as const))('%s', (_name, row) => {
@@ -468,7 +475,7 @@ describe.each(LOCALES)('FR-FLOW-4: the view row at 360 and 390 px in %s', (local
   ] as const)('%s: one line, the spec’s cells, inside both widths', (_name, element, layoutId, setUp) => {
     setUp();
     render(createElement(I18nProvider, { locale, children: element() }));
-    const row = screen.getByTestId(layoutId).querySelector('[data-slot="view"], [data-testid="live-view-row"], [data-testid="pass-view-row"]') as Element;
+    const row = viewLine(screen.getByTestId(layoutId).querySelector('[data-slot="view"], [data-testid="live-view-row"], [data-testid="pass-view-row"]') as Element);
     const cells = rowCells(row, table);
     expect(cells, rowParts(row, table).join(' | ')).toBe(EXPECTED[locale]);
     // R150 (FR-GYRO-11, D-950): the window first, every view its block's two cells.
@@ -737,7 +744,7 @@ describe.each(LOCALES)('FR-HOME-1, FR-FLOW-3: the wide header row in %s (D-546, 
     const { container } = render(createElement(I18nProvider, { locale, children: createElement(Header, { page: 'pass', place: { label: 'Salta', example: true }, onBack: noop }) }));
     const row = within(container).getByTestId('header');
     const parts = rowParts(row, table);
-    expect(parts).toEqual([t.header.backWords, '#'.repeat(markCells), t.app.title, 'Salta', `· ${t.header.place.example}`, expect.stringContaining(t.header.place.change), t.header.pages.live, t.header.pages.pass, t.header.pages.settings]);
+    expect(parts).toEqual([t.header.backWords, '#'.repeat(markCells), t.app.title, 'Salta', '·', t.header.place.example, expect.stringContaining(t.header.place.change), t.header.pages.live, t.header.pages.pass, t.header.pages.settings]);
     expect(rowGap).toBe(2);
     expect(navGap).toBe(1);
     const fixed = 2 * SHELL_PADDING_CELLS + rowCells(row, table);

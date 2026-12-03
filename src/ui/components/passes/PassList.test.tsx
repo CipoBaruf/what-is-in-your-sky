@@ -450,14 +450,14 @@ describe('<PassList>', () => {
       it('a pass 59 s past its end reads ended in place of the cloud word; at 61 s it is gone from the cards, the count line and its night', () => {
         set({ observer, nowMs: NOW, elements: ready, weather: loading, passes: { ...IDLE_PASSES, jobId: 'job-1', status: 'done', observer, passes: [first, second, third], hasDarkness: true } });
         render(<PassList />);
-        expect(screen.getAllByText('Weather unknown')).toHaveLength(3);
+        expect(screen.getAllByText('[no forecast]')).toHaveLength(3);
 
         clockAt(first.end.t + 59_000);
         expect(groups()).toHaveLength(3);
         const card = cardsIn(groups()[0] as HTMLElement)[0] as HTMLElement;
         expect(within(card).getByTestId('card-ended')).toHaveTextContent('ended');
-        expect(within(card).queryByText('Weather unknown')).toBeNull();
-        expect(screen.getAllByText('Weather unknown')).toHaveLength(2);
+        expect(within(card).queryByText('[no forecast]')).toBeNull();
+        expect(screen.getAllByText('[no forecast]')).toHaveLength(2);
         expect(screen.getByRole('status')).toHaveTextContent('3 visible passes in 72 h');
         expect(toggles()[0]).toHaveTextContent(/ · 1$/);
 
@@ -518,14 +518,14 @@ describe('<PassList>', () => {
     };
     set({ observer, nowMs: NOW, elements: ready, passes: { ...IDLE_PASSES, jobId: 'job-1', status: 'done', observer, passes: [goldenPass, later] }, weather: { observer, status: 'loading', snapshot: null, error: null } });
     render(<PassList />);
-    expect(screen.getAllByText('Weather unknown')).toHaveLength(2);
+    expect(screen.getAllByText('[no forecast]')).toHaveLength(2);
     set({ weather: { observer, status: 'ready', snapshot: forecast, error: null } });
-    const badges = screen.getAllByText('Likely obscured');
+    const badges = screen.getAllByText('[obscured]');
     expect(badges).toHaveLength(2);
-    for (const badge of badges) expect(badge).toHaveAttribute('data-state', 'obscured');
+    for (const badge of badges) expect(badge.parentElement).toHaveAttribute('data-state', 'obscured');
     // Another observer's forecast is not used.
     set({ weather: { observer: { ...observer, lat: 0 }, status: 'ready', snapshot: forecast, error: null } });
-    expect(screen.getAllByText('Weather unknown')).toHaveLength(2);
+    expect(screen.getAllByText('[no forecast]')).toHaveLength(2);
   });
   /*
    * v2.14.1 (FR-WIDE-1 as amended, D-1135): the wide pass page's rail is tonight's passes — the span of the page's time

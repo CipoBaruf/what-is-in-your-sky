@@ -106,7 +106,7 @@ test('reload with every route aborted: the cached passes are still shown, no Cel
   await expect(badges).toHaveCount(onlineIds.length);
   for (let i = 0; i < onlineIds.length; i++) {
     await expect(badges.nth(i)).toHaveAttribute('data-state', 'unknown');
-    await expect(badges.nth(i)).toHaveText('Weather unknown');
+    await expect(badges.nth(i)).toHaveText('[no forecast]'); // R234 (FR-REV-5): the card's tag
   }
   await expect(page.getByTestId('conditions').locator('[data-row="clouds"] [data-state]')).toHaveText('Weather unknown');
   await expect(page.getByTestId('stale-banner')).toHaveCount(0);

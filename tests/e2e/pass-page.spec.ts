@@ -6,7 +6,7 @@
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { shownInstant } from './deskPages';
-import { NINE_DAYS_ON, seedStoredRun, STORED_RUN, stubNetwork } from './liveHelpers';
+import { NINE_DAYS_ON, openSheet, seedStoredRun, STORED_RUN, stubNetwork } from './liveHelpers';
 
 type Locale = 'en' | 'es';
 const SIZES = [
@@ -216,6 +216,113 @@ for (const [width, height] of SIZES) {
           expect(offLine(after.marker, after.line)).toBeLessThan(3);
           expect(await shownInstant(layout)).toBeGreaterThan(startOf(id));
         });
+      });
+    }
+  });
+}
+
+/*
+ * R234 (FR-REV-6, FR-REV-7, FR-REV-8): the pass page's back is words with no box, share is the view row's right end
+ * (one share, its top the view control's), and the list's status line keeps every glyph inside its column, its faint
+ * control a link with no border. The phone's list is the satellites page; a desk's is the pass page's rail.
+ */
+const REV_SIZES = [
+  [390, 844],
+  [1024, 768],
+  [1280, 800],
+] as const;
+const REV_WORD = { en: { back: '← back', share: 'Share this pass' }, es: { back: '← volver', share: 'Compartir este paso' } } as const;
+
+/** Every glyph of the status line (its text nodes, one range per character) that falls outside the column, px off. */
+async function glyphsOutside(line: Locator, column: Locator): Promise<string[]> {
+  const edge = await column.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { left: r.left, right: r.right };
+  });
+  return line.evaluate((el, { left, right }) => {
+    const out: string[] = [];
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent ?? '';
+      for (let i = 0; i < text.length; i += 1) {
+        if (/\s/.test(text[i] ?? '')) continue;
+        const range = document.createRange();
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        for (const r of range.getClientRects()) {
+          if (r.width === 0) continue;
+          if (r.left < left - 0.5 || r.right > right + 0.5) out.push(`"${text[i] ?? ''}" at ${r.left.toFixed(1)}–${r.right.toFixed(1)} outside ${left.toFixed(1)}–${right.toFixed(1)}`);
+        }
+      }
+    }
+    return out;
+  }, edge);
+}
+
+const borderOf = (locator: Locator): Promise<string[]> =>
+  locator.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth, s.borderTopStyle];
+  });
+
+const tokenColour = (page: Page, token: string): Promise<string> =>
+  page.evaluate((name) => {
+    const probe = document.createElement('span');
+    probe.style.color = `var(${name})`;
+    document.body.append(probe);
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return colour;
+  }, token);
+
+for (const [width, height] of REV_SIZES) {
+  test.describe(`R234 at ${String(width)} × ${String(height)}`, () => {
+    test.use({ viewport: { width, height } });
+    const compact = width < 1000;
+    for (const locale of LOCALES) {
+      test(`FR-REV-6, FR-REV-7, FR-REV-8: the back's words, one share at the view row's top, the status line inside its column, ${locale}`, async ({ page }, info) => {
+        test.skip(info.project.name !== 'chromium', 'the sizes are this file’s own');
+        let layout: Locator;
+        if (compact) {
+          await seedStoredRun(page, { locale, settled: true, prefs: { chartView: undefined } });
+          // FR-REV-8: the satellites page's list, before the pass opens.
+          const list = page.locator('section:has([data-testid="count-line"])').first();
+          await expect(list.getByTestId('count-line')).toBeVisible();
+          const faint = list.getByTestId('faint-toggle');
+          await expect(faint).toBeVisible();
+          expect(await borderOf(faint)).toEqual(['0px', '0px', '0px', '0px', 'none']);
+          expect(await glyphsOutside(list.getByTestId('count-line'), list)).toEqual([]);
+          await page.locator('article[data-pass-id]').first().getByRole('button').first().click();
+          layout = page.getByTestId('pass-layout');
+          await expect(layout).toHaveAttribute('data-shape', 'full');
+        } else {
+          await home(page, locale);
+          layout = await openFromHeader(page);
+          const rail = layout.locator('[data-slot="upFrom"]');
+          await expect(rail.getByTestId('count-line')).toBeVisible();
+          const faint = rail.getByTestId('faint-toggle');
+          if ((await faint.count()) > 0) expect(await borderOf(faint)).toEqual(['0px', '0px', '0px', '0px', 'none']);
+          expect(await glyphsOutside(rail.getByTestId('count-line'), rail)).toEqual([]);
+        }
+
+        // FR-REV-6: `← back` / `← volver` in `--fg-dim`, no box; named `Back` / `Volver`.
+        const back = compact ? page.getByTestId('live-back') : page.locator('#root > header').getByRole('button', { name: WORD[locale].back });
+        await expect(back).toHaveText(REV_WORD[locale].back);
+        await expect(back).toHaveAccessibleName(WORD[locale].back);
+        expect(await borderOf(back)).toEqual(['0px', '0px', '0px', '0px', 'none']);
+        expect(await back.evaluate((el) => getComputedStyle(el).color)).toBe(await tokenColour(page, '--fg-dim'));
+
+        // FR-REV-7: one share, at the view row's right, its top the view control's.
+        if (compact) await openSheet(page);
+        const shares = page.getByRole('button', { name: REV_WORD[locale].share });
+        await expect(shares).toHaveCount(1);
+        const row = compact ? page.getByTestId('pass-view-row') : layout.locator('[data-slot="view"]');
+        const control = row.locator('[role="radiogroup"], [role="group"]').first();
+        // The share's group (the button and its confirmation's live line, as on `#live`) ends the row.
+        const [controlBox, shareBox, endBox, rowBox] = await Promise.all([control.boundingBox(), shares.boundingBox(), row.getByTestId('pass-share').boundingBox(), row.boundingBox()]);
+        if (!controlBox || !shareBox || !endBox || !rowBox) throw new Error('the view row is not drawn');
+        expect(Math.abs(shareBox.y - controlBox.y), `share's top ${String(shareBox.y)} vs the control's ${String(controlBox.y)}`).toBeLessThanOrEqual(1);
+        expect(rowBox.x + rowBox.width - (endBox.x + endBox.width), 'share at the row’s right').toBeLessThanOrEqual(1);
       });
     }
   });

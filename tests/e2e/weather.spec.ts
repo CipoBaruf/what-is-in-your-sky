@@ -92,13 +92,13 @@ test('cloud words from the recorded forecast on every card and the conditions ta
     const startMs = Number((await card.getAttribute('data-pass-id'))?.split('-')[1]);
     if (startMs > FORECAST_END_MS) {
       await expect(badge).toHaveAttribute('data-state', 'unknown');
-      await expect(badge).toHaveText('Weather unknown');
+      await expect(badge).toHaveText('[no forecast]');
     } else if (startMs + PEAK_MARGIN_MS <= FORECAST_END_MS) {
       // The badge reads the peak, which is minutes after the start; well inside the response it must have a verdict.
       covered += 1;
       expect(STATES).toContain(await badge.getAttribute('data-state'));
-      // R81 (FR-FIRST-10): the card's cloud word, its percentage in the tooltip behind it (US-7 AC3).
-      await expect(badge).toHaveText(/^(Clear|Partly cloudy|Likely obscured)$/);
+      // R81 (FR-FIRST-10): the card's cloud tag (R234, FR-REV-5), its percentage in the tooltip behind it (US-7 AC3).
+      await expect(badge).toHaveText(/^\[(clear|partly|obscured)\]$/);
       await expect(card.locator('[role="tooltip"]')).toContainText(/^(\[Clouds\] )?\d+ % effective cloud at the pass peak\./);
     }
     // The start on the card's first line is the Salta clock time (`21:14`); the zone's name is the forecast stamp's.
@@ -149,7 +149,7 @@ test('with Open-Meteo unreachable the list still renders, every badge reads unkn
   await expect(badges).toHaveCount(count);
   for (let i = 0; i < count; i++) {
     await expect(badges.nth(i)).toHaveAttribute('data-state', 'unknown');
-    await expect(badges.nth(i)).toHaveText('Weather unknown');
+    await expect(badges.nth(i)).toHaveText('[no forecast]');
     await expect(cards.nth(i)).toContainText(' UTC');
   }
   // The Clouds now row reads unknown too, and the Dark row's times stay in UTC (the Now panel's "as of" did).

@@ -25,8 +25,9 @@ export interface CloudBadgeProps {
   /**
    * R81 (FR-FIRST-9, FR-FIRST-10): `word` is the home's form — the verdict's word alone in its colour
    * (`Clear`), unbracketed, with the percentage and the source still in the tooltip (US-7 AC3).
+   * R234 (FR-REV-5): `tag` is a pass card's form — the state's short word as a `Tag` in its tone (`[obscured]`).
    */
-  form?: 'badge' | 'word';
+  form?: 'badge' | 'word' | 'tag';
   /** The `word` form's text in place of the state's word: `Variable` for a night whose cloud changes more than once (D-1028). */
   word?: string | undefined;
   /**
@@ -74,7 +75,13 @@ export function CloudBadge({ verdict, forecast, timeZone, moment, form = 'badge'
         aria-describedby={tipId}
       >
         {/* R224 (FR-CTRL-14, D-1229): the badge's brackets are a `Tag`'s, in the state's tone. */}
-        {form === 'word' ? (word ?? t.weather.state[verdict.state]) : <Tag tone={TONE[verdict.state]}>{badgeText(verdict, t)}</Tag>}
+        {form === 'word' ? (
+          (word ?? t.weather.state[verdict.state])
+        ) : (
+          <Tag tone={TONE[verdict.state]} data-testid="cloud-tag">
+            {form === 'tag' ? t.weather.tag[verdict.state] : badgeText(verdict, t)}
+          </Tag>
+        )}
       </span>
       <span role="tooltip" id={tipId} className={styles.tip}>
         {/* The tooltip's lead, a dim tag the eye reads and the description leaves out (it was CSS content, in English only). */}

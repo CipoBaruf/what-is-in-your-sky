@@ -121,7 +121,7 @@ describe.each(LOCALES)('<Header> compact in %s (FR-COMP-1, FR-LAND-6)', (locale:
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it.each(SUB_PAGES)('%s: ← back named Back, the page name in the accent, then the context', async (page) => {
+  it.each(SUB_PAGES)('%s: ← back named Back, the page name in --fg (FR-REV-12), then the context', async (page) => {
     media = stubMatchMedia(COMPACT_PX);
     const onBack = vi.fn();
     const { container } = renderIn(locale, { page, context: PLACE, onBack });
@@ -134,6 +134,11 @@ describe.each(LOCALES)('<Header> compact in %s (FR-COMP-1, FR-LAND-6)', (locale:
     expect(onBack).toHaveBeenCalledOnce();
     const name = screen.getByTestId('header-page');
     expect(name).toHaveTextContent(t.header.pages[page]);
+    // R234 (FR-REV-12): a page name is not a link — `--fg`, not the accent.
+    const headerCss = readFileSync(resolve(process.cwd(), 'src/ui/components/common/Header.module.css'), 'utf8');
+    const pageNameRule = /\n\.pageName\s*\{([^}]*)\}/.exec(headerCss)?.[1] ?? '';
+    expect(pageNameRule).toMatch(/color: var\(--fg\);/);
+    expect(pageNameRule).not.toMatch(/--accent/);
     const context = screen.getByTestId(`${page}-place`);
     expect(context).toHaveTextContent(PLACE);
     // In that order, and nothing else on the row: no title, no links, no switch.

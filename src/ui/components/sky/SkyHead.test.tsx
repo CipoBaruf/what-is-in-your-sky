@@ -44,7 +44,8 @@ describe('<SkyHead> (FR-FULL-2)', () => {
     const { container, head } = mount(locale, LIVE);
     const [back, time] = [...head.children];
     expect(back).toBe(screen.getByTestId('live-back'));
-    expect(back).toHaveTextContent(new RegExp(`^${m.header.back}$`));
+    // R234 (FR-REV-6): `← back` / `← volver`, the header's own words with no box.
+    expect(back).toHaveTextContent(new RegExp(`^${m.header.backWords}$`));
     expect(within(head).getByRole('button', { name: m.header.backName })).toBe(back);
     expect(back?.classList.contains('target')).toBe(true);
     expect(time).toContainElement(screen.getByTestId('shown-time'));

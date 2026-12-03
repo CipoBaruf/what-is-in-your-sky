@@ -98,6 +98,17 @@ Phase file of PLAN.md (FR-SDD-3); ids resolve through `docs/sdd/ids.md`.
   So `under="always"` pulls up by the extension at every width (the device button) and `under="compact"` below the wide breakpoint only (the place input in its row), a `width >=` fold since FR-DS-3 keeps `width <` for the footer. Measured by `rhythm.spec.ts` at 390 × 844 and 1280 × 800 in the dialog and on settings.
 - **D-1343 — On wide the dialog lets the search's list hang past its frame.** *(R231; D-1033.)*
   The shorter form left the floating list clipped inside the frame's scroll box; the frame is `overflow: visible` on wide, so the list floats over the page as on settings. A phone's list flows inside the frame as before. `place-suggest`'s geocoder answer to `Bue` is composed in the capture spec, since no recording of that query exists.
+- **D-1350 — On the phone's sheet, share ends the views' line and `stars` is the row's second line.** *(R234; FR-REV-7, FR-NOW-1.)*
+  At 390 px the Spanish row (`Ventana Polar Domo`, `estrellas`, `Compartir`) is about 46 cells of a 35-cell column, and the English one fills it exactly, so share cannot sit at the right of one line holding all three.
+  The sheet's DOM order is views, share, then `stars` in a full-width line under them, so share's top is the views' top in both languages and the focus order is the drawn order; the desk's rail keeps one line, views, `stars`, share.
+  Share's visible word is `t.live.shareShort` (`Share` / `Compartir`) on both shells, its name `Share this pass` (`t.share.pass`), as `#live` does.
+  `ShareButton`'s empty confirmation line is `position: absolute` while it has nothing to say: it stays mounted as a live region but no longer adds the cluster's two-cell gap after the button, which had held share 19 px short of the row's right on both pages.
+- **D-1351 — A wrapped side of the list's count line drops its separator, measured, not clipped.** *(R234; FR-REV-8, replacing R84's clipped margin.)*
+  R84 hung each ` · ` at the head of its side and hid a wrapped one in a clipped left margin, so the glyph was still laid out outside the column.
+  `useWrappedSides` (a layout effect at each render and each width) clears the marks, finds the sides that start a line and marks them: the separator goes and a full-width break before the side holds it on that line, so the line cannot flip back without its gap. It cannot see a web font that changes widths without a render or a resize.
+- **D-1352 — A card's cloud tag words are the short ones, and `unknown` is `[no forecast]`.** *(R234; FR-REV-5, FR-CTRL-14.)*
+  `weather.tag` holds `clear` / `partly` / `obscured` and `despejado` / `parcial` / `cubierto`; FR-REV-5 names no fourth, so the unknown state reads `[no forecast]` / `[sin pronóstico]`, the live band's Spanish word, in `--fg-dim`.
+  `CloudBadge` gains a `tag` form. The card's tag stays text inside the card's one control (D-548): its explanation is its accessible description, not a hover target of its own.
 
 ### 8.23 The review's fixes *(v3.0.1, FR-STRIP, FR-PHONE-17, FR-REV, FR-DS-12, FR-CTRL-17, FR-I18N-4)*
 

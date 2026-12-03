@@ -23,7 +23,7 @@ import styles from './PassCard.module.css';
  * - at `--small` in `--fg-dim`, the duration, the peak altitude and compass
  *   point and the magnitude (`6 min · peak 68° N · mag −3.4`), or under the
  *   example the height as a word and the brightness phrase (`plain`, FR-OPEN-13);
- * - at `--small`, the cloud word in its colour where the list passes a forecast
+ * - at `--small`, the cloud tag in its tone where the list passes a forecast (R234, FR-REV-5: `[obscured]`)
  *   (US-7 AC2, its percentage and source as its description), with the labels
  *   that say the sky itself works against this pass: `[sky still bright]`
  *   (FR-VIS-7) and `[moon glare]` (FR-MOON-2), on that one line. R84 (US-18 AC1
@@ -135,7 +135,7 @@ export function PassCard({ pass, timeZone, onOpen, weather, selected = false, ta
           )}
           {!ended && weather !== undefined && (
             <CloudBadge
-              form="word"
+              form="tag"
               asText
               verdict={cloudVerdict(weather, pass.peak.t)}
               forecast={weather ? { provider: weather.provider, fetchedAt: weather.fetchedAt } : null}

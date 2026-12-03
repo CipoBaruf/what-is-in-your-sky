@@ -556,6 +556,8 @@ export const ui = {
 
   weather: {
     state: cloudState,
+    /** R234 (FR-REV-5): a pass card's cloud tag, the word inside `[ ]`. */
+    tag: { clear: 'clear', partly: 'partly', obscured: 'obscured', unknown: 'no forecast' } satisfies Record<CloudState, string>,
     badge: (p: { state: CloudState; percent: string | null }) => (p.percent === null ? cloudState[p.state] : `${cloudState[p.state]}, ${p.percent} % cloud`),
     momentNow: 'right now',
     momentPeak: 'at the pass peak',
