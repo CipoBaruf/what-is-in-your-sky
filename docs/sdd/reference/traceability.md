@@ -705,9 +705,9 @@
 | FR-STAR-11 | `src/ui/components/guide/skychart/window/SkyWindow.stars.test.tsx`, `src/ui/components/guide/skychart/window/SkyWindow.test.tsx` |
 | FR-STAR-14 | `src/ui/components/guide/skychart/window/starLabels.test.ts` |
 | FR-STRIP-1 | `src/lib/nextPassStrip.test.ts`, `src/ui/components/live/NextPassStrip.test.tsx`, `src/ui/screens/Live.test.tsx`, `tests/e2e/live-strip.spec.ts`, `tests/styles/controlRows.test.ts` |
-| FR-STRIP-2 | `src/lib/nextPassStrip.test.ts`, `src/ui/screens/Live.test.tsx`, `tests/e2e/live-strip.spec.ts`, `tests/e2e/live-tonight.spec.ts` |
+| FR-STRIP-2 | `src/lib/nextPassStrip.test.ts`, `src/lib/playback.test.ts`, `src/ui/screens/Live.test.tsx`, `tests/e2e/live-strip.spec.ts`, `tests/e2e/live-tonight.spec.ts` |
 | FR-STRIP-3 | `src/ui/components/live/NextPassStrip.test.tsx`, `src/ui/screens/Live.test.tsx`, `tests/e2e/live-strip.spec.ts` |
-| FR-STRIP-4 | `src/ui/components/sky/time/usePlayback.test.tsx`, `src/ui/screens/Live.test.tsx`, `src/ui/screens/PassDetail.test.tsx`, `tests/e2e/landing.spec.ts`, `tests/e2e/pass-page.spec.ts` |
+| FR-STRIP-4 | `src/lib/playback.test.ts`, `src/ui/components/sky/time/usePlayback.test.tsx`, `src/ui/screens/Live.test.tsx`, `src/ui/screens/PassDetail.test.tsx`, `tests/e2e/landing.spec.ts`, `tests/e2e/pass-page.spec.ts` |
 | FR-STRIP-5 | `src/ui/screens/Live.test.tsx`, `tests/docs/ci-graph.test.ts`, `tests/e2e/live-strip.spec.ts` |
 | FR-STRIP-6 | `src/ui/components/live/ShownTime.test.tsx`, `src/ui/components/live/TimeTaps.test.tsx`, `tests/e2e/live-tonight.spec.ts`, `tests/styles/controlRows.test.ts`, `tests/styles/sheetRows.test.ts` |
 | FR-STRIP-7 | `src/ui/components/live/NextPassStrip.test.tsx`, `src/ui/screens/Live.test.tsx`, `tests/e2e/live-strip.spec.ts` |
@@ -721,7 +721,7 @@
 | FR-TONIGHT-2 | `src/ui/screens/Live.test.tsx`, `tests/e2e/live-tonight.spec.ts` |
 | FR-TONIGHT-3 | `src/ui/components/live/TimeTrack.test.tsx` |
 | FR-TONIGHT-4 | `src/lib/contextLine.test.ts`, `src/lib/tonightJump.test.ts`, `src/ui/components/live/TimeTaps.test.tsx`, `src/ui/screens/Live.test.tsx`, `tests/styles/controlRows.test.ts` |
-| FR-TONIGHT-5 | `src/lib/playback.test.ts` |
+| FR-TONIGHT-5 | `src/lib/playback.test.ts`, `src/ui/screens/Live.test.tsx` |
 | FR-TONIGHT-6 | `src/ui/screens/Live.test.tsx`, `tests/e2e/live-compact.spec.ts`, `tests/e2e/live-states.spec.ts`, `tests/e2e/r48-trajectories.spec.ts` |
 | FR-TONIGHT-7 | `tests/styles/controlRows.test.ts` |
 | FR-TRAJ-1 | `src/lib/arcReveal.test.ts`, `src/ui/components/guide/skychart/dome/domeGeometry.test.ts`, `src/ui/components/guide/skychart/dome/domeLayers.test.ts`, `src/ui/components/guide/skychart/globe/arcs.test.ts`, `src/ui/components/live/liveArcs.test.ts`, `src/ui/screens/Live.test.tsx`, `tests/e2e/r48-trajectories.spec.ts` |
