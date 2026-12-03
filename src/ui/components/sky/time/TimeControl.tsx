@@ -72,14 +72,18 @@ export function TimeControl({ playback, passes, bands, now, timeZone, clouds, un
       <StripeOverview span={span} passes={passes} bands={bands} t={t} timeZone={timeZone} speed={speed} onScrub={playback.scrub} clouds={clouds} />
     </div>
   );
-  // R236 (FR-REV-13): at real time 1× is what runs, so another speed is a play from now at it.
+  // R236 (FR-REV-13): at real time 1× is what runs, so another speed is a play from now at it, and a pause keeps the
+  // 1× the row showed pressed (unsaved), so play resumes at it rather than at the saved speed.
   const onSpeed = (next: Speed) => {
     playback.setSpeed(next);
     if (!scrubbing && next !== 1) playback.play();
   };
+  const onPause = () => {
+    playback.pause(undefined, scrubbing ? undefined : 1);
+  };
   const controls = (
     <div className={styles.timeRow} data-testid="playback-row" data-refocus="live-play">
-      <PlaybackControls playing={playback.playing} speed={playback.speed} watching={playback.watching} onPlay={playback.play} onPause={playback.pause} onSpeed={onSpeed} />
+      <PlaybackControls playing={playback.playing} speed={playback.speed} watching={playback.watching} onPlay={playback.play} onPause={onPause} onSpeed={onSpeed} />
     </div>
   );
   if (!scrubbing) {

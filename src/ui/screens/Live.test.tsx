@@ -1067,6 +1067,34 @@ describe('<LivePage>', () => {
     expect(writeText).toHaveBeenLastCalledWith(expect.stringContaining(`#live?lat=-38.93&lon=-67.99&alt=0&t=${isoInstant(shown)}`));
   });
 
+  /** R236 (FR-REV-13, review finding): the row's `1×` at real time is what pause and play run at, whatever speed is saved. */
+  it('on a desk with 60× saved, ❚❚ from real time keeps 1× pressed and ▶ resumes at 1×, the saved speed untouched', () => {
+    const saved = appStore.getState().playSpeed;
+    appStore.setState({ playSpeed: 60 });
+    try {
+      const frame = scriptedFrames();
+      withSky();
+      media = stubMatchMedia(1280, 800);
+      render(<LivePage link={null} />);
+      expect(screen.getByRole('button', { name: '1×' })).toHaveAttribute('aria-pressed', 'true');
+      fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+      expect(screen.getByTestId('time-control')).toHaveAttribute('data-state', 'scrubbing');
+      expect(screen.getByRole('button', { name: '1×' })).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByRole('button', { name: '60×' })).toHaveAttribute('aria-pressed', 'false');
+      const stripe = screen.getByTestId('time-stripe');
+      const paused = Number(stripe.getAttribute('aria-valuenow'));
+      fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+      frame(1000);
+      frame(3000);
+      // Two seconds at 1×, not two minutes at the saved 60×.
+      expect(Number(stripe.getAttribute('aria-valuenow'))).toBe(paused + 2000);
+      expect(screen.getByRole('button', { name: '1×' })).toHaveAttribute('aria-pressed', 'true');
+      expect(appStore.getState().playSpeed).toBe(60);
+    } finally {
+      appStore.setState({ playSpeed: saved });
+    }
+  });
+
   /** R33 (FR-LIVE-5, US-15 AC4, D-81): play advances the instant by wall time × speed and `now` comes back to the tick. */
   it('plays at the chosen speed, shows the speed as the pressed control, stops at the end of the span, and `back to live` returns to real time', () => {
     const frame = scriptedFrames();
