@@ -12,6 +12,9 @@
     "@container (width >= 62ch)",
     "@media (orientation : portrait)"
   ],
+  "src/ui/components/location/PlaceDialog.module.css": [
+    "@media (width >= 964px)"
+  ],
   "src/ui/components/location/PlacePicker.module.css": [
     "@media (width >= 964px)"
   ],

@@ -26,6 +26,14 @@
   color: var(--fg);
 }
 
+/* R231 (V301-21, D-1033): on wide the place search's list floats over what follows it; the one form is short, so the
+   frame lets it hang past its edge rather than clipping it in its own scroll box. A phone's list flows in the frame. */
+@media (width >= 964px) {
+  .frame {
+    overflow: visible;
+  }
+}
+
 .head {
   display: flex;
   align-items: baseline;
