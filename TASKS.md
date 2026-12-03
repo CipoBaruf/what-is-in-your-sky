@@ -183,7 +183,7 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Out of scope:** the speed row's look at real time (R236).
   - **Done when:** `playback.test.ts` (6×, 36×, 60×; `WATCH_HOLD_MS` equals `LOOP_HOLD_MS`); `Live.test.tsx` with a fake clock (set at 10 s, held 2 s, back at the rise); `live-strip.spec.ts`'s pace check at 390 × 844; `npm run check` green.
 
-- [ ] **R236 — The desk's `Time` at real time**
+- [x] **R236 — The desk's `Time` at real time**
   - **Lane:** window
   - **Tier:** standard
   - **Turns:** 300
