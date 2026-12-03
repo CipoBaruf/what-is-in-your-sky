@@ -1225,7 +1225,7 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
           upNow: (
             <LiveUpNow compact>
               <SkyViewChartSlot name="list" />
-              <LiveSkyRows cloud={cloud} moon={bodies.moon} />
+              {conditions}
             </LiveUpNow>
           ),
         }}

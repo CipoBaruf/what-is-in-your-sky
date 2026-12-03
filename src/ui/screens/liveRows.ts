@@ -147,7 +147,7 @@ export const WIDE_CORNERS: readonly LiveRow[] = ['readout', 'hint'];
  * its right, then the facing row; `Time`: the track and the taps; `Layers`: `[x] stars` and the hidden toggle (no row of its own on compact, as before);
  * `Up now` (R237, FR-REV-2): the rail's, its list open, the Sun, the Moon, `Clouds` and `Moon`.
  */
-export const COMPACT_SHEET: readonly LiveRow[] = ['context', 'view-row', 'share', 'facing', 'track', 'taps', 'satellites'];
+export const COMPACT_SHEET: readonly LiveRow[] = ['context', 'view-row', 'share', 'facing', 'track', 'taps', 'satellites', 'conditions'];
 
 /**
  * FR-WATCH-4's inventory, in reading order.
