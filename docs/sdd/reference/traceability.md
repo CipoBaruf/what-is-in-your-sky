@@ -394,7 +394,7 @@
 | FR-DOME-3 | `src/ui/components/guide/skychart/dome/domeGeometry.test.ts`, `src/ui/components/guide/skychart/dome/domeLayers.test.ts` |
 | FR-DOME-4 | `src/ui/components/guide/skychart/dome/domeGeometry.test.ts`, `src/ui/components/guide/skychart/dome/domeLayers.test.ts` |
 | FR-DOME-5 | `src/lib/skyGeometry.test.ts`, `src/ui/components/guide/skychart/dome/SkyDome.raster.test.tsx`, `src/ui/components/guide/skychart/dome/domeGeometry.test.ts`, `src/ui/components/guide/skychart/dome/domeLayers.test.ts`, `src/ui/components/guide/skychart/polar/SkyPolar.test.tsx` |
-| FR-DOME-6 | `src/lib/legend.test.ts`, `src/physics/sun.test.ts`, `src/ui/components/guide/skychart/SkyChart.contract.test.tsx`, `src/ui/components/guide/skychart/dome/domeGeometry.test.ts`, `src/ui/components/guide/skychart/dome/domeLayers.test.ts`, `src/ui/components/guide/skychart/polar/SkyPolar.test.tsx` |
+| FR-DOME-6 | `src/physics/sun.test.ts`, `src/ui/components/guide/skychart/dome/domeGeometry.test.ts`, `src/ui/components/guide/skychart/dome/domeLayers.test.ts`, `src/ui/components/guide/skychart/polar/SkyPolar.test.tsx` |
 | FR-DOME-7 | `tests/e2e/shortcuts.spec.ts` |
 | FR-DOME-8a | `src/ui/components/guide/skychart/dome/domeGeometry.test.ts`, `src/ui/components/guide/skychart/dome/domeLayers.test.ts` |
 | FR-DOME-8b | `src/ui/components/guide/skychart/dome/domeLayers.test.ts` |
@@ -439,7 +439,6 @@
 | FR-FLOW-9 | `tests/e2e/sky-box.spec.ts` |
 | FR-FLOW-10 | `tests/e2e/rhythm.spec.ts` |
 | FR-FLOW-11 | `src/ui/components/primitives/OptionToggle.test.tsx`, `src/ui/components/primitives/ToggleGroup.test.tsx`, `tests/e2e/targets.spec.ts`, `tests/styles/targets.test.ts` |
-| FR-FLOW-13 | `src/ui/components/guide/skychart/Legend.test.tsx` |
 | FR-FLOW-14 | `src/ui/components/guide/skychart/window/SkyWindow.test.tsx`, `src/ui/components/guide/skychart/window/camera.test.ts`, `tests/e2e/sky-layout.spec.ts`, `tests/e2e/sky-window.spec.ts` |
 | FR-FLOW-15 | `tests/e2e/sky-layout.spec.ts` |
 | FR-FLOW-16 | `tests/docs/captureIds.test.ts` |
@@ -547,7 +546,7 @@
 | FR-MEAS-7 | `src/ui/components/location/LocationInput.test.tsx`, `tests/e2e/keep.spec.ts` |
 | FR-MOON-1 | `src/data/moon/lore.test.ts` |
 | FR-MOON-2 | `src/lib/moonPhrases.test.ts`, `src/physics/moon.test.ts`, `src/ui/components/moon/MoonGlare.test.tsx`, `src/ui/components/passes/PassCard.test.tsx`, `src/ui/screens/PassDetail.test.tsx` |
-| FR-MOON-3 | `src/lib/moonPhrases.test.ts`, `src/physics/now.test.ts`, `src/ui/components/guide/skychart/SkyChart.test.tsx`, `src/ui/components/now/ConditionsTable.test.tsx` |
+| FR-MOON-3 | `src/lib/moonPhrases.test.ts`, `src/physics/now.test.ts`, `src/ui/components/now/ConditionsTable.test.tsx` |
 | FR-MOON-4 | `src/data/moon/lore.test.ts`, `src/lib/moonPhrases.test.ts`, `src/physics/moon.test.ts`, `src/ui/components/moon/MoonLore.test.tsx` |
 | FR-MOON-5 | `src/data/moon/lore.test.ts`, `src/lib/moonPhrases.test.ts`, `src/ui/components/moon/MoonLore.test.tsx` |
 | FR-NAME-1 | `tests/data/starCatalog.test.ts` |
@@ -608,6 +607,7 @@
 | FR-PUB-14 | `tests/docs/readme.test.ts` |
 | FR-PUB-15 | `tests/docs/readme.test.ts` |
 | FR-PUB-16 | `tests/docs/public.test.ts` |
+| FR-REV-2 | `src/lib/legend.test.ts`, `src/ui/components/guide/skychart/Legend.test.tsx`, `src/ui/components/guide/skychart/SkyChart.contract.test.tsx`, `src/ui/components/guide/skychart/SkyChart.test.tsx` |
 | FR-REV-9 | `src/ui/components/primitives/Close.test.tsx`, `src/ui/components/primitives/Disclosure.test.tsx`, `src/ui/components/primitives/OptionToggle.test.tsx`, `src/ui/components/primitives/TextButton.test.tsx`, `src/ui/components/primitives/ZoomKeys.test.tsx`, `tests/e2e/focus.spec.ts` |
 | FR-REV-15 | `tests/e2e/update-banner.spec.ts` |
 | FR-REV-16 | `src/ui/components/primitives/ZoomKeys.test.tsx` |

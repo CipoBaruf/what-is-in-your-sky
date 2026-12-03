@@ -65,8 +65,8 @@ test.describe('the live page', () => {
     // R71 (FR-LEG-7): on a phone the list is one tap away.
     await openLegend(page);
     await expect(page.getByTestId('chart-legend').locator('button[data-pass-id^="25544-"]')).toContainText('ISS (Zarya)');
-    const moonLine = page.getByTestId('chart-legend').locator('[data-body="moon"]');
-    if ((await moonLine.count()) > 0) await expect(moonLine).toHaveText(/Moon .+, \d+ % · az /);
+    // R233 (FR-REV-2, D-1326): the Moon is always a row, in the one form.
+    await expect(page.getByTestId('chart-legend').locator('[data-body="moon"]')).toHaveText(/^Moon[NESW]{1,3}\d+° (up|below)$/);
     // FR-SHARE-1's live form.
     await expect(page.getByRole('button', { name: 'Share this sky' })).toBeVisible();
 

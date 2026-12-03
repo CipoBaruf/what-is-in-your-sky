@@ -40,7 +40,7 @@ for (const width of [360, 390] as const) {
 for (const theme of ['dark', 'night'] as const) {
   test(`the short wide inventory at 1200 × 450, watching, ${theme}`, async ({ page }) => {
     await openParisLive(page, 'shortWide', theme);
-    await page.getByTestId('legend-more').waitFor();
+    await page.getByTestId('chart-legend').waitFor();
     await page.clock.runFor(500);
     await page.screenshot({ path: `docs/screenshots/r85-live-watching-1200x450-${theme}-en.png` });
   });

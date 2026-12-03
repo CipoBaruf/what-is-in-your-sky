@@ -34,7 +34,6 @@ import { FIXTURES_DIR } from '../../../../../tests/support/fixtures';
 import { stubMatchMedia } from '../../../../../tests/support/matchMedia';
 import { MOON_FIXTURE } from '../../../../../tests/support/moonFixtures';
 import { toPolar } from '../../../../lib/skyGeometry';
-import { formatClock } from '../../../../lib/timeFormat';
 import { PassNumbers } from '../PassNumbers';
 import type { ChartOrientation, Observer } from '../../../../model';
 import { appStore } from '../../../../state';
