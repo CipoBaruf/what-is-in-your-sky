@@ -12,7 +12,7 @@ import {
   ARC_STEP_DEG,
   arrowhead,
   BOWL_RADIUS,
-  COMPASS,
+  COMPASS_AZIMUTHS,
   COMPASS_LABEL_RADIUS,
   compassAnchors,
   circleAround,
@@ -178,7 +178,8 @@ describe('markers', () => {
 describe('anchors', () => {
   it('put the eight compass names at their azimuths on the horizon, just outside the dome', () => {
     const anchors = compassAnchors();
-    expect(anchors.map((a) => a.label)).toEqual(COMPASS.map((c) => c.label));
+    expect(anchors.map((a) => a.label)).toEqual(['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']);
+    expect(anchors.map((a) => a.azDeg)).toEqual(COMPASS_AZIMUTHS);
     for (const anchor of anchors) {
       expect(radius(anchor.at)).toBeCloseTo(COMPASS_LABEL_RADIUS, 9);
       const { azDeg, elDeg } = skyOf(anchor.at);

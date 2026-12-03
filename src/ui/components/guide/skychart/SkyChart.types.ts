@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { SkyPick } from '../../sky/facts/subject';
 import type { ArcState } from '../../../../lib/arcReveal';
-import type { CompassPoint } from '../../../../lib/compass';
+import { compassId, type CompassPoint } from '../../../../lib/compass';
 import type { LegendRow } from '../../../../lib/legend';
 import type { SunState } from '../../../../lib/skyBodies';
 import type { ChartView, EpochMs, GlobeTurn, MoonState, Observer, Pass } from '../../../../model';
@@ -17,8 +17,8 @@ import type { HandPose } from './window/useViewRotation';
  * pulling the camera and the projection in with it; `camera.ts` re-exports
  * them for the picker and the tests.
  */
-/** The picker's eight points, in the order the row shows them. */
-export const FACING_POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const satisfies readonly CompassPoint[];
+/** The picker's eight points, in the order the row shows them: the ids every 45° (D-1328: the buttons write them with `compassLabel`). */
+export const FACING_POINTS: readonly CompassPoint[] = [0, 45, 90, 135, 180, 225, 270, 315].map((azDeg) => compassId(azDeg));
 /**
  * R127 (FR-SKY-13, D-797): the live page's option that follows a pass, by the
  * pass's id — D-797's `{ pass: string }` written as a string, since the toggle
@@ -31,7 +31,7 @@ export const passFacing = (passId: string): PassFacing => `pass:${passId}`;
 export const facedPassId = (option: string): string | null => (option.startsWith('pass:') ? option.slice('pass:'.length) : null);
 export const isPassFacing = (option: string): option is PassFacing => option.startsWith('pass:');
 /** What the picker can offer: a point, the zenith, (the pass detail) the explained pass's peak, or (the live page) the highlighted pass's key. */
-export type FacingOption = (typeof FACING_POINTS)[number] | 'up' | 'peak' | PassFacing;
+export type FacingOption = CompassPoint | 'up' | 'peak' | PassFacing;
 /** The stars page's and the live page's list: the eight points, then the zenith. */
 export const FACING_OPTIONS: readonly FacingOption[] = [...FACING_POINTS, 'up'];
 /** The pass detail's list (D-790): `peak` first, then the eight points and the zenith. */

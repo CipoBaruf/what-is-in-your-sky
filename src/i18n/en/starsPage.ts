@@ -1,4 +1,4 @@
-import type { CompassPoint } from '../../lib/compass';
+import type { CompassLabel } from '../../lib/compass';
 import type { PLANETS } from '../../lib/skyStars';
 
 type Planet = (typeof PLANETS)[number];
@@ -40,5 +40,5 @@ export const starsPage = {
   /** FR-STAR-7: the magnitude beside a mark, `mag 0.6`; the number comes formatted (`formatStarMag`). */
   mag: (p: { mag: string }) => `mag ${p.mag}`,
   /** FR-STAR-7: the readout's second line and a row of the list, "Canopus · mag −0.7 · 28° up · S". */
-  named: (p: { name: string; mag: string; altitude: string; point: CompassPoint }) => `${p.name} · mag ${p.mag} · ${p.altitude} up · ${p.point}`,
+  named: (p: { name: string; mag: string; altitude: string; point: CompassLabel }) => `${p.name} · mag ${p.mag} · ${p.altitude} up · ${p.point}`,
 };

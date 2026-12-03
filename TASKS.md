@@ -217,7 +217,7 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Out of scope:** the gaps between the groups (R239).
   - **Done when:** `live-rail.spec.ts` at 1280 × 800 and in the 390 × 844 sheet (the same heading and row texts; the count line under `Up from`'s heading); `npm run check` green.
 
-- [ ] **R238 — Spanish compass points**
+- [x] **R238 — Spanish compass points**
   - **Lane:** chart
   - **Tier:** standard
   - **Turns:** 300

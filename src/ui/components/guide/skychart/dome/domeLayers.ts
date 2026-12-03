@@ -278,7 +278,7 @@ export function domeLabels(input: LayersInput): DomeLabel[] {
   };
 
   for (const anchor of compassAnchors()) {
-    add(anchor.id, 'compass', { azDeg: anchor.azDeg, elDeg: 0 }, COMPASS_LABEL_RADIUS, { text: anchor.label, anchor: anchor.label, ...(palette ? { color: palette.compass } : {}) });
+    add(anchor.id, 'compass', { azDeg: anchor.azDeg, elDeg: 0 }, COMPASS_LABEL_RADIUS, { text: anchor.label, anchor: anchor.point, ...(palette ? { color: palette.compass } : {}) });
   }
 
   // The highlighted pass first, so its key takes the nearest free place (FR-DOME-3's order is between kinds; within a kind it is this order).

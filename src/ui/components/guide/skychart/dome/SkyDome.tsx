@@ -1,6 +1,6 @@
 import { GlyphHotspot, GlyphMesh, GlyphOrthographicCamera, GlyphScene, useGlyphSceneContext } from '@glyphcss/react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
-import { useT } from '../../../../../i18n/useT';
+import { useLocale, useT } from '../../../../../i18n/useT';
 import { normalizeAzimuthDeg } from '../../../../../lib/compass';
 import { useChartSlot } from '../../../sky/SkyViewLayout';
 import { ChartFrame } from '../ChartFrame';
@@ -249,6 +249,8 @@ function DomeLandmark({ anchor }: { anchor: DomeAnchor }) {
 
 export function SkyDome({ passes, highlightedPassId, onSelectPass, now, sun, moon, hidden, initialFacingAzDeg, facingAzDeg, onDrag, colorBy, fill = false, legendKeys, legend, legendOpen, aside, stripe, measureBox, stacked, controls, scene, hand, className }: SkyChartProps) {
   const t = useT();
+  // D-1328: the compass letters are the active language's, so a switch places the labels again.
+  const locale = useLocale();
   // FR-SKY-1 (R119): what the table leaves the dome of the scene — the stars to `DOME_STAR_MAG`, the planets, no figures, no names.
   const stars = useMemo(() => sceneFor('dome', scene)?.stars ?? null, [scene]);
   // Its own memo: a new scene moves the anchors and leaves the meshes and the label placement alone.
@@ -417,7 +419,9 @@ export function SkyDome({ passes, highlightedPassId, onSelectPass, now, sun, moo
         colorBy,
         ...(now === undefined ? {} : { now }),
       }),
-    [passes, highlightedPassId, palette, rotY, camera.tiltDeg, measure, legendKeys, sun, moon, hidden, now, colorBy],
+    // `locale` is read through `compassPoint`, which the provider set for it (D-1328).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [passes, highlightedPassId, palette, rotY, camera.tiltDeg, measure, legendKeys, sun, moon, hidden, now, colorBy, locale],
   );
   // FR-SKY-5 (R124, D-793): the dots from the anchors above, laid into the line scene on their own memo — so a new
   // scene rebuilds the dots alone, and a camera move or a tick rebuilds the line meshes without walking the stars.

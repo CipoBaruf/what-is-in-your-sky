@@ -1,4 +1,4 @@
-import { compassPoint, type CompassPoint } from '../../../lib/compass';
+import { compassPoint, type CompassLabel } from '../../../lib/compass';
 import { INTL_LOCALE } from '../../../i18n/locale';
 import type { StarCatalog } from '../../../data/stars/catalog';
 import { CONSTELLATION_NAMES } from '../../../data/stars/constellations';
@@ -33,7 +33,7 @@ export interface FieldObject {
   planet: Planet | null;
   mag: number;
   altDeg: number;
-  point: CompassPoint;
+  point: CompassLabel;
 }
 
 export interface FieldInput {

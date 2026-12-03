@@ -1,6 +1,6 @@
 import type { MoonState, Pass } from '../model';
 import { arcState, isDrawn, type ArcState } from './arcReveal';
-import { compassPoint, type CompassPoint } from './compass';
+import { compassPoint, type CompassLabel } from './compass';
 import { interpolateTrack } from './skyGeometry';
 
 /**
@@ -176,7 +176,7 @@ export function upNowBodies(bodies: readonly BodyLine[]): BodyLine[] {
 
 /** FR-NOW-2: a row's direction and height — the 16-point compass point, whole degrees, and which side of the horizon. */
 export interface UpNowPlace {
-  point: CompassPoint;
+  point: CompassLabel;
   /** Whole degrees from the horizon, never negative. */
   degrees: number;
   /** Above the horizon, or exactly on it: `30° up`; under it, even by less than half a degree: `0° below`, `4° below`. */

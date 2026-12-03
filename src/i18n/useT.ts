@@ -1,4 +1,5 @@
 import { createContext, createElement, useContext, useEffect, useMemo, type ReactNode } from 'react';
+import { setCompassLanguage } from '../lib/compass';
 import type { Locale } from '../model';
 import { CloseNameContext } from '../ui/components/primitives/closeName';
 import { en } from './en';
@@ -36,6 +37,8 @@ export interface I18nProviderProps {
 }
 
 export function I18nProvider({ locale, children }: I18nProviderProps) {
+  // D-1328: the compass learns the language in the render that switches it, so no child draws the old letters.
+  setCompassLanguage(locale);
   const value = useMemo<I18n>(() => ({ locale, t: CATALOGS[locale] }), [locale]);
   useEffect(() => {
     applyLocale(locale);
@@ -44,8 +47,9 @@ export function I18nProvider({ locale, children }: I18nProviderProps) {
   return createElement(I18nContext.Provider, { value }, createElement(CloseNameContext.Provider, { value: value.t.shortcuts.close }, children));
 }
 
-/** FR-I18N-5: the document's language follows the app's. Called by the provider and, before the first render, by `main.tsx` (D-70). */
+/** FR-I18N-5: the document's language follows the app's. Called by the provider and, before the first render, by `main.tsx` (D-70). The compass letters follow it too (D-1328). */
 export function applyLocale(locale: Locale): void {
+  setCompassLanguage(locale);
   if (typeof document === 'undefined') return;
   document.documentElement.lang = locale;
 }

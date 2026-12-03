@@ -9,6 +9,7 @@ import { ToggleGroup } from '../../../primitives/ToggleGroup';
 import { moonVisible, sunVisible } from '../bodies';
 import { useChartSlot } from '../../../sky/SkyViewLayout';
 import { ChartFrame } from '../ChartFrame';
+import { compassId, compassPoint } from '../../../../../lib/compass';
 import { drawsLayer, landmarkFor } from '../layers';
 import { arcOf, type ChartPass, type HiddenMarker, type SkyChartProps, type SkyChartView } from '../SkyChart.types';
 import styles from './SkyPolar.module.css';
@@ -45,12 +46,8 @@ const VIEW_HALF = 125;
 const VIEWBOX = `${String(-VIEW_HALF)} ${String(-VIEW_HALF)} ${String(2 * VIEW_HALF)} ${String(2 * VIEW_HALF)}`;
 /** Resampling step along each arc (PLAN §8.3). */
 const ARC_STEP_DEG = 2;
-const CARDINALS: readonly { label: string; azDeg: number }[] = [
-  { label: 'N', azDeg: 0 },
-  { label: 'E', azDeg: 90 },
-  { label: 'S', azDeg: 180 },
-  { label: 'W', azDeg: 270 },
-];
+/** The four cardinal letters' bearings; the letters are `compassPoint`'s, in the active language (D-1328). */
+const CARDINALS: readonly number[] = [0, 90, 180, 270];
 const TICK_AZIMUTHS = [45, 135, 225, 315];
 
 interface Xy {
@@ -302,9 +299,9 @@ export function SkyPolar({ passes, observer, highlightedPassId, onSelectPass, no
   /** D-755 (R158): the compass letters' boxes, the names' first obstacles, in user units — the letters are centred on their point. */
   const compass = useMemo(
     () =>
-      CARDINALS.map(({ label, azDeg }) => {
+      CARDINALS.map((azDeg) => {
         const p = project({ azDeg, elDeg: 0 }, orientation, LABEL_R);
-        const w = label.length * 0.6 * CARDINAL_PX;
+        const w = compassPoint(azDeg).length * 0.6 * CARDINAL_PX;
         return { x0: p.x - w / 2, y0: p.y - CARDINAL_PX / 2, x1: p.x + w / 2, y1: p.y + CARDINAL_PX / 2 };
       }),
     [orientation],
@@ -384,11 +381,11 @@ export function SkyPolar({ passes, observer, highlightedPassId, onSelectPass, no
           const inner = project({ azDeg, elDeg: 0 }, orientation, HORIZON_R - 5);
           return <line key={azDeg} className={styles.tick} x1={fmt(outer.x)} y1={fmt(outer.y)} x2={fmt(inner.x)} y2={fmt(inner.y)} />;
         })}
-        {CARDINALS.map(({ label, azDeg }) => {
+        {CARDINALS.map((azDeg) => {
           const p = project({ azDeg, elDeg: 0 }, orientation, LABEL_R);
           return (
-            <text key={label} className={styles.cardinal} data-anchor={label} x={fmt(p.x)} y={fmt(p.y)} textAnchor="middle" dominantBaseline="central">
-              {label}
+            <text key={azDeg} className={styles.cardinal} data-anchor={compassId(azDeg)} x={fmt(p.x)} y={fmt(p.y)} textAnchor="middle" dominantBaseline="central">
+              {compassPoint(azDeg)}
             </text>
           );
         })}

@@ -1,5 +1,5 @@
 import type { AgeParts } from '../../lib/elementsAge';
-import type { CompassPoint } from '../../lib/compass';
+import type { CompassLabel, CompassPoint } from '../../lib/compass';
 import type { MoonFacts, MoonGlareFacts, MoonLoreParams, MoonPeakFacts } from '../../lib/moonPhrases';
 import { elevationBand, type BrightnessBand, type ElevationBand, type GuideParams } from '../../lib/phrases';
 import type { NextEventKind, NoEventReason } from '../../lib/nextEvent';
@@ -264,7 +264,7 @@ export const ui = {
     darkUntil: (to: string) => `until ${to}`,
     noDarkWindow: 'No full darkness tonight.',
     /** FR-FIRST-9 (FR-MOON-3 as amended v2.0.2): the phase, the lit part and, while it is up, where. */
-    moonRow: (p: { phase: MoonPhaseName; illumination: string; point: CompassPoint | null }) => `${moonPhase[p.phase]}, ${p.illumination} %${p.point === null ? '' : `, ${p.point}`}`,
+    moonRow: (p: { phase: MoonPhaseName; illumination: string; point: CompassLabel | null }) => `${moonPhase[p.phase]}, ${p.illumination} %${p.point === null ? '' : `, ${p.point}`}`,
     /** FR-FIRST-9 (US-4 AC3 as amended v2.0.2): the first satellite up, its time left, and how many more. */
     upNow: (p: { name: string; left: string | null; more: number }) => `${p.name}${p.left === null ? '' : ` · ${p.left} left`}${p.more > 0 ? ` +${String(p.more)}` : ''}`,
   },
@@ -398,10 +398,10 @@ export const ui = {
      * FR-FIRST-10 (US-5 AC1): the card's second line — `6 min · peak 68° N · mag −3.4`, or the brightness
      * phrase in place of the magnitude on the phone's third step (`like a bright star`).
      */
-    cardDetail: (p: { minutes: number; altitude: string; point: CompassPoint; brightness: { magnitude: string } | { band: BrightnessBand } }) =>
+    cardDetail: (p: { minutes: number; altitude: string; point: CompassLabel; brightness: { magnitude: string } | { band: BrightnessBand } }) =>
       `${String(p.minutes)} min · peak ${p.altitude} ${p.point} · ${'magnitude' in p.brightness ? `mag ${p.brightness.magnitude}` : brightness[p.brightness.band]}`,
     /** v2.14.1 (V214-38): the pass page's one-line list row — the detail without the minutes, `peak 32° ESE · mag +3.6`. */
-    cardDetailShort: (p: { altitude: string; point: CompassPoint; brightness: { magnitude: string } | { band: BrightnessBand } }) =>
+    cardDetailShort: (p: { altitude: string; point: CompassLabel; brightness: { magnitude: string } | { band: BrightnessBand } }) =>
       `peak ${p.altitude} ${p.point} · ${'magnitude' in p.brightness ? `mag ${p.brightness.magnitude}` : brightness[p.brightness.band]}`,
     twilightLabel: 'sky still bright',
     /** FR-NIGHT-2: in place of the cloud word for the minute an ended pass stays a card. */
@@ -410,7 +410,7 @@ export const ui = {
     /** "2026-09-11 21:14:32": a date and a clock, in that order in English. */
     stamp: (p: { date: string; time: string }) => `${p.date} ${p.time}`,
     /** "N (46°)" on the card; the abbreviation and the degrees are the same in both languages, their order is not. */
-    direction: (p: { point: CompassPoint; degrees: string }) => `${p.point} (${p.degrees})`,
+    direction: (p: { point: CompassLabel; degrees: string }) => `${p.point} (${p.degrees})`,
     magnitudeWithBand: (p: { magnitude: string; band: BrightnessBand }) => `${p.magnitude}, ${brightness[p.band]}`,
     /**
      * US-16 AC5 / FR-OFF-2: the 72 h list under one heading per 24 h night,
@@ -520,7 +520,7 @@ export const ui = {
       among: 'Among',
     },
     /** "N 46°" in the table: abbreviation then degrees. */
-    azimuth: (p: { point: CompassPoint; degrees: string }) => `${p.point} ${p.degrees}`,
+    azimuth: (p: { point: CompassLabel; degrees: string }) => `${p.point} ${p.degrees}`,
   },
 
   share: {

@@ -75,7 +75,7 @@ describe('<Legend>: Up now, its one form (FR-NOW-2, FR-REV-2; D-1239, D-1326)', 
     expect(screen.getByTestId('legend-up-none')).toBe(items[0]);
     unmount();
     upLegend([], 'es');
-    expect(within(screen.getByTestId('chart-legend')).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Ningún satélite arriba', 'LunaSSW20° arriba', 'SolE11° abajo']);
+    expect(within(screen.getByTestId('chart-legend')).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Ningún satélite arriba', 'LunaSSO20° arriba', 'SolE11° abajo']); // R238: Spanish writes west as O
   });
 
   it('FR-NOW-2: with one up, lists it as a row you pick with its point and height, the columns as wide as their widest entry', () => {
