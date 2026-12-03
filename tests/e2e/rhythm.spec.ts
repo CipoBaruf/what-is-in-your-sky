@@ -442,7 +442,7 @@ async function openPlaceDialog(page: Page, locale: Locale): Promise<Locator> {
 }
 
 /** The gap from the device button's drawn box to the line under it, and `--gap-row` in px. */
-async function lineGap(scope: Locator, role: 'status' | 'alert'): Promise<{ gap: number; gapRow: number }> {
+async function lineGap(scope: Locator, role: 'status' | 'alert'): Promise<{ gap: number; gapRow: number; overrun: number }> {
   const actions = scope.getByTestId('location-actions');
   await expect(actions.getByRole(role).filter({ hasText: /\S/ })).toBeVisible();
   return actions.evaluate((el, which) => {
@@ -453,8 +453,13 @@ async function lineGap(scope: Locator, role: 'status' | 'alert'): Promise<{ gap:
     probe.remove();
     const drawn = el.querySelector('button > span');
     const line = Array.from(el.querySelectorAll(`[role="${which}"]`)).find((s) => s.textContent?.trim());
-    if (!drawn || !line) throw new Error('no drawn box or no line');
-    return { gap: line.getBoundingClientRect().top - drawn.getBoundingClientRect().bottom, gapRow };
+    // The column the form sits in: the dialog's frame, or the settings page's main column.
+    const column = el.closest('[data-testid="place-dialog"], main');
+    if (!drawn || !line || !column) throw new Error('no drawn box, no line or no column');
+    // The line wraps in the column: neither it nor the actions row passes the column's right edge or the viewport's.
+    const right = Math.min(column.getBoundingClientRect().right, document.documentElement.clientWidth);
+    const overrun = Math.max(el.getBoundingClientRect().right, line.getBoundingClientRect().right) - right;
+    return { gap: line.getBoundingClientRect().top - drawn.getBoundingClientRect().bottom, gapRow, overrun };
   }, role);
 }
 
@@ -468,6 +473,7 @@ async function deviceLines(page: Page, scope: Locator): Promise<void> {
   });
   const failure = await lineGap(scope, 'alert');
   expect(Math.abs(failure.gap - failure.gapRow), `the failure line stands ${failure.gap.toFixed(1)} px under the drawn box`).toBeLessThanOrEqual(1);
+  expect(failure.overrun, `the failure line runs ${failure.overrun.toFixed(1)} px past the column`).toBeLessThanOrEqual(1);
 }
 
 /** The search's progress line under the place input's drawn box: the geocoder never answers, so it stays on «Searching». */

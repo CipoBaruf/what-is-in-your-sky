@@ -44,11 +44,12 @@
 
 /* `Use my location` and the coordinates disclosure on one row, a cell apart, each its own width; the device's feedback
    lines (progress, failure) under the row across both columns, `--gap-row` under the drawn box (`StatusLine under`,
-   D-1373). The device's own `Stack` steps aside so its button and its lines are this grid's items. */
+   D-1373). The device's own `Stack` steps aside so its button and its lines are this grid's items. The third track
+   takes the rest of the column, so a line spanning all three is sized by the column and wraps in it; with only the two
+   `max-content` tracks its one-line width set theirs and ran the grid off the screen. */
 .actions {
   display: grid;
-  grid-template-columns: max-content max-content;
-  justify-content: start;
+  grid-template-columns: max-content max-content minmax(0, 1fr);
   align-items: start;
   gap: var(--space-1) var(--cell);
 }
@@ -59,6 +60,7 @@
 
 .actions > .device > * {
   grid-column: 1 / -1;
+  min-width: 0;
 }
 
 .actions > .device > :first-child {
