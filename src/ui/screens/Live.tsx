@@ -297,6 +297,7 @@ function Page({ state, wakeLock, placement, shape = 'portrait', form = 'rows', t
       </div>
     );
   }
+  if (form === 'full') return <FullPage attributes={attributes} title={title ?? t.live.open} top={top}>{children}</FullPage>;
   /*
    * R92 (FR-A11Y-1, D-529; F-71): the page's landmarks. The top row is the `banner` and everything under it the
    * `main`, both `display: contents`, so their children are still the cells of this grid and no area is re-cut
@@ -315,6 +316,48 @@ function Page({ state, wakeLock, placement, shape = 'portrait', form = 'rows', t
   );
 }
 
+/** R232 (D-1325): the header's bottom edge, in px from the viewport's top, written on the page root for its stylesheet. */
+const HEAD_END = '--live-head-end';
+
+/**
+ * R232 (FR-REV-1, D-1325): the compact sky page. The header — the mark and `live` / `satellites` / `settings`, as
+ * `#pass` draws it — is the page's `banner` and its grid's top row; the sky's box, fixed to the viewport, starts under
+ * it, its edge measured here (`HEAD_END`) and read by `Live.module.css`. The head over the sky (the shown time) and
+ * the link notes stand in the `main`, inside the box. A header that changes height without changing size goes unseen.
+ */
+function FullPage({ attributes, title, top, children }: { attributes: Record<string, unknown>; title: string; top: ReactNode; children: ReactNode }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const head = headRef.current;
+    if (!root || !head) return;
+    const measure = (): void => {
+      root.style.setProperty(HEAD_END, `${String(Math.ceil(head.getBoundingClientRect().bottom))}px`);
+    };
+    measure();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(head);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+  return (
+    <div ref={rootRef} className={styles.page} {...attributes}>
+      <div ref={headRef} className={styles.fullHeader} data-testid="live-header-row">
+        <Header page="live" />
+      </div>
+      <main className="landmark-contents">
+        <VisuallyHidden as="h1">{title}</VisuallyHidden>
+        {top}
+        {children}
+      </main>
+    </div>
+  );
+}
+
 /**
  * The page's top row. R129 (FR-FLOW-3, D-845): the row is the app's one `Header`, told it is the live page — on wide
  * the one header row every page has, with `live` marked in its links; on compact `[ ← ]`, the page's name and the
@@ -322,7 +365,7 @@ function Page({ state, wakeLock, placement, shape = 'portrait', form = 'rows', t
  * It is a `div`: the `banner` is the page's own, in its grid.
  *
  * R148, R149 (FR-FULL-2, D-934): the compact page with a place has `SkyHead` over the sky in its stead, so on compact
- * this row is the inert page's alone; the mark and the state indicator it carried on compact (R77, R144) left with it.
+ * this row is the inert page's alone. R232 (D-1325): the compact sky page draws the tab row itself (`FullPage`).
  * R222 (D-1230): no Back — live is a tab.
  */
 function TopRow({ place }: { place: string | null }) {
@@ -837,7 +880,8 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
   const context = has('context') ? (
     <div data-testid="live-context" {...(compact ? { 'data-rhythm': 'group' } : {})}>
       <ContextLine parts={contextLine({ passes, t: shown, span, night, sky: bodies.sky, cloud: cloud.state })} timeZone={observer.timeZone} />
-      {daytime}
+      {/* R232 (FR-DARK-3 as amended, D-1325): on compact the daytime line is the overlay's, in the sky's box, not the sheet's. */}
+      {!compact && daytime}
     </div>
   ) : null;
   const track = has('track') ? (
@@ -1008,7 +1052,9 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
             }}
             label=""
             className={styles.facingHit}
-            aria-labelledby={facingLabelId}
+            // R232 (FR-REV-11, D-1325): named for what it opens; the readout's words are its description.
+            aria-label={t.live.facingPicker}
+            aria-describedby={facingLabelId}
             data-testid="sky-readout-toggle"
             {...(pickerOpen ? { 'aria-controls': facingPickerId } : {})}
           />
@@ -1114,9 +1160,11 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
         <FollowAsk follow={follow} />
         {strip}
         {/* R159 (D-987): while the refusal's line stands it takes the hint's row, so the hint steps aside until the next press. */}
-        {hintLine !== null && !follow.refused && (
-          <div className={styles.hintArea} data-beside={hintBeside ? 'true' : 'false'}>
-            <SkyHint view={hintView} followKey={followKey} fit />
+        {/* R232 (FR-DARK-3 as amended, D-1325): by day the daytime line stands in the hint's area, above the hint while it shows. */}
+        {(daytime !== null || (hintLine !== null && !follow.refused)) && (
+          <div className={styles.hintArea} data-beside={hintBeside && hintLine !== null && !follow.refused ? 'true' : 'false'} data-testid="live-hint-area">
+            {daytime}
+            {hintLine !== null && !follow.refused && <SkyHint view={hintView} followKey={followKey} fit />}
           </div>
         )}
       </>

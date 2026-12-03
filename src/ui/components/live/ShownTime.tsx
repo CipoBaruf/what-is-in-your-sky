@@ -63,7 +63,10 @@ export function ShownTime(props: ShownTimeProps) {
   );
 }
 
-/** R213 (FR-DARK-3): the context line's end while the Sun is above 0°; it wraps, since neither language's words fit beside the line's. */
+/**
+ * R213 (FR-DARK-3): the daytime line while the Sun is above 0° — on wide under the strip (D-1270), on compact in the
+ * sky's box over the strip (R232, D-1325).
+ */
 export function DaytimeLine() {
   return (
     <p className={styles.daytime} data-testid="daytime-line">
@@ -74,7 +77,8 @@ export function DaytimeLine() {
 
 /**
  * R143 (FR-TONIGHT-7): the context line under the headline, one line at `--small`. The parts are `contextLine`'s;
- * a pass's name gives way first (it ellipsises) so what it does next always shows. An abbreviated cloud word
+ * a pass's name gives way first (it ellipsises) so what it does next always shows. R232 (FR-DARK-3 as amended,
+ * D-1325): no sky word — the line opens on the clouds; the daytime line is the overlay's on compact. An abbreviated cloud word
  * (`S/d`) is drawn and its whole form said (FR-COMP-7).
  */
 export interface ContextLineProps {
@@ -105,10 +109,9 @@ export function ContextLine({ parts, timeZone }: ContextLineProps) {
       </p>
     );
   }
-  const sky = parts.sky ? words.skyWord[parts.sky] : m.live.pending;
   const cloud = words.cloudWord[parts.cloud];
   const next = formatShortClock(parts.nextAt, timeZone, locale);
-  const drawn = words.sky({ sky, cloud, next });
+  const drawn = words.sky({ cloud, next });
   const spoken = m.live.cloudSpoken[parts.cloud];
   return (
     <p className={styles.context} data-testid="context-line" data-kind="sky">
@@ -117,7 +120,7 @@ export function ContextLine({ parts, timeZone }: ContextLineProps) {
       ) : (
         <>
           <span aria-hidden="true">{drawn}</span>
-          <VisuallyHidden>{words.sky({ sky, cloud: spoken, next })}</VisuallyHidden>
+          <VisuallyHidden>{words.sky({ cloud: spoken, next })}</VisuallyHidden>
         </>
       )}
     </p>

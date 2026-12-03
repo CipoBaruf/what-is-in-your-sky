@@ -3,7 +3,7 @@ import type { UpEvent } from '../../lib/contextLine';
 import type { Landmark } from '../../lib/landmark';
 import type { MoonFacts } from '../../lib/moonPhrases';
 import { offsetSpan, stripSpan } from '../../lib/playback';
-import type { CloudState, MoonPhaseName, SkyState } from '../../model';
+import type { CloudState, MoonPhaseName } from '../../model';
 import type { HiddenReason } from '../messages';
 
 type LandmarkWord = Landmark['word'];
@@ -204,20 +204,21 @@ export const live = {
     /**
      * R143 (FR-TONIGHT-7): the context line, one line at `--small` within 36 cells. While a pass is up, its name,
      * the separator and what it does next, `Tiangong · peaks SE 0:40` — the name drawn apart, as the part that
-     * gives way; otherwise the sky, the cloud word and the next rise, `Dark · Clear · next 21:47`; or one of the
+     * gives way; otherwise the cloud word and the next rise, `Clear · next 21:47` (R232, FR-DARK-3 as amended: no sky word); or one of the
      * two no-pass sentences (FR-TONIGHT-1, FR-TONIGHT-4).
      */
     context: {
       separator: ' · ',
       up: (p: { event: UpEvent; point: CompassLabel; countdown: string }) => `${upVerb[p.event]} ${p.point} ${p.countdown}`,
-      sky: (p: { sky: string; cloud: string; next: string }) => `${p.sky} · ${p.cloud} · next ${p.next}`,
-      skyWord: { day: 'Day', 'bright-twilight': 'Twilight', dark: 'Dark' } satisfies Record<SkyState, string>,
+      sky: (p: { cloud: string; next: string }) => `${p.cloud} · next ${p.next}`,
       cloudWord: { clear: 'Clear', partly: 'Partly', obscured: 'Cloudy', unknown: 'Unknown' } satisfies Record<CloudState, string>,
       noneSpan: 'No visible pass in 24 h',
       noneTonight: 'No visible pass tonight',
     },
     /** R213 (FR-DARK-3): the context line's end while the Sun is up. */
     daytime: 'Daytime · satellites show after dusk',
+    /** R232 (FR-REV-11, D-1325): the facing readout's disclosure, named for the picker it opens. */
+    facingPicker: 'Choose where to face',
     /**
      * R213 (FR-STRIP-1..3): the next-pass strip, `[example] Salta · Next` over `ISS · 20:50 · in 1 h 10` (R229). Its countdown
      * leaves `min` off after hours, as US-63 writes it. The glyphs are the component's, the words are here.

@@ -10,7 +10,7 @@
  */
 import { formatClock, formatShortClock } from '../../src/lib/timeFormat';
 import type { Messages } from '../../src/i18n/messages';
-import type { CloudState, Locale, SkyState } from '../../src/model';
+import type { CloudState, Locale } from '../../src/model';
 
 const HEADLINE_EM = 1.25;
 const SMALL_EM = 14 / 16;
@@ -59,14 +59,13 @@ export function contextRows(m: Messages): CountedRow[] {
   const c = m.live.context;
   const small = (name: string, text: string): CountedRow => ({ name, text, cells: round(text.length * SMALL_EM) });
   const longest = <K extends string>(words: Record<K, string>): string => Object.values<string>(words).reduce((a, b) => (b.length > a.length ? b : a));
-  const sky = longest<SkyState>(c.skyWord);
   const cloud = longest<CloudState>(c.cloudWord);
   const tail = (event: 'peak' | 'horizon' | 'shadow' | 'twilight'): string => `${c.separator}${c.up({ event, point: 'SSW', countdown: '12:05' })}`;
   const up = (['peak', 'horizon', 'shadow', 'twilight'] as const).map((event) => small(`context: up, ${event}`, `Tiangong${tail(event)}`));
   return [
     ...up,
     small('context: up, the fixed part (the name’s room is the rest)', tail('shadow')),
-    small('context: sky', c.sky({ sky, cloud, next: '21:47' })),
+    small('context: sky', c.sky({ cloud, next: '21:47' })),
     small('context: no pass in 24 h', c.noneSpan),
     small('context: no pass tonight', c.noneTonight),
   ];
