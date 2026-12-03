@@ -192,8 +192,10 @@ for (const size of SIZES) {
             const horizon = root.locator('[data-horizon]').first();
             await expect
               .poll(async () => {
+                // R232 (FR-REV-1, D-1325): of the box, which on live starts under the header's row.
                 const b = await horizon.boundingBox();
-                return b !== null && b.height < 8 && Math.abs(b.y + b.height / 2 - (1 - FOLLOW_HORIZON_SHARE) * size.height) < 3;
+                const sky = await page.getByTestId('chart-box').boundingBox();
+                return b !== null && sky !== null && b.height < 8 && Math.abs(b.y + b.height / 2 - (sky.y + (1 - FOLLOW_HORIZON_SHARE) * sky.height)) < 3;
               }, { timeout: 15_000 })
               .toBe(true);
           }

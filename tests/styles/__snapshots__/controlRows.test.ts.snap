@@ -13,7 +13,7 @@ exports[`FR-TONIGHT-4, FR-TONIGHT-7: the play and taps rows, the time line and t
   "context: up, shadow | Tiangong · into shadow SSW 12:05 | 32 chars | 28 cells",
   "context: up, twilight | Tiangong · fades SSW 12:05 | 26 chars | 22.75 cells",
   "context: up, the fixed part (the name’s room is the rest) |  · into shadow SSW 12:05 | 24 chars | 21 cells",
-  "context: sky | Twilight · Unknown · next 21:47 | 31 chars | 27.13 cells",
+  "context: sky | Unknown · next 21:47 | 20 chars | 17.5 cells",
   "context: no pass in 24 h | No visible pass in 24 h | 23 chars | 20.13 cells",
   "context: no pass tonight | No visible pass tonight | 23 chars | 20.13 cells",
 ]
@@ -32,7 +32,7 @@ exports[`FR-TONIGHT-4, FR-TONIGHT-7: the play and taps rows, the time line and t
   "context: up, shadow | Tiangong · a la sombra SSW 12:05 | 32 chars | 28 cells",
   "context: up, twilight | Tiangong · se apaga SSW 12:05 | 29 chars | 25.38 cells",
   "context: up, the fixed part (the name’s room is the rest) |  · a la sombra SSW 12:05 | 24 chars | 21 cells",
-  "context: sky | Crepúsculo · Limpio · próximo 21:47 | 35 chars | 30.63 cells",
+  "context: sky | Limpio · próximo 21:47 | 22 chars | 19.25 cells",
   "context: no pass in 24 h | Ningún pase visible en 24 h | 27 chars | 23.63 cells",
   "context: no pass tonight | Ningún pase visible esta noche | 30 chars | 26.25 cells",
 ]

@@ -114,26 +114,20 @@ describe('<ControlsSheet> (FR-FULL-3, FR-FULL-4, FR-FULL-5)', () => {
     expect(region).toBe(sheet());
     const head = within(region).getByTestId('sheet-head');
     expect(within(head).getByTestId('sheet-place')).toHaveTextContent('Cipolletti, Río Negro');
-    const settings = within(head).getByRole('link', { name: m.settings.open });
-    expect(settings).toHaveAttribute('href', '#settings');
-    expect(settings).toHaveAttribute('data-testid', 'sheet-settings');
     // R150 (FR-GYRO-8), R224 (FR-CTRL-12): the one close, the `×` alone, named "Close" / "Cerrar".
     const close = within(head).getByRole('button', { name: m.shortcuts.close });
     expect(close).toHaveAttribute('data-testid', 'sheet-close');
     expect(close).toHaveTextContent(/^×$/);
     expect(m.shortcuts.close).toBe(locale === 'en' ? 'Close' : 'Cerrar');
-    // R219 (FR-LAND-4, D-1238): the head's first line is the place line with the `×` at its end, then `satellites` and `settings`.
-    expect([...head.children].map((child) => child.getAttribute('data-testid'))).toEqual(['sheet-place', 'sheet-close', 'sheet-links']);
+    // R219 (FR-LAND-4, D-1238): the head is the place line with the `×` at its end. FR-REV-1 (R232): no page link — the header has the tabs.
+    expect([...head.children].map((child) => child.getAttribute('data-testid'))).toEqual(['sheet-place', 'sheet-close']);
+    expect(within(head).queryAllByRole('link').map((link) => link.getAttribute('href'))).not.toContain('#settings');
+    expect(within(region).queryByRole('link', { name: m.settings.open })).toBeNull();
+    expect(within(region).queryByRole('link', { name: m.header.pages.pass })).toBeNull();
     expect(within(head).getByTestId('place-line')).toHaveAttribute('data-place', 'set');
     expect(within(head).getByTestId('place-change')).toHaveTextContent(m.header.place.change);
     // FR-CTRL-13 (R224): `change` ends the place line, so it is a link.
     expectInlineLink(within(head).getByTestId('place-change'));
-    expect([...within(head).getByTestId('sheet-links').children].map((child) => child.getAttribute('data-testid'))).toEqual(['sheet-satellites', 'sheet-settings']);
-    // R212 (FR-LAND-6, D-1231): the phone's way to tonight's list.
-    const list = within(head).getByTestId('sheet-satellites');
-    expect(list).toHaveAttribute('href', '#pass');
-    // `Close` carries its own `--target` hit area (FR-CTRL-12); the links take `.target`.
-    for (const control of [list, settings]) expect(control.classList.contains('target')).toBe(true);
     // The body holds the page's rows, after the head.
     const body = within(region).getByTestId('sheet-body');
     expect(within(body).getByTestId('row-first')).toBeInTheDocument();
@@ -351,9 +345,9 @@ describe('<ControlsSheet>’s swipe (FR-GYRO-8)', () => {
     expect(drift()).toBe('');
   });
 
-  it('leaves a press on the head’s controls to them: no drag from the `×` or `[ settings ]`', () => {
+  it('leaves a press on the head’s controls to them: no drag from the `×` or `change`', () => {
     mount('en', { initial: true });
-    for (const control of [screen.getByTestId('sheet-close'), screen.getByTestId('sheet-settings')]) {
+    for (const control of [screen.getByTestId('sheet-close'), screen.getByTestId('place-change')]) {
       drag(120, 100, { from: control });
       expect(sheet()).toHaveAttribute('data-open', 'true');
       expect(drift()).toBe('');

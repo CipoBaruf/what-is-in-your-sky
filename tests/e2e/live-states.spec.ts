@@ -13,7 +13,7 @@
  * block is the rail's `Time` row and the box does not move between the states.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { backToLive, closeSheet, domeDrawn, enterScrubbing, homeAt, openSheet, pressTrackAt, shownOnTrack, stripFilled, T } from './liveHelpers';
+import { backToLive, closeSheet, domeDrawn, enterScrubbing, headerEnd, homeAt, openSheet, pressTrackAt, shownOnTrack, stripFilled, T } from './liveHelpers';
 
 /** A speed button named exactly — the name is a substring match otherwise, and `60×` would name three (F-37). */
 const speedButton = (page: Page, factor: number) => page.getByRole('button', { name: `${String(factor)}×`, exact: true });
@@ -199,8 +199,9 @@ for (const [width, height, placement] of COMPACT_SHAPES) {
     await expect(page.getByTestId('shown-chip')).toHaveAttribute('data-kind', 'now');
     await expect(page).toHaveURL(/#live$/);
     const closed = { dome: await settledBox(page, 'live-dome'), box: await settledBox(page, 'chart-box') };
-    // FR-FULL-1: the box is the viewport.
-    expect(rounded(closed.box)).toEqual({ x: 0, y: 0, width, height });
+    // FR-FULL-1: the box is the viewport — R232 (FR-REV-1, D-1325): under the header's row.
+    const top = Math.round(await headerEnd(page));
+    expect(rounded(closed.box)).toEqual({ x: 0, y: top, width, height: height - top });
 
     // The sheet open: the rows reachable, the box the same (FR-FULL-6).
     await openSheet(page);
@@ -268,13 +269,13 @@ test('at 360 px in Spanish the head is the time with no [ ← ], and the sheet�
   const place = page.getByTestId('sheet-place').getByTestId('place-name');
   await expect(place).toHaveText(/^−?\d+\.\d\d, −?\d+\.\d\d$/);
   // R219 (FR-LAND-4, D-1238): the sheet's head opens on the place line and the `×` (R150, FR-GYRO-8), then
-  // `satellites` and `[ ajustes ]`; at 360 px a long pair is cut with the ellipsis the requirement allows, and the
+  // (R232, FR-REV-1) no page link; at 360 px a long pair is cut with the ellipsis the requirement allows, and the
   // controls stand whole inside the sheet.
   const fit = await place.evaluate((span) => ({ scroll: span.scrollWidth, client: span.clientWidth, overflow: getComputedStyle(span).textOverflow }));
   if (fit.scroll > fit.client) expect(fit.overflow).toBe('ellipsis');
   test.info().annotations.push({ type: 'place', description: `the place at 360 px: ${String(fit.scroll)} of ${String(fit.client)} px` });
   const sheet = await page.getByTestId('live-sheet').boundingBox();
-  for (const id of ['place-change', 'sheet-satellites', 'sheet-settings', 'sheet-close']) {
+  for (const id of ['place-change', 'sheet-close']) {
     const control = await page.getByTestId(id).boundingBox();
     expect((control?.x ?? 0) + (control?.width ?? 0), `${id} inside the sheet`).toBeLessThanOrEqual((sheet?.x ?? 0) + (sheet?.width ?? 0) + 0.5);
     const whole = await page.getByTestId(id).evaluate((el) => el.scrollWidth <= el.clientWidth + 1);

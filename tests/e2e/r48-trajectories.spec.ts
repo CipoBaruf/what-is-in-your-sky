@@ -19,7 +19,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { LOCALES, THEMES, type CaptureLocale, type CaptureTheme } from './captureSet';
-import { domeDrawn, enterScrubbing, homeAt, openLegend, stripFilled, T } from './liveHelpers';
+import { domeDrawn, enterScrubbing, headerEnd, homeAt, openLegend, stripFilled, T } from './liveHelpers';
 
 const PORTRAIT = { width: 390, height: 844 };
 const LANDSCAPE = { width: 844, height: 390 };
@@ -180,7 +180,8 @@ test.describe('the live page on a portrait phone', () => {
     const layersAtList = await box(page, 'live-layers');
     // FR-FULL-1: the box is the viewport; FR-FULL-2: the head over its top-left.
     expect(Math.round(chart.width)).toBe(PORTRAIT.width);
-    expect(Math.round(chart.height)).toBe(PORTRAIT.height);
+    // R232 (FR-REV-1, D-1325): the header's row stands over the box.
+    expect(Math.round(chart.height)).toBe(PORTRAIT.height - Math.round(await headerEnd(page)));
     expect(head.y).toBeLessThan(PORTRAIT.height / 4);
     expect(head.x).toBeLessThan(PORTRAIT.width / 4);
     // R216 (FR-NOW-1, D-1239): in the sheet, top to bottom, the rail's groups — the context line; `View`: the view row

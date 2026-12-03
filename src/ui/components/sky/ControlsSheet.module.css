@@ -66,9 +66,7 @@
   display: grid;
   flex: none;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'place close'
-    'links links';
+  grid-template-areas: 'place close';
   align-items: center;
   column-gap: var(--cell);
   touch-action: none;
@@ -77,13 +75,6 @@
 .place {
   grid-area: place;
   min-width: 0;
-}
-
-.links {
-  display: flex;
-  grid-area: links;
-  align-items: center;
-  gap: 0 var(--cell);
 }
 
 /* R150 (FR-GYRO-8, D-948), R224 (FR-CTRL-12): the `×` is `Close`; this file only places it in the head. */

@@ -363,7 +363,7 @@ async function expectUpNow(page: Page, label: string, bodies: readonly string[] 
   await expect(page.getByTestId('status-strip')).toHaveCount(0);
 }
 
-/** FR-LAND-4: the sheet's head opens on the place line, the `×` at its end and the links under it. */
+/** FR-LAND-4: the sheet's head opens on the place line, the `×` at its end; no page link (R232, FR-REV-1). */
 async function expectPlaceFirst(page: Page, kind: 'example' | 'set'): Promise<void> {
   await openSheet(page);
   const head = page.getByTestId('sheet-head');
@@ -372,10 +372,9 @@ async function expectPlaceFirst(page: Page, kind: 'example' | 'set'): Promise<vo
   await expect(line.getByTestId('place-change')).toBeVisible();
   expect(await head.evaluate((el) => el.firstElementChild?.getAttribute('data-testid'))).toBe('sheet-place');
   const place = await page.getByTestId('sheet-place').boundingBox();
-  const links = await page.getByTestId('sheet-links').boundingBox();
   const close = await page.getByTestId('sheet-close').boundingBox();
-  if (!place || !links || !close) throw new Error('the head is not laid out');
-  expect(links.y, 'the links under the place line').toBeGreaterThanOrEqual(place.y + place.height - 1);
+  if (!place || !close) throw new Error('the head is not laid out');
+  await expect(page.getByTestId('sheet-links')).toHaveCount(0);
   expect(close.x, 'the × after the place line').toBeGreaterThanOrEqual(place.x + place.width - 1);
 }
 

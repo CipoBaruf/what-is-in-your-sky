@@ -91,11 +91,15 @@ test.describe('the compact live page: one inventory, the box the viewport (FR-TO
         await expect(page.getByTestId('live-strip')).toBeVisible();
         const box = await page.getByTestId('chart-box').boundingBox();
         if (!box) throw new Error('the box is not laid out');
-        // FR-FULL-1: the box is the viewport.
+        // FR-FULL-1 → R232 (FR-REV-1, D-1325): the box is the viewport under the header's row.
+        const header = await page.getByTestId('header').boundingBox();
+        if (!header) throw new Error('the header is not laid out');
+        const headEnd = Math.ceil(header.y + header.height);
+        expect(headEnd, 'the header is one row').toBeLessThanOrEqual(64);
         expect(Math.round(box.width)).toBe(390);
-        expect(Math.round(box.height)).toBe(height);
         expect(Math.round(box.x)).toBe(0);
-        expect(Math.round(box.y)).toBe(0);
+        expect(Math.abs(box.y - headEnd)).toBeLessThanOrEqual(1);
+        expect(Math.abs(box.y + box.height - height)).toBeLessThanOrEqual(1);
         await openSheet(page);
         await expect(page.getByTestId('live-legend-toggle')).toHaveCount(0);
                 const watching = await rows(page);
@@ -191,6 +195,46 @@ test.describe('the compact live page: one inventory, the box the viewport (FR-TO
     });
   }
 
+  /**
+   * R232 (FR-REV-1, US-67 AC2; D-1325): the header — the mark and `live` / `satellites` / `settings`, `live` current —
+   * is on the page on load, over the box; the sheet has no page link.
+   */
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 360, height: 740 },
+  ] as const) {
+    for (const locale of ['en', 'es'] as const) {
+      test(`FR-REV-1: at ${String(viewport.width)} × ${String(viewport.height)} in ${locale} the header shows with live current, and the sheet has no page link`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await homeAt(page, T, locale);
+        await page.getByTestId('live-link').click();
+        await domeDrawn(page);
+        const header = page.getByRole('banner');
+        await expect(header).toHaveAttribute('data-testid', 'header');
+        await expect(header.getByTestId('mark')).toBeVisible();
+        const words = locale === 'es' ? ['en vivo', 'satélites', 'ajustes'] : ['live', 'satellites', 'settings'];
+        for (const [i, id] of (['live-link', 'pass-link', 'settings-link'] as const).entries()) {
+          await expect(header.getByTestId(id)).toBeVisible();
+          await expect(header.getByTestId(id)).toHaveText(words[i] ?? '');
+          await expect(header.getByTestId(id)).toBeInViewport({ ratio: 1 });
+        }
+        await expect(header.getByTestId('live-link')).toHaveAttribute('aria-current', 'page');
+        // One row, and the box under it.
+        const row = await header.boundingBox();
+        const box = await page.getByTestId('chart-box').boundingBox();
+        const head = await page.getByTestId('live-head').boundingBox();
+        if (!row || !box || !head) throw new Error('not laid out');
+        expect(box.y).toBeGreaterThanOrEqual(row.y + row.height - 1);
+        expect(head.y, 'the shown time inside the box').toBeGreaterThanOrEqual(box.y - 1);
+        expect(await scrolls(page), 'the page scrolls').toBe(false);
+        await openSheet(page);
+        const sheet = page.getByTestId('live-sheet');
+        await expect(sheet.locator('a[href^="#pass"], a[href^="#settings"], a[href^="#live"]')).toHaveCount(0);
+        await expect(sheet.getByTestId('sheet-links')).toHaveCount(0);
+      });
+    }
+  }
+
   /** FR-FULL-4 (D-923): the readout's tap opens the facing picker under it in the sheet on the window, and a pick closes it. */
   test('at 390 × 844 in the window the readout opens the facing picker under it in the sheet, a pick closes it, and the box keeps its size', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -210,6 +254,12 @@ test.describe('the compact live page: one inventory, the box the viewport (FR-TO
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(page.getByTestId('live-facing-picker')).toHaveCount(0);
     const before = await page.getByTestId('chart-box').boundingBox();
+    // R232 (FR-REV-11): named for the picker, and a space between the arrow and the words: `▸ Facing …`.
+    await expect(toggle).toHaveAccessibleName('Choose where to face');
+    const arrow = await toggle.locator('[aria-hidden="true"]').first().boundingBox();
+    const words = await page.getByTestId('window-readout').boundingBox();
+    if (!arrow || !words) throw new Error('the readout is not laid out');
+    expect(words.x - (arrow.x + arrow.width), 'a space after the arrow').toBeGreaterThanOrEqual(arrow.width * 0.8);
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     const picker = page.getByTestId('live-facing-picker');

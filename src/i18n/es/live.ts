@@ -120,19 +120,19 @@ export const live: typeof EnLive = {
     shownTime: 'Hora mostrada',
     /**
      * R143 (FR-TONIGHT-7): la línea de contexto en 36 celdas. `S/d` y no "Sin datos": con "Crepúsculo" y la hora
-     * del próximo pase la línea larga es `Crepúsculo · S/d · próximo 21:47`, 32; "Sin datos" la llevaba a 38. Se lee
-     * "sin datos" (`cloudSpoken`).
+     * del próximo pase la línea larga era `Crepúsculo · S/d · próximo 21:47`, 32; "Sin datos" la llevaba a 38. Se lee
+     * "sin datos" (`cloudSpoken`). R232 (FR-DARK-3 corregido): sin la palabra del cielo, `Limpio · próximo 21:47`.
      */
     context: {
       separator: ' · ',
       up: (p) => `${upVerb[p.event]} ${p.point} ${p.countdown}`,
-      sky: (p) => `${p.sky} · ${p.cloud} · próximo ${p.next}`,
-      skyWord: { day: 'Día', 'bright-twilight': 'Crepúsculo', dark: 'Oscuro' },
+      sky: (p) => `${p.cloud} · próximo ${p.next}`,
       cloudWord: { clear: 'Limpio', partly: 'Nuboso', obscured: 'Tapado', unknown: 'S/d' },
       noneSpan: 'Ningún pase visible en 24 h',
       noneTonight: 'Ningún pase visible esta noche',
     },
     daytime: 'De día · los satélites se ven al anochecer',
+    facingPicker: 'Elegir hacia dónde mirar',
     nextPass: {
       region: 'Próximo pase',
       example: 'ejemplo',

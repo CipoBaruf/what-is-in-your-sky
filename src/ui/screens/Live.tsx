@@ -297,6 +297,7 @@ function Page({ state, wakeLock, placement, shape = 'portrait', form = 'rows', t
       </div>
     );
   }
+  if (form === 'full') return <FullPage attributes={attributes} title={title ?? t.live.open} top={top}>{children}</FullPage>;
   /*
    * R92 (FR-A11Y-1, D-529; F-71): the page's landmarks. The top row is the `banner` and everything under it the
    * `main`, both `display: contents`, so their children are still the cells of this grid and no area is re-cut
@@ -315,6 +316,48 @@ function Page({ state, wakeLock, placement, shape = 'portrait', form = 'rows', t
   );
 }
 
+/** R232 (D-1325): the header's bottom edge, in px from the viewport's top, written on the page root for its stylesheet. */
+const HEAD_END = '--live-head-end';
+
+/**
+ * R232 (FR-REV-1, D-1325): the compact sky page. The header — the mark and `live` / `satellites` / `settings`, as
+ * `#pass` draws it — is the page's `banner` and its grid's top row; the sky's box, fixed to the viewport, starts under
+ * it, its edge measured here (`HEAD_END`) and read by `Live.module.css`. The head over the sky (the shown time) and
+ * the link notes stand in the `main`, inside the box. A header that changes height without changing size goes unseen.
+ */
+function FullPage({ attributes, title, top, children }: { attributes: Record<string, unknown>; title: string; top: ReactNode; children: ReactNode }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const head = headRef.current;
+    if (!root || !head) return;
+    const measure = (): void => {
+      root.style.setProperty(HEAD_END, `${String(Math.ceil(head.getBoundingClientRect().bottom))}px`);
+    };
+    measure();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(head);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+  return (
+    <div ref={rootRef} className={styles.page} {...attributes}>
+      <div ref={headRef} className={styles.fullHeader} data-testid="live-header-row">
+        <Header page="live" />
+      </div>
+      <main className="landmark-contents">
+        <VisuallyHidden as="h1">{title}</VisuallyHidden>
+        {top}
+        {children}
+      </main>
+    </div>
+  );
+}
+
 /**
  * The page's top row. R129 (FR-FLOW-3, D-845): the row is the app's one `Header`, told it is the live page — on wide
  * the one header row every page has, with `live` marked in its links; on compact `[ ← ]`, the page's name and the
@@ -322,7 +365,7 @@ function Page({ state, wakeLock, placement, shape = 'portrait', form = 'rows', t
  * It is a `div`: the `banner` is the page's own, in its grid.
  *
  * R148, R149 (FR-FULL-2, D-934): the compact page with a place has `SkyHead` over the sky in its stead, so on compact
- * this row is the inert page's alone; the mark and the state indicator it carried on compact (R77, R144) left with it.
+ * this row is the inert page's alone. R232 (D-1325): the compact sky page draws the tab row itself (`FullPage`).
  * R222 (D-1230): no Back — live is a tab.
  */
 function TopRow({ place }: { place: string | null }) {
@@ -837,7 +880,8 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
   const context = has('context') ? (
     <div data-testid="live-context" {...(compact ? { 'data-rhythm': 'group' } : {})}>
       <ContextLine parts={contextLine({ passes, t: shown, span, night, sky: bodies.sky, cloud: cloud.state })} timeZone={observer.timeZone} />
-      {daytime}
+      {/* R232 (FR-DARK-3 as amended, D-1325): on compact the daytime line is the overlay's, in the sky's box, not the sheet's. */}
+      {!compact && daytime}
     </div>
   ) : null;
   const track = has('track') ? (
@@ -906,10 +950,10 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
   );
 
   /*
-   * R148 (FR-FULL-2, FR-FLOW-3 as amended v2.8; D-920, D-934): on compact the top row and the mark leave the page.
-   * The head over the sky — `[ ← ]` and the shown time on the 1 s clock — is the page's banner still (FR-A11Y-1,
-   * F-71), fixed at the box's top-left inside the safe area by `Live.module.css`, with R89's link notes under it;
-   * the page's name and the place are the `h1`, visually hidden. Wide keeps R129's top row.
+   * R148 (FR-FULL-2, FR-FLOW-3 as amended v2.8; D-920, D-934): on compact the head over the sky — the shown time on
+   * the 1 s clock — is fixed at the box's top-left by `Live.module.css`, with R89's link notes under it; the page's
+   * name and the place are the `h1`, visually hidden. R232 (FR-REV-1, D-1325): the header is the banner again, drawn
+   * over the box by `FullPage`, and this head stands in the `main`. Wide keeps R129's top row.
    */
   const top = compact ? (
     <div className={styles.fullTop} data-testid="live-top-area">
@@ -934,6 +978,27 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
   // R148 (FR-FULL-3, D-924) → R157 (FR-PHONE-3, D-964): the hint's line, for where it stands beside the bottom row's controls.
   const hintLine = useSkyHintLine(hintView, followKey);
   const hintBeside = hintLine !== null && hintFitsBeside(hintLine.text, sensor ? [t.sheet.follow, t.sheet.controls] : [t.sheet.controls]);
+  /*
+   * R232 (FR-DARK-3 as amended, D-987, D-1345): the overlay's refusal line takes the hint's row only; by day the daytime
+   * line stays drawn and stands over it, so its row is lifted by the refusal's measured height (one row, or two when
+   * the line breaks), read again on a resize.
+   */
+  const refusalShown = compact && sensor && follow.refused && !sheetOpen;
+  const hintAreaRef = useRef<HTMLDivElement>(null);
+  const daytimeShown = daytime !== null;
+  useLayoutEffect(() => {
+    const area = hintAreaRef.current;
+    const line = document.querySelector<HTMLElement>('[data-testid="live-follow-refused"]');
+    if (!refusalShown || !daytimeShown || area === null || line === null) return;
+    const read = (): void => area.style.setProperty('--live-refusal-block', `${line.getBoundingClientRect().height}px`);
+    read();
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(read);
+    watch?.observe(line);
+    return () => {
+      watch?.disconnect();
+      area.style.removeProperty('--live-refusal-block');
+    };
+  }, [refusalShown, daytimeShown]);
   /*
    * R157 (FR-PHONE-4, D-965): while the finger has the sky — not following — and the sheet is closed, the chart's
    * facing readout stands in the box's top-right corner; with the sheet open it is the facing row's, as before. The
@@ -1008,7 +1073,9 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
             }}
             label=""
             className={styles.facingHit}
-            aria-labelledby={facingLabelId}
+            // R232 (FR-REV-11, D-1325): named for what it opens; the readout's words are its description.
+            aria-label={t.live.facingPicker}
+            aria-describedby={facingLabelId}
             data-testid="sky-readout-toggle"
             {...(pickerOpen ? { 'aria-controls': facingPickerId } : {})}
           />
@@ -1114,9 +1181,16 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
         <FollowAsk follow={follow} />
         {strip}
         {/* R159 (D-987): while the refusal's line stands it takes the hint's row, so the hint steps aside until the next press. */}
-        {hintLine !== null && !follow.refused && (
-          <div className={styles.hintArea} data-beside={hintBeside ? 'true' : 'false'}>
-            <SkyHint view={hintView} followKey={followKey} fit />
+        {/* R232 (FR-DARK-3 as amended, D-1325, D-1345): by day the daytime line stands in the hint's area, above the hint while it shows; while the refusal stands the hint steps aside and the daytime line stands over the refusal's line. */}
+        {(daytime !== null || (hintLine !== null && !follow.refused)) && (
+          <div
+            ref={hintAreaRef}
+            className={styles.hintArea}
+            data-beside={hintBeside && hintLine !== null && !follow.refused ? 'true' : 'false'}
+            data-over-refusal={refusalShown ? 'true' : undefined}            data-testid="live-hint-area"
+          >
+            {daytime !== null && <DaytimeLine fit />}
+            {hintLine !== null && !follow.refused && <SkyHint view={hintView} followKey={followKey} fit />}
           </div>
         )}
       </>

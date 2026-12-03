@@ -469,7 +469,13 @@ describe('<LivePage>', () => {
     const head = screen.getByTestId('live-head');
     expect(within(head).queryByRole('button')).toBeNull();
     expect(within(head).getByTestId('shown-time')).toBeInTheDocument();
-    expect(screen.getByRole('banner')).toContainElement(head);
+    // R232 (FR-REV-1, D-1325): the banner is the header — the mark and the three tabs, live current — and the head is in the main, over the sky.
+    const banner = screen.getByRole('banner');
+    expect(banner).toBe(screen.getByTestId('header'));
+    expect(within(banner).getByTestId('mark')).toBeInTheDocument();
+    expect(within(banner).getAllByRole('link').map((link) => link.getAttribute('data-testid'))).toEqual(['pass-link', 'settings-link']);
+    expect(within(banner).getByTestId('live-link')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('main')).toContainElement(head);
     expect(screen.queryByTestId('live-top-row')).toBeNull();
     expect(screen.queryByTestId('live-state-mark')).toBeNull();
     expect(screen.queryByTestId('header-page')).toBeNull();
@@ -1329,7 +1335,7 @@ describe('<LivePage>', () => {
    * readout as a button that opens the picker under it on the window and the polar chart, and the readout alone on the
    * dome; a pick closes it, a second tap closes it, and `[ hold up to the sky ]` beside the points leaves it open.
    */
-  it.each(['polar', 'window', 'dome'] as const)('holds the sheet’s rows in FR-FULL-4’s order on the %s, the facing row with its picker where the view has one', async (view) => {
+  it.each(['polar', 'window', 'dome'] as const)('holds the sheet’s rows in FR-FULL-4’s order on the %s, the facing row with its picker where the view has one, FR-REV-11: named for it', async (view) => {
     withSky();
     act(() => {
       appStore.getState().setChartView(view);
@@ -1374,7 +1380,10 @@ describe('<LivePage>', () => {
     }
     const toggle = within(facing).getByTestId('sky-readout-toggle');
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(toggle).toHaveAccessibleName(within(facing).getByTestId(readoutId).textContent ?? '');
+    // R232 (FR-REV-11, D-1325): named for the picker it opens, the readout's words its description, `▸` then a space.
+    expect(toggle).toHaveAccessibleName(en.live.facingPicker);
+    expect(toggle).toHaveAccessibleDescription(within(facing).getByTestId(readoutId).textContent ?? '');
+    expect(toggle).toHaveTextContent(/^▸$/);
     expect(screen.queryByTestId('live-facing-picker')).toBeNull();
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
@@ -1588,7 +1597,12 @@ describe('<LivePage>', () => {
           expect(screen.getByTestId('live-page').querySelector(shell === 'compact' ? '[data-testid="context-line"]' : '[data-testid="live-moon"]')).not.toHaveTextContent('…');
           expect(screen.queryByTestId('daytime-line') !== null, when).toBe(drawn);
         });
-        if (drawn && shell === 'compact') expect(screen.getByTestId('live-context')).toContainElement(screen.getByTestId('daytime-line'));
+        // R232 (FR-DARK-3 as amended, D-1325): on compact the line is the overlay's, in the sky's box with the sheet closed, never the sheet's.
+        if (drawn && shell === 'compact') {
+          expect(screen.getByTestId('live-hint-area')).toContainElement(screen.getByTestId('daytime-line'));
+          expect(screen.getByTestId('live-sheet')).not.toHaveTextContent(es.live.daytime);
+          expect(screen.getByTestId('live-sheet')).not.toHaveTextContent(en.live.daytime);
+        }
         page.unmount();
       }
     });
@@ -1793,7 +1807,8 @@ describe('<LivePage>', () => {
     media.setReducedMotion(true);
     render(<LivePage link={null} />);
     expect(screen.queryByTestId('live-state-mark')).toBeNull();
-    expect(screen.queryByTestId('mark')).toBeNull();
+    // R232 (FR-REV-1): the one mark is the header's.
+    expect(screen.getAllByTestId('mark')).toEqual([within(screen.getByTestId('header')).getByTestId('mark')]);
     expect(chip()).toHaveTextContent(/^● live$/);
     hold();
     expect(chip()).toHaveTextContent(/^[+−]0 min$/);
@@ -2355,6 +2370,32 @@ describe('<LivePage>', () => {
       expect(screen.queryByTestId('live-follow-refused')).toBeNull();
       expect(screen.queryByTestId('follow-refused')).toBeNull();
       expect(requestPermission).toHaveBeenCalledTimes(2);
+      await flush();
+    });
+
+    it('by day the refusal takes the hint’s row only, and the daytime line stands over it (FR-DARK-3, D-987, D-1345)', async () => {
+      const requestPermission = vi.fn<() => Promise<'granted' | 'denied'>>().mockResolvedValue('denied');
+      withPhone(requestPermission);
+      withSky();
+      media = stubMatchMedia(390, 844);
+      let noon = T;
+      while (skyBodiesAt(noon, observer).sun.altDeg <= 30) noon += 5 * 60_000;
+      render(<LivePage link={{ kind: 'live', observer: { lat: observer.lat, lon: observer.lon, altM: observer.altM }, t: noon }} />);
+      await waitFor(() => {
+        expect(screen.getByTestId('daytime-line')).toBeInTheDocument();
+      });
+      fireEvent.click(screen.getByTestId('live-follow-control'));
+      await flush();
+      expect(screen.getByTestId('live-follow-refused')).toBeInTheDocument();
+      expect(screen.getByTestId('daytime-line')).toBeInTheDocument();
+      expect(screen.queryByTestId('sky-hint')).toBeNull();
+      expect(screen.getByTestId('live-hint-area')).toHaveAttribute('data-over-refusal', 'true');
+      expect(screen.getByTestId('live-hint-area')).toHaveAttribute('data-beside', 'false');
+      requestPermission.mockResolvedValue('granted');
+      fireEvent.click(screen.getByTestId('live-follow-control'));
+      expect(screen.queryByTestId('live-follow-refused')).toBeNull();
+      expect(screen.getByTestId('daytime-line')).toBeInTheDocument();
+      expect(screen.getByTestId('live-hint-area')).not.toHaveAttribute('data-over-refusal');
       await flush();
     });
   });

@@ -598,7 +598,7 @@ const TWILIGHT = CLOCK + 165 * 60_000;
 /** R202 (FR-OPEN-11): the zone every capture of the example is shot in. */
 const EXAMPLE_ZONE = 'America/Argentina/Buenos_Aires';
 /** R231: the place form's screens, opened over the example, in its zone too. */
-const EXAMPLE_SCREENS = new Set(['place-dialog', 'place-suggest', 'settings-example']);
+const EXAMPLE_SCREENS = new Set(['place-dialog', 'place-suggest', 'settings-example', 'live-first']);
 
 /** The paused clock ticked until `locator` is in the document: the example starts a frame and a task after the first paint (D-1192). */
 async function ticked(page: Page, locator: Locator): Promise<void> {
@@ -632,7 +632,7 @@ type ExamplePage = '#pass' | '#live';
  */
 async function fromExample(page: Page, width: CaptureWidth, theme: CaptureTheme, locale: CaptureLocale, hash: ExamplePage): Promise<void> {
   await firstVisit(page, width, theme, locale, CLOCK, hash);
-  // v3.0 repair (FR-LAND-2): the phone's live page is the sky alone, with no `header`; the page itself is awaited there.
+  // v3.0 repair (FR-LAND-2): the header, or on a phone the live page itself (which draws the header since R232).
   await ticked(page, page.locator('[data-testid="header"], [data-testid="live-page"]').first());
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 60_000 });
   // The page's chunk and its drawing are lazy, and the paused clock holds their reveals (R32).
@@ -882,6 +882,21 @@ const REACH: Record<string, Reach> = {
     await page.clock.runFor(1000);
     await expect(page.getByTestId('live-now')).toBeVisible();
     await expect(page.getByTestId('strip-name')).not.toBeEmpty();
+    await blurFocus(page);
+    await page.mouse.move(0, 0);
+  },
+
+  /** R232 (US-67, FR-REV-1, D-1325): a first visit on a touch phone as the live page opens — the header over the sky, no dialog. */
+  async 'live-first'(page, width, theme, locale) {
+    await fromExample(page, width, theme, locale, '#live');
+    await expect(page.getByRole('banner').getByTestId('live-link')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('[role="dialog"][aria-modal="true"]')).toHaveCount(0);
+  },
+
+  /** R232 (FR-DARK-3 as amended, D-1325): the live page by day — on a phone the daytime line in the box, the sheet closed. */
+  async 'live-day'(page, width, theme, locale) {
+    await liveOpening(page, width, theme, locale);
+    await expect(page.getByTestId('daytime-line')).toBeVisible();
     await blurFocus(page);
     await page.mouse.move(0, 0);
   },
@@ -1179,15 +1194,17 @@ for (const screen of SCREENS.filter((candidate) => ONLY.length === 0 || ONLY.inc
   // `test.use` is per file or per describe, and touch belongs to the browser context, so the
   // captures that need a touch device are grouped rather than the whole set being given one:
   // every other capture is of the app on the device the reader of that width really has.
+  // R202 (FR-OPEN-11, D-1183): the example is the zone's, and the zone is the browser context's — a describe's.
+  // R232: a touch screen of the example (`live-first`) takes both.
+  const example = screen.name.startsWith('first-') || EXAMPLE_SCREENS.has(screen.name);
   if (touch.length > 0) {
     test.describe(`${screen.name} (a touch device, FR-WIN-4)`, () => {
-      test.use({ hasTouch: true });
+      test.use(example ? { hasTouch: true, timezoneId: EXAMPLE_ZONE } : { hasTouch: true });
       shoot(screen, touch);
     });
   }
   const rest = captures.filter((capture) => !isTouch(screen.name, capture.width));
-  // R202 (FR-OPEN-11, D-1183): the example is the zone's, and the zone is the browser context's — a describe's.
-  if (screen.name.startsWith('first-') || EXAMPLE_SCREENS.has(screen.name)) {
+  if (example) {
     test.describe(`${screen.name} (the example's zone, FR-OPEN-11)`, () => {
       test.use({ timezoneId: EXAMPLE_ZONE });
       shoot(screen, rest);

@@ -383,7 +383,7 @@
 | FR-CTRL-17 | `src/ui/components/primitives/Field.test.tsx`, `src/ui/components/primitives/OptionToggle.test.tsx`, `src/ui/components/primitives/PickRow.test.tsx`, `src/ui/components/primitives/StatusLine.test.tsx`, `src/ui/components/primitives/TextButton.test.tsx`, `src/ui/components/primitives/ZoomKeys.test.tsx`, `src/ui/components/sky/AskDialog.test.tsx`, `tests/styles/literals.test.ts` |
 | FR-DARK-1 | `src/ui/components/guide/skychart/darkSky.test.tsx`, `src/ui/components/guide/skychart/dome/domeLayers.test.ts`, `src/ui/components/guide/skychart/polar/SkyPolar.test.tsx` |
 | FR-DARK-2 | `src/ui/components/guide/skychart/SkyChart.test.tsx`, `src/ui/components/guide/skychart/bodies.test.ts`, `src/ui/components/guide/skychart/darkSky.test.tsx`, `src/ui/components/guide/skychart/dome/domeGeometry.test.ts`, `src/ui/components/guide/skychart/dome/domeLayers.test.ts`, `src/ui/components/guide/skychart/globe/GlobeRenderer.test.ts`, `src/ui/components/guide/skychart/globe/scene.test.ts`, `src/ui/components/guide/skychart/polar/SkyPolar.test.tsx`, `src/ui/components/guide/skychart/useSkyScene.test.ts` |
-| FR-DARK-3 | `src/ui/components/live/ShownTime.test.tsx`, `src/ui/screens/Live.test.tsx`, `tests/e2e/live-strip.spec.ts` |
+| FR-DARK-3 | `src/ui/components/live/ShownTime.test.tsx`, `src/ui/screens/Live.test.tsx`, `tests/e2e/dark-sky.spec.ts`, `tests/e2e/live-strip.spec.ts` |
 | FR-DARK-4 | `src/state/slices/prefs.test.ts`, `src/ui/components/guide/skychart/SkyChart.test.tsx`, `src/ui/components/guide/skychart/dome/domeLayers.test.ts`, `src/ui/components/guide/skychart/window/SkyWindow.test.tsx`, `src/ui/screens/Settings.test.tsx`, `tests/e2e/settings.spec.ts` |
 | FR-DESK-1 | `tests/e2e/desktop.spec.ts`, `tests/styles/breakpoint.test.ts` |
 | FR-DESK-2 | `src/ui/App.wide.test.tsx`, `tests/e2e/settings.spec.ts` |
@@ -607,6 +607,7 @@
 | FR-PUB-14 | `tests/docs/readme.test.ts` |
 | FR-PUB-15 | `tests/docs/readme.test.ts` |
 | FR-PUB-16 | `tests/docs/public.test.ts` |
+| FR-REV-1 | `tests/e2e/live-compact.spec.ts`, `tests/styles/controlRows.test.ts` |
 | FR-REV-2 | `src/lib/legend.test.ts`, `src/ui/components/guide/skychart/Legend.test.tsx`, `src/ui/components/guide/skychart/SkyChart.contract.test.tsx`, `src/ui/components/guide/skychart/SkyChart.test.tsx` |
 | FR-REV-3 | `tests/e2e/rhythm.spec.ts` |
 | FR-REV-4 | `src/lib/nextPassStrip.test.ts`, `tests/e2e/live-strip.spec.ts` |
@@ -616,6 +617,7 @@
 | FR-REV-8 | `tests/e2e/pass-page.spec.ts` |
 | FR-REV-9 | `src/ui/components/primitives/Close.test.tsx`, `src/ui/components/primitives/Disclosure.test.tsx`, `src/ui/components/primitives/OptionToggle.test.tsx`, `src/ui/components/primitives/TextButton.test.tsx`, `src/ui/components/primitives/ZoomKeys.test.tsx`, `tests/e2e/focus.spec.ts` |
 | FR-REV-10 | `src/ui/components/common/PlaceLine.test.tsx` |
+| FR-REV-11 | `src/ui/screens/Live.test.tsx` |
 | FR-REV-12 | `src/ui/components/common/Header.test.tsx` |
 | FR-REV-14 | `src/ui/components/live/NextPassStrip.test.tsx` |
 | FR-REV-15 | `tests/e2e/update-banner.spec.ts` |

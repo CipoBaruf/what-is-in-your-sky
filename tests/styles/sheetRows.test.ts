@@ -143,8 +143,7 @@ describe.each(LOCALES)('the full sky’s rows in %s (FR-FULL-2, FR-FULL-3, FR-FU
     const lineCells = rowCells(line, table) + 1 + tapCells;
     expect(lineCells).toBeLessThanOrEqual(rowCellsAt(390));
     expect(rowCellsAt(360) - (lineCells - 'Montevideo'.length)).toBeGreaterThanOrEqual(7);
-    const links = screen.getByTestId('sheet-links');
-    expect(rowParts(links, table)).toEqual([t.header.pages.pass, t.settings.open]);
-    expect(rowCells(links, table)).toBeLessThanOrEqual(rowCellsAt(360));
+    // FR-REV-1 (R232): the head has no page links any more; the header carries the tabs.
+    expect(screen.queryByTestId('sheet-links')).toBeNull();
   });
 });

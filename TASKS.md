@@ -115,7 +115,7 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Out of scope:** the place line's spaces (R234); the rail's gaps (R239).
   - **Done when:** `PlaceDialog.test.tsx` (no framed field, `continuar`'s left at the group's edge, the three ways); `PlacePicker.test.tsx`'s active row radius; `rhythm.spec.ts` on the dialog at 390 × 844 and 1280 × 800 and on settings with the example, with FR-REV-19's line gaps and `continuar`'s width; `npm run check` green.
 
-- [ ] **R232 — The phone's first screen: the header, the day line, the disclosure**
+- [x] **R232 — The phone's first screen: the header, the day line, the disclosure** (the box gives the header 55 px, also on the turned phone; the pass detail's facing row is untouched: D-1344..D-1346)
   - **Lane:** live
   - **Tier:** standard
   - **Turns:** 300

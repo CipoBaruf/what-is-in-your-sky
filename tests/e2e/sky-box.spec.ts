@@ -13,7 +13,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { DETAIL_DRAWING_MIN_SHARE } from '../../src/lib/layout';
 import { painted } from './domeInk';
-import { bandUnderBox, domeDrawn, seedStoredRun, SPACE_3_PX } from './liveHelpers';
+import { bandUnderBox, domeDrawn, headerEnd, seedStoredRun, SPACE_3_PX } from './liveHelpers';
 
 
 interface Box {
@@ -71,7 +71,8 @@ test.describe('the compact dome’s box hugs the bowl (FR-FLOW-9)', () => {
     const layout = await openLive(page);
     const chartBox = await settledBox(layout.getByTestId('chart-box'));
     expect(chartBox.width, `live: ${fmt(chartBox)}`).toBeCloseTo(390, 0);
-    expect(chartBox.height, `live: ${fmt(chartBox)}`).toBeCloseTo(844, 0);
+    // R232 (FR-REV-1, D-1325): the screen under the header's row.
+    expect(chartBox.height, `live: ${fmt(chartBox)}`).toBeCloseTo(844 - (await headerEnd(page)), 0);
     const ink = await painted(layout.locator('[data-drawing="dome"]'));
     expect(ink.layers.length, 'live: no drawing').toBeGreaterThan(0);
     const inkTop = Math.min(...ink.layers.map((layer) => layer.ink.y));

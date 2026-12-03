@@ -23,6 +23,6 @@ export const FIRST_VISIT: readonly CaptureScreen[] = [
     name: 'first-sheet',
     widths: [390],
     themes: ['dark'],
-    what: "The compact live page for the example with `[ controls ]` pressed (FR-LAND-4, D-1245): the sheet's head, its first line `Buenos Aires · example` with `[ change ]` and the `×`, then `satellites` and `[ settings ]`; `live-sheet` is the same head with a place.",
+    what: "The compact live page for the example with `[ controls ]` pressed (FR-LAND-4, D-1245): the sheet's head, its one line `Buenos Aires · example` with `[ change ]` and the `×` (R232: the page links left for the header); `live-sheet` is the same head with a place.",
   },
 ];

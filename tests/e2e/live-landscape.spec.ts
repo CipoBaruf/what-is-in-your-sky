@@ -19,7 +19,7 @@
  * `live.spec.ts`, beside the layout facts it already holds.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { domeDrawn, enterScrubbing, homeAt, leaveLive, openSheet, reenterLiveWithTheme, stripFilled, T } from './liveHelpers';
+import { domeDrawn, enterScrubbing, headerEnd, homeAt, leaveLive, openSheet, reenterLiveWithTheme, stripFilled, T } from './liveHelpers';
 import { SHEET_MAX_SHARE } from '../../src/lib/layout';
 
 const LANDSCAPE = { width: 844, height: 390 };
@@ -101,8 +101,9 @@ test.describe('the live page on a landscape phone', () => {
     const context = await page.getByTestId('live-context').boundingBox();
     if (!dome || !side || !head || !track || !context) throw new Error('the live page is not laid out');
     expect(Math.round(dome.width)).toBe(LANDSCAPE.width);
-    expect(Math.round(dome.height)).toBe(LANDSCAPE.height);
-    expect(head.y).toBeLessThan(LANDSCAPE.height / 4);
+    // R232 (FR-REV-1, D-1325): the header's row stands over the box.
+    expect(Math.round(dome.height)).toBe(LANDSCAPE.height - Math.round(await headerEnd(page)));
+    expect(head.y).toBeLessThan(LANDSCAPE.height / 3);
     expect(head.y + head.height).toBeLessThanOrEqual(side.y + 1);
     expect(Math.abs(side.width - LANDSCAPE.width)).toBeLessThanOrEqual(1);
     expect(Math.abs(side.y + side.height - LANDSCAPE.height)).toBeLessThanOrEqual(1);
@@ -158,7 +159,8 @@ test.describe('the live page on a landscape phone', () => {
       expect(box.x + box.width, label).toBeLessThanOrEqual(pane.x + pane.width + 0.5);
       expect(box.x + box.width, label).toBeLessThanOrEqual(size.width + 0.5);
       expect(Math.round(box.width), label).toBe(size.width);
-      expect(Math.round(box.height), label).toBe(size.height);
+      // R232 (FR-REV-1, D-1325): the header's row stands over the box.
+      expect(Math.round(box.height), label).toBe(size.height - Math.round(await headerEnd(page)));
     }
   });
 

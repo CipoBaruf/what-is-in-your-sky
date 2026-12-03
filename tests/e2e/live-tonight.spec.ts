@@ -187,7 +187,7 @@ for (const locale of ['en', 'es'] as const) {
       await page.clock.runFor(21_000);
       await expect(page.getByTestId('shown-chip')).toHaveAttribute('data-kind', 'now');
       await expect(page.getByTestId('live-strip')).toHaveAttribute('data-kind', 'next');
-      // The context line by day with nothing up: the sky, the clouds and the next rise (FR-TONIGHT-7), in the sheet.
+      // The context line by day with nothing up: the clouds and the next rise (FR-TONIGHT-7, FR-DARK-3 as amended), in the sheet; the daytime line over the sky.
       await expect(page.getByTestId('context-line')).toHaveAttribute('data-kind', 'sky');
       await expect(page.getByTestId('daytime-line')).toHaveText(words.daytime);
     });

@@ -692,6 +692,15 @@ it('counts the compact header with the mark and the three tabs at 29 cells (FR-C
   expect(rowCells(header, table), rowParts(header, table).join(' | ')).toBe(29);
 });
 
+it.each(LOCALES)('FR-REV-1: the compact live page’s header in %s is the mark and the three tabs, live current, in 36 cells', (locale) => {
+  render(createElement(I18nProvider, { locale, children: createElement(Header, { page: 'live' }) }));
+  const header = screen.getByTestId('header');
+  const t = CATALOGS[locale];
+  expect(rowParts(header, table).slice(-3)).toEqual([t.header.pages.live, t.header.pages.pass, t.header.pages.settings]);
+  expect(screen.getByTestId('live-link').getAttribute('aria-current')).toBe('page');
+  expect(rowCells(header, table), rowParts(header, table).join(' | ')).toBeLessThanOrEqual(36);
+});
+
 it.each(LOCALES.flatMap((locale) => (['live', 'pass', 'settings'] as const).map((page) => [locale, page] as const)))('FR-LAND-6: the %s compact tab row on %s holds the mark and the three links in 36 cells', (locale, page) => {
   render(createElement(I18nProvider, { locale, children: createElement(Header, { page: page === 'settings' ? 'live' : page }) }));
   const header = screen.getByTestId('header');

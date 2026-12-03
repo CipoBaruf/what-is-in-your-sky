@@ -7,7 +7,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { TONIGHT_LEAD_MS } from '../../src/lib/tonightJump';
 import { NEUQUEN } from './observers';
-import { domeDrawn, NINE_DAYS_ON, openSheet, recomputeEnded, seedStoredRun, shownOnTrack, stripFilled, stubNetwork } from './liveHelpers';
+import { domeDrawn, NINE_DAYS_ON, recomputeEnded, seedStoredRun, shownOnTrack, stripFilled, stubNetwork } from './liveHelpers';
 
 /** 15:51 UTC, 12:51 at Neuquén. */
 const MIDDAY = NINE_DAYS_ON + 12 * 3_600_000;
@@ -146,9 +146,9 @@ for (const viewport of SIZES) {
       await expect(page.locator('[role="dialog"][aria-modal="true"]')).toHaveCount(0);
     });
 
-    test('FR-DARK-3: at noon the context says satellites show after dusk', async ({ page }) => {
+    // R232 (FR-DARK-3 as amended): on a phone the line is in the sky's box, with nothing opened (`dark-sky.spec.ts`).
+    test('FR-DARK-3: at noon the daytime line says satellites show after dusk', async ({ page }) => {
       await openLive(page);
-      if (!wide) await openSheet(page);
       await expect(page.getByTestId('daytime-line')).toHaveText('Daytime · satellites show after dusk');
       await expect(page.getByTestId('daytime-line')).toBeInViewport();
     });

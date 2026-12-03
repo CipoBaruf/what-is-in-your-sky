@@ -71,13 +71,38 @@
 
 /* --- R148 (FR-FULL-1..4; D-919, D-920, D-923, D-924, D-934): the compact sky page is the full form. --- */
 
-/* The head over the sky (FR-FULL-2): the page's banner, fixed at the box's top-left inside the safe area at
+/* R232 (FR-REV-1, D-1325): the header — the mark and the three tabs — is the grid's top row, and the sky's box gives it
+   that row: the full layout's fixed wrapper (`data-sky-full`, `SkyViewLayout.module.css`) starts at the header's bottom
+   edge, which `FullPage` measures into `--live-head-end`, and is the viewport less it. Unmeasured (the first layout
+   before the effect), the box is the screen, as before. While the update bar stands fixed under the header (R220,
+   `--update-bar-end`, D-1237) the box and its head start under the bar. */
+.fullHeader {
+  grid-area: top;
+  min-width: 0;
+  /* The tabs' 44 px targets (D-851) hang a few px under the row: they stay the header's over the box's top edge. */
+  position: relative;
+  z-index: var(--z-raised);
+}
+
+/* The header stands where `#pass` draws it, at the viewport's top: no page padding over it. */
+.page[data-form='full'] {
+  padding-block-start: 0;
+  --live-box-top: max(var(--live-head-end, 0px), var(--update-bar-end, 0px));
+}
+
+.page[data-form='full'] [data-sky-full] {
+  inset-block-start: var(--live-box-top);
+  height: calc(100dvh - var(--live-box-top));
+  padding-block-start: 0;
+}
+
+/* The head over the sky (FR-FULL-2): fixed at the box's top-left inside the safe area at
    `--z-raised`, as wide as the box; `[ ← ]` and the shown time stand `--space-3` in from the left edge, and the
    head's own `max-inline-size` keeps `--space-3` at the right (`SkyHead.module.css`). R89's link notes stand under
    it. The area lets the pointer through to the sky; the head takes it back. */
 .fullTop {
   position: fixed;
-  inset-block-start: env(safe-area-inset-top);
+  inset-block-start: max(env(safe-area-inset-top), var(--live-box-top, 0px));
   inset-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   z-index: var(--z-raised);
   display: grid;
@@ -102,13 +127,16 @@
    (R213), a target tall, the line centred in it — where it and the row's controls fit in 36 cells, and in the row above it otherwise. Not a control:
    the pointer goes through it to the sky. R157 (FR-PHONE-5, D-981): drawn whole, never cut — a line wider than the
    box less its margins (the Spanish touch line, 43 characters, at 360 and 390 px) takes a second row, balanced,
-   rather than an ellipsis. */
+   rather than an ellipsis. R232 (FR-DARK-3 as amended, D-1325): by day the daytime line stands here too, over the hint
+   while the hint shows, in the row above the controls' when it is alone; the two are a column from the left edge. */
 .hintArea {
   position: absolute;
   inset-inline-start: var(--space-3);
   inset-block-end: var(--live-over-strip, var(--tap));
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
   box-sizing: border-box;
   min-height: var(--target);
   max-inline-size: calc(100% - 2 * var(--space-3));
@@ -118,6 +146,12 @@
 .hintArea[data-beside='false'] {
   /* R157: the row's controls are `--tap` tall (`.target`'s box), so the row above starts there and not at `--target`. */
   inset-block-end: calc(var(--live-over-strip, var(--tap)) + var(--tap));
+}
+
+/* R232 (D-1345): while the overlay's refusal line stands on the row above the controls' (D-987), the daytime line
+   stands over it, lifted by the refusal's measured height (`--live-refusal-block`, set by the page). */
+.hintArea[data-over-refusal='true'] {
+  inset-block-end: calc(var(--live-over-strip, var(--tap)) + var(--tap) + var(--live-refusal-block, 0px));
 }
 
 .hintArea > p {
@@ -207,8 +241,9 @@
   align-items: center;
 }
 
+/* R232 (FR-REV-11, D-1325): the arrow's cell and a space after it, `▸ Hacia el S (172°) · 20° de altura`. */
 .facingWordsOpener {
-  padding-inline-start: var(--cell);
+  padding-inline-start: calc(2 * var(--cell));
 }
 
 .facingPicker {

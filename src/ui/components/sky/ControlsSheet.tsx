@@ -1,13 +1,10 @@
 import { useId, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react';
 import { useT } from '../../../i18n/useT';
 import { SHEET_FLICK_PX_PER_MS, SHEET_MAX_SHARE, SHEET_SWIPE_CLOSE_PX } from '../../../lib/layout';
-import { PASS_PAGE_HASH, SETTINGS_HASH } from '../../../lib/shareLinks';
 import { Footer } from '../common/Footer';
 import { PlaceLine, useHeaderPlace, type HeaderPlace } from '../common/PlaceLine';
 import { REDUCED_MOTION, useMediaQuery } from '../../hooks/useMediaQuery';
 import { useOpenerFocus } from '../../hooks/useOpenerFocus';
-import { loadSettingsChunk } from '../../screens/settingsChunk';
-import { BracketLink } from '../primitives/BracketLink';
 import { Close } from '../primitives/Close';
 import { TextButton } from '../primitives/TextButton';
 import { SLOT_ORDER, type SkyViewRailSlot } from './SkyViewLayout';
@@ -18,9 +15,7 @@ import styles from './ControlsSheet.module.css';
  * opens. `[ controls ]` is a `TextButton` and a toggle (`aria-expanded`, `aria-controls` naming the sheet), placed by
  * the page through `className`. The sheet is a non-modal `<section role="region">` named "Sky controls": a head —
  * R219 (FR-LAND-4, D-1238): the place line (`PlaceLine`: `Salta · example  change`, or the place and `change`) with
- * the `×`, then `satellites` (R212, FR-LAND-6: the phone's way to the list) and `[ settings ]` (the header's keys
- * and routes) — over
- * a body that renders the page's rows (`children`) and scrolls inside the sheet while the head stays.
+ * the `×` — over a body that renders the page's rows (`children`) and scrolls inside the sheet while the head stays.
  *
  * R150 (FR-GYRO-7, D-947): one form, a bottom sheet the full width of the box in both shapes, as tall as its content
  * up to `SHEET_MAX_SHARE` of `100dvh`; v2.8's side panel on the landscape phone is gone. The share reaches the
@@ -30,7 +25,9 @@ import styles from './ControlsSheet.module.css';
  * "Close" (`Close`, R224), and the head row is a handle: a downward drag that starts on it moves the sheet with the finger
  * (`--sheet-drag`, never upward, no transition while it lasts) and on release closes it past `SHEET_SWIPE_CLOSE_PX`
  * or faster than `SHEET_FLICK_PX_PER_MS` over its last 100 ms, else snaps it back. The row alone has
- * `touch-action: none`, so the body keeps its native scroll. A press on `[ settings ]` or the `×` is theirs (D-953).
+ * `touch-action: none`, so the body keeps its native scroll. A press on the `×` is its own (D-953).
+ *
+ * R232 (FR-REV-1, D-1325): the head's two page links are gone: the compact live page draws the header, whose tabs they repeated.
  *
  * The section stays mounted while closed — `inert`, slid off the screen and `visibility: hidden` once the slide is
  * over — so it can slide out as well as in, and so `aria-controls` always names an element (D-932). The slide is a
@@ -197,9 +194,6 @@ export function ControlsSheet({ open, onOpenChange, place, groups, children, bes
     if (drag.current?.id === event.pointerId) end();
   };
 
-  // The settings page's chunk is fetched as the pointer or the focus reaches its link, as the header's is (D-545).
-  const prefetch = (): void => void loadSettingsChunk().catch(() => undefined);
-
   const toggle = (): void => {
     if (!open) buttonRef.current?.focus();
     onOpenChange(!open);
@@ -228,10 +222,6 @@ export function ControlsSheet({ open, onOpenChange, place, groups, children, bes
             <PlaceLine place={shownPlace} />
           </div>
           <Close ref={closeRef} onClose={() => onOpenChange(false)} label={t.shortcuts.close} className={styles.close} data-testid="sheet-close" />
-          <div className={styles.links} data-testid="sheet-links">
-            <BracketLink href={PASS_PAGE_HASH} label={t.header.pages.pass} className="target" data-testid="sheet-satellites" />
-            <BracketLink href={SETTINGS_HASH} label={t.settings.open} className="target" data-testid="sheet-settings" onPointerEnter={prefetch} onFocus={prefetch} />
-          </div>
         </div>
         <div ref={bodyRef} className={styles.body} data-testid="sheet-body">
           {groups !== undefined &&

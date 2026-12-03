@@ -16,7 +16,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { clearArcPoint, legendIds, openLiveThreePasses } from './factsHelpers';
-import { bandUnderBox, domeDrawn, enterScrubbing, golden, ha, hhmmss, homeAt, LABEL, leaveLive, openLegend, openSheet, savedDome, reenterLiveWithTheme, SPACE_3_PX, stripFilled, stubNetwork, T } from './liveHelpers';
+import { bandUnderBox, domeDrawn, enterScrubbing, golden, ha, headerEnd, hhmmss, homeAt, LABEL, leaveLive, openLegend, openSheet, savedDome, reenterLiveWithTheme, SPACE_3_PX, stripFilled, stubNetwork, T } from './liveHelpers';
 
 test.describe('the live page', () => {
   test.use({ viewport: { width: 390, height: 844 } });
@@ -33,13 +33,15 @@ test.describe('the live page', () => {
     const box = await page.getByTestId('live-page').boundingBox();
     expect(Math.round(box?.height ?? 0)).toBe(844);
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(845);
-    // R148 (FR-FULL-1, FR-FULL-2): the full form — the box is the viewport, and the banner is the head over its top-left.
+    // R148 (FR-FULL-1, FR-FULL-2): the full form — the box is the viewport under the header (R232, FR-REV-1, D-1325),
+    // which is the banner, and the head over the box's top-left.
     await expect(page.getByTestId('live-layout')).toHaveAttribute('data-shape', 'full');
     await expect(page.getByRole('banner')).toHaveCount(1);
-    await expect(page.getByRole('banner').getByTestId('live-head')).toBeVisible();
+    await expect(page.getByRole('banner').getByTestId('live-link')).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByTestId('live-head')).toBeVisible();
     const dome = await page.getByTestId('live-dome').boundingBox();
     expect(Math.round(dome?.width ?? 0)).toBe(390);
-    expect(Math.round(dome?.height ?? 0)).toBe(844);
+    expect(Math.round(dome?.height ?? 0)).toBe(844 - Math.round(await headerEnd(page)));
     // FR-FULL-4: the timeline (the track, the taps) and the view row are the sheet's, over the sky.
     await openSheet(page);
     await expect(page.getByTestId('live-sheet').getByTestId('live-timeline')).toBeVisible();
