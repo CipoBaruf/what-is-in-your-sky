@@ -117,6 +117,7 @@ Phase file of PLAN.md (FR-SDD-3); ids resolve through `docs/sdd/ids.md`.
 - **D-1345 — The daytime line shares the hint's area, and breaks by clause.** *(R232; FR-DARK-3 as amended.)*
   The area is a column from the box's left edge: the line, then the hint while it shows; with the line alone the area takes the row above the controls' (`data-beside="false"`), since the Spanish line does not fit beside `[ seguir ]` `[ controles ]`.
   On the overlay `DaytimeLine fit` breaks only at ` · ` and, once wrapped, its surface is the wider clause's (`SkyHint`'s D-981 rule); the context line's `sky` message lost its sky word and `pending`, so the line opens on the clouds.
+  While the overlay's follow refusal stands, it takes the hint's row only (D-987): the hint steps aside, the daytime line stays drawn (FR-DARK-3) and stands over the refusal's line, lifted by its measured height (`data-over-refusal`, `--live-refusal-block`), one row or two.
 - **D-1346 — The facing disclosure is named by `aria-label`, the readout its description.** *(R232; FR-REV-11.)*
   `Disclosure`'s `label` is its visible words, and the readout's words are the chart's portal outside the button, so the name is `aria-label={t.live.facingPicker}` and the words are `aria-describedby`; the space after `▸` is the words' second cell of padding. The pass detail's identical row (`PassDetail.tsx`, another lane) keeps the old name and padding.
   `live-first`, a touch screen of the example, gets the example's zone in the touch describe (`v1-captures.spec.ts`).

@@ -148,6 +148,12 @@
   inset-block-end: calc(var(--live-over-strip, var(--tap)) + var(--tap));
 }
 
+/* R232 (D-1345): while the overlay's refusal line stands on the row above the controls' (D-987), the daytime line
+   stands over it, lifted by the refusal's measured height (`--live-refusal-block`, set by the page). */
+.hintArea[data-over-refusal='true'] {
+  inset-block-end: calc(var(--live-over-strip, var(--tap)) + var(--tap) + var(--live-refusal-block, 0px));
+}
+
 .hintArea > p {
   --screen-overlay: color-mix(in srgb, var(--bg-raised) var(--screen-overlay-alpha), transparent);
   padding-inline: calc(var(--cell) / 2);

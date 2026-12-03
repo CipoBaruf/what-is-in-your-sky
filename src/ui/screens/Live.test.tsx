@@ -2373,7 +2373,7 @@ describe('<LivePage>', () => {
       await flush();
     });
 
-    it('by day the refusal takes the daytime line’s row too, and the line comes back with the next press (FR-DARK-3, D-987)', async () => {
+    it('by day the refusal takes the hint’s row only, and the daytime line stands over it (FR-DARK-3, D-987, D-1345)', async () => {
       const requestPermission = vi.fn<() => Promise<'granted' | 'denied'>>().mockResolvedValue('denied');
       withPhone(requestPermission);
       withSky();
@@ -2387,11 +2387,15 @@ describe('<LivePage>', () => {
       fireEvent.click(screen.getByTestId('live-follow-control'));
       await flush();
       expect(screen.getByTestId('live-follow-refused')).toBeInTheDocument();
-      expect(screen.queryByTestId('daytime-line')).toBeNull();
+      expect(screen.getByTestId('daytime-line')).toBeInTheDocument();
+      expect(screen.queryByTestId('sky-hint')).toBeNull();
+      expect(screen.getByTestId('live-hint-area')).toHaveAttribute('data-over-refusal', 'true');
+      expect(screen.getByTestId('live-hint-area')).toHaveAttribute('data-beside', 'false');
       requestPermission.mockResolvedValue('granted');
       fireEvent.click(screen.getByTestId('live-follow-control'));
       expect(screen.queryByTestId('live-follow-refused')).toBeNull();
       expect(screen.getByTestId('daytime-line')).toBeInTheDocument();
+      expect(screen.getByTestId('live-hint-area')).not.toHaveAttribute('data-over-refusal');
       await flush();
     });
   });

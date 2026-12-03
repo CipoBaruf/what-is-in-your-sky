@@ -7,6 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { skyBodiesAt } from '../../src/lib/skyBodies';
 import { es } from '../../src/i18n/es';
 import { NEUQUEN, NINE_DAYS_ON } from './observers';
+import { aimedAt, stubOrientation } from './orientation';
 import { domeDrawn, openSheet, recomputeEnded, seedStoredRun, stripFilled } from './liveHelpers';
 
 /** 15:51 UTC, 12:51 at Neuquén. */
@@ -59,6 +60,27 @@ test.describe('390 × 844', () => {
     // FR-DARK-3 as amended: no sky word; the line starts with the clouds.
     const clouds = Object.values(es.live.context.cloudWord).map((word) => word.replace('/', '\\/')).join('|');
     await expect(page.getByTestId('context-line')).toHaveText(new RegExp(`^(${clouds}) · `));
+  });
+
+  test('FR-DARK-3, D-987, D-1345: by day a follow refusal takes the hint’s row only; the daytime line stays, over the refusal’s line', async ({ page }) => {
+    await stubOrientation(page, { answer: 'denied', readings: [aimedAt(200, 40)] });
+    await page.addInitScript(() => {
+      sessionStorage.setItem('wiys:followAsked:v1', '1');
+    });
+    await openLive(page, MIDDAY);
+    await page.getByTestId('live-follow-control').click();
+    const refused = page.getByTestId('live-follow-refused');
+    await expect(refused).toBeVisible();
+    await expect(page.getByTestId('sky-hint')).toHaveCount(0);
+    const line = page.getByTestId('daytime-line');
+    await expect(line).toBeVisible();
+    await expect(page.getByTestId('live-hint-area')).toHaveAttribute('data-over-refusal', 'true');
+    const drawn = await line.boundingBox();
+    const refusal = await refused.boundingBox();
+    const box = await page.getByTestId('chart-box').boundingBox();
+    if (!drawn || !refusal || !box) throw new Error('not laid out');
+    expect(drawn.y + drawn.height, 'the day line over the refusal’s line').toBeLessThanOrEqual(refusal.y + 0.5);
+    expect(drawn.y, 'under the box’s top').toBeGreaterThanOrEqual(box.y - 0.5);
   });
 
   test('FR-DARK-3: in twilight the daytime line is not drawn', async ({ page }) => {

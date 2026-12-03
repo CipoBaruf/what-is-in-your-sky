@@ -979,6 +979,27 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
   const hintLine = useSkyHintLine(hintView, followKey);
   const hintBeside = hintLine !== null && hintFitsBeside(hintLine.text, sensor ? [t.sheet.follow, t.sheet.controls] : [t.sheet.controls]);
   /*
+   * R232 (FR-DARK-3 as amended, D-987, D-1345): the overlay's refusal line takes the hint's row only; by day the daytime
+   * line stays drawn and stands over it, so its row is lifted by the refusal's measured height (one row, or two when
+   * the line breaks), read again on a resize.
+   */
+  const refusalShown = compact && sensor && follow.refused && !sheetOpen;
+  const hintAreaRef = useRef<HTMLDivElement>(null);
+  const daytimeShown = daytime !== null;
+  useLayoutEffect(() => {
+    const area = hintAreaRef.current;
+    const line = document.querySelector<HTMLElement>('[data-testid="live-follow-refused"]');
+    if (!refusalShown || !daytimeShown || area === null || line === null) return;
+    const read = (): void => area.style.setProperty('--live-refusal-block', `${line.getBoundingClientRect().height}px`);
+    read();
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(read);
+    watch?.observe(line);
+    return () => {
+      watch?.disconnect();
+      area.style.removeProperty('--live-refusal-block');
+    };
+  }, [refusalShown, daytimeShown]);
+  /*
    * R157 (FR-PHONE-4, D-965): while the finger has the sky — not following — and the sheet is closed, the chart's
    * facing readout stands in the box's top-right corner; with the sheet open it is the facing row's, as before. The
    * chart portals it into one place, so the two places take turns. The polar chart's readout is its convention, not a
@@ -1160,11 +1181,16 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
         <FollowAsk follow={follow} />
         {strip}
         {/* R159 (D-987): while the refusal's line stands it takes the hint's row, so the hint steps aside until the next press. */}
-        {/* R232 (FR-DARK-3 as amended, D-1325): by day the daytime line stands in the hint's area, above the hint while it shows; the refusal's line takes that row from both. */}
-        {!follow.refused && (daytime !== null || hintLine !== null) && (
-          <div className={styles.hintArea} data-beside={hintBeside && hintLine !== null ? 'true' : 'false'} data-testid="live-hint-area">
+        {/* R232 (FR-DARK-3 as amended, D-1325, D-1345): by day the daytime line stands in the hint's area, above the hint while it shows; while the refusal stands the hint steps aside and the daytime line stands over the refusal's line. */}
+        {(daytime !== null || (hintLine !== null && !follow.refused)) && (
+          <div
+            ref={hintAreaRef}
+            className={styles.hintArea}
+            data-beside={hintBeside && hintLine !== null && !follow.refused ? 'true' : 'false'}
+            data-over-refusal={refusalShown ? 'true' : undefined}            data-testid="live-hint-area"
+          >
             {daytime !== null && <DaytimeLine fit />}
-            {hintLine !== null && <SkyHint view={hintView} followKey={followKey} fit />}
+            {hintLine !== null && !follow.refused && <SkyHint view={hintView} followKey={followKey} fit />}
           </div>
         )}
       </>
