@@ -59,7 +59,7 @@ async function dragTrack(page: Page, from: number, to: number): Promise<void> {
 }
 
 /** The first visible rise after `now` in the span, read off the track's first tick (`<norad>-<rise ms>`, D-56). */
-/** R229 (FR-REV-4): the pass the strip offers, which skips a faint pass (FR-FAINT-1); `▶ watch` lands on its rise. */
+/** R229 (FR-REV-4, D-1374): the pass the strip offers, which skips a faint pass as the list does; `▶ watch` lands on its rise. */
 async function stripRise(page: Page): Promise<number> {
   return Number(await page.getByTestId('live-strip').getAttribute('data-rise'));
 }

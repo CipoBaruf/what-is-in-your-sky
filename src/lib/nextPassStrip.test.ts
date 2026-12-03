@@ -1,6 +1,9 @@
 /** R213 (FR-STRIP-1, FR-STRIP-2; D-1232): the strip's one pure function and the instant `▶ watch` lands on. */
 import { describe, expect, it } from 'vitest';
+import type { Pass } from '../model';
+import { nextEventCandidates } from './faint';
 import { LIVE_WINDOW_MS } from './livePasses';
+import { isNoEvent, nextEvent } from './nextEvent';
 import { nextPassStrip, watchInstant } from './nextPassStrip';
 
 const NOW = Date.UTC(2026, 10, 21, 15, 0);
@@ -55,6 +58,21 @@ describe('nextPassStrip (FR-REV-4)', () => {
   it('FR-REV-4 (FR-FAINT-1): an ISS pass is never faint', () => {
     const passes = [rated('iss', 30, 4.2, ISS), rated('bright', 90, 1.0)];
     expect(nextPassStrip({ passes, shownMs: NOW, nowMs: NOW, faint: faint(false) })).toEqual({ kind: 'next', pass: passes[0] });
+  });
+
+  it('D-1374: the strip and the next-event block name the same pass, the faint ones hidden or shown', () => {
+    const full = (id: string, startMin: number, peakMagnitude: number) => {
+      const p = rated(id, startMin, peakMagnitude);
+      return { ...p, peak: { t: p.start.t + 3 * MIN } } as unknown as Pass;
+    };
+    const passes = [full('dim', 30, 4.5), full('bright', 90, 2.0)];
+    for (const showFaint of [false, true]) {
+      const strip = nextPassStrip({ passes, shownMs: NOW, nowMs: NOW, faint: faint(showFaint) });
+      const block = nextEvent(nextEventCandidates(passes, { ...faint(showFaint), openId: null }), NOW);
+      expect(strip.kind).toBe('next');
+      expect(isNoEvent(block) ? null : block.pass.id).toBe(strip.kind === 'none' ? null : strip.pass.id);
+      expect(strip.kind === 'none' ? null : strip.pass.id).toBe(showFaint ? 'dim' : 'bright');
+    }
   });
 });
 

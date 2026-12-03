@@ -5,6 +5,7 @@
  * amended requirements, at 1024 × 640, 1280 × 800 and 1920 × 1080, in both languages.
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { FAINT_MAG } from '../../src/lib/faint';
 import { shownInstant } from './deskPages';
 import { NINE_DAYS_ON, openSheet, seedStoredRun, STORED_RUN, stubNetwork } from './liveHelpers';
 
@@ -23,6 +24,7 @@ interface RunPass {
   id: string;
   start: { t: number };
   end: { t: number };
+  peakMagnitude: number;
 }
 const RUN_PASSES = STORED_RUN.passes as RunPass[];
 
@@ -368,7 +370,9 @@ test.describe('FR-CLEAN-14: [ satellites ] opens the pass up, else the next, els
   });
 
   test('with a pass up: that pass', async ({ page }) => {
-    const target = RUN_PASSES.filter((pass) => pass.start.t > NINE_DAYS_ON).sort((a, b) => a.start.t - b.start.t)[0];
+    // D-1374: with the faint passes hidden a faint pass is no exemption even when up, so the target is the first bright one
+    // (the run's first, SL-16 at +3.55, is faint; FAINT_MAG and no moon glare in the run).
+    const target = RUN_PASSES.filter((pass) => pass.start.t > NINE_DAYS_ON && pass.peakMagnitude <= FAINT_MAG).sort((a, b) => a.start.t - b.start.t)[0];
     if (!target) throw new Error('the stored run has no pass ahead');
     const at = target.start.t + 60_000;
     await home(page, 'en');

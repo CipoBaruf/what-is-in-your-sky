@@ -72,6 +72,7 @@ As a first-time visitor on a phone, I see what the app is, what is in the sky no
 - **FR-REV-4** *(V301-10; meets FR-STRIP-1)* **The strip offers what the list shows.**
   The strip picks its pass from the passes the satellites list shows: a faint pass (FR-FAINT-1, `splitFaint`) is skipped unless the reader has shown the faint ones.
   *Verification:* `nextPassStrip.test.ts` — a faint pass before a bright one: the strip names the bright one, and the faint one once faint passes are shown.
+  *Amended by the R229 review (D-1374):* FR-FAINT-1's next-event exemption holds only while faint passes are shown; hidden, the next-event block picks among the passes not faint by their figures (the ISS and the open pass still never faint), so the list, the block and the strip name the same pass. `shownPasses.test.tsx`, `PassList.faint.test.tsx` and `live-strip.spec.ts` at the DAWN seed check it.
 
 #### The pass page and its cards
 
@@ -202,6 +203,7 @@ F-104, F-105 and F-106 are in the findings register (§4.20): the pass page's he
 - **FR-CTRL-17** *(amended v3.0.1, V301-17)*: a dashed disabled edge.
 - **FR-LAND-3**, **FR-NOW-1** *(amended v3.0.1, V301-18)*: `faint` on the globe only.
 - **FR-CTRL-9** *(amended v3.0.1, V301-22)*: the zoom keys on wide only.
+- **FR-FAINT-1** *(amended v3.0.1, D-1374; before: the pass the next-event block names never faint)*: with faint passes hidden, the next-event block picks among the passes not faint by their figures, so it is no exemption then; shown, unchanged.
 
 #### Checked and fine
 

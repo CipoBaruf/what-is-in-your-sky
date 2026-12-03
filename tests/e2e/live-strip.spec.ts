@@ -213,8 +213,8 @@ test.describe('R229 at 390 × 844', () => {
   test('FR-REV-4, D-1323: the strip skips a faint pass; a name past the clamp ends in an ellipsis at 14 cells', async ({ page }) => {
     await openLive(page, { at: DAWN, zoned: true });
     const name = page.getByTestId('strip-name');
-    // `Titan 4B R/B` (+4.5, 09:04) rises first and is faint, so the strip names the next bright pass. The list still
-    // shows Titan, untagged, as FR-FAINT-1's next-event pass: FR-REV-4 and that exemption part here (R229.fix.md).
+    // `Titan 4B R/B` (+4.5, 09:04) rises first and is faint, so the strip names the next bright pass; the list does
+    // too, since the next-event pass is picked among the bright ones while the faint ones are hidden (D-1374).
     await expect(name).toHaveText('SL-16 R/B (Cosmos 2369)');
     const cut = await name.evaluate((el) => {
       const probe = document.createElement('span');
@@ -228,8 +228,46 @@ test.describe('R229 at 390 × 844', () => {
     expect(cut.overflow).toBe('ellipsis');
     // The rise time beside it is still read.
     expect((await stripRows(page)).riseVisible).toBe(true);
+    await listAgrees(page);
   });
 });
+
+test.describe('R229 at 1280 × 800', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('D-1374, FR-REV-4: the rail’s head block, the strip and the list name the same bright pass', async ({ page }) => {
+    await openLive(page, { at: DAWN, zoned: true });
+    const strip = page.getByTestId('live-strip');
+    await expect(page.getByTestId('live-watch')).toHaveAttribute('aria-label', /^watch: SL-16 R\/B \(Cosmos 2369\),/);
+    // The head block counts down to the strip's pass: its time is that pass's rise.
+    const rise = Number(await strip.getAttribute('data-rise'));
+    const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Argentina/Salta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(rise);
+    await expect(strip.getByTestId('next-event-time')).toContainText(clock);
+    await listAgrees(page);
+  });
+
+  test('D-1374: with the faint passes shown, the strip names Titan and the list leads with it, untagged', async ({ page }) => {
+    await openLive(page, { at: DAWN, zoned: true, showFaint: true });
+    await expect(page.getByTestId('live-watch')).toHaveAttribute('aria-label', /^watch: Titan 4B R\/B,/);
+    await page.evaluate(() => {
+      window.location.hash = '#pass';
+    });
+    const first = page.locator('article[data-pass-card]').first();
+    await expect(first).toContainText('Titan 4B R/B');
+    await expect(first.getByTestId('card-faint')).toHaveCount(0);
+  });
+});
+
+/** D-1374: on the satellites page the list's first card is the strip's bright pass, not the faint Titan before it. */
+async function listAgrees(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    window.location.hash = '#pass';
+  });
+  const first = page.locator('article[data-pass-card]').first();
+  await expect(first).toContainText('SL-16 R/B (Cosmos 2369)', { timeout: 15_000 });
+  // Titan is behind the switch with the other faint passes, not a card.
+  await expect(page.getByTestId('faint-toggle')).toHaveText(/^show \d+ faint$/);
+}
 
 test.describe('R229 the example at 390 × 844', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: 'block', timezoneId: 'America/Argentina/Buenos_Aires' });

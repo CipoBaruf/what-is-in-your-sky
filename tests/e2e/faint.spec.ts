@@ -11,8 +11,11 @@ import { listSettled, seedStoredRun, STORED_RUN } from './liveHelpers';
 const DESK = { width: 1280, height: 720 };
 // R212 (FR-LAND-6, D-1135): the 72 h list is the phone's satellites page; a desk's pass page lists the next 24 h.
 const PHONE = { width: 390, height: 844 };
-// Five of the run are fainter than +3.5; the first, SL-16 R/B at +3.55, is the next event at the seed's instant and is kept.
-const FAINT_COUNT = 4;
+// Five of the run are fainter than +3.5, and the switch hides all five: the next-event block picks among the bright
+// passes while the faint ones are hidden (D-1374). Shown, the first, SL-16 R/B at +3.55, is the next event's pass and
+// is not tagged (FR-FAINT-1), so four cards carry `[faint]`.
+const FAINT_COUNT = 5;
+const TAGGED = 4;
 // Titan 4B R/B at +4.46 on the second night: faint, not the ISS, and not the next event.
 const FAINT_PASS = '26474-1789203849375';
 
@@ -34,7 +37,7 @@ test('the control shows the faint passes in place and hides them, and the choice
   await toggle.click();
   await expect(toggle).toHaveText(`hide ${String(FAINT_COUNT)} faint`);
   await expect(cards(page)).toHaveCount(hidden + FAINT_COUNT);
-  await expect(faintCards(page)).toHaveCount(FAINT_COUNT);
+  await expect(faintCards(page)).toHaveCount(TAGGED);
   expect(await page.evaluate(() => (JSON.parse(localStorage.getItem('wiys:prefs:v1') ?? '{}') as { showFaint?: boolean }).showFaint)).toBe(true);
 
   // Every reload starts a recompute whose first batch replaces the list for a moment (`listSettled`),
@@ -42,7 +45,7 @@ test('the control shows the faint passes in place and hides them, and the choice
   await page.reload();
   await listSettled(page);
   await expect(page.getByTestId('faint-toggle')).toHaveText(`hide ${String(FAINT_COUNT)} faint`, { timeout: 30_000 });
-  await expect(faintCards(page)).toHaveCount(FAINT_COUNT);
+  await expect(faintCards(page)).toHaveCount(TAGGED);
 
   await page.getByTestId('faint-toggle').click();
   await expect(page.getByTestId('faint-toggle')).toHaveText(`show ${String(FAINT_COUNT)} faint`);

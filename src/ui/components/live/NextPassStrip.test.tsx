@@ -172,7 +172,7 @@ describe('<NextPassStrip> (FR-STRIP-1)', () => {
   it('writes west as O in Spanish: `mirar al NO` (R238, FR-I18N-4 as amended, D-1328)', () => {
     const northwest: Pass = { ...pass, track: pass.track.map((point) => ({ ...point, azDeg: 315 })) };
     const { unmount } = render(element({ strip: { kind: 'up', pass: northwest }, t: DURING }));
-    expect(line().textContent).toBe(`Up now  ISS · sets ${SET} · look NW`);
+    expect(rows()).toEqual([`Up now`, `ISS · sets ${SET} · look NW`]);
     unmount();
     render(element({ strip: { kind: 'up', pass: northwest }, t: DURING }, 'es'));
     expect(line().textContent).toMatch(/· se pone \S+ · mirar al NO$/);

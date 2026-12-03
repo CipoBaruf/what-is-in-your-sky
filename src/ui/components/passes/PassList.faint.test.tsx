@@ -128,13 +128,21 @@ describe('<PassList> faint passes (FR-FAINT-2)', () => {
     expect(screen.getByTestId('count-line')).toHaveTextContent(/^2 visible passes in 72 h · Sort:SoonestBest$/);
   });
 
-  it('never leaves out the ISS, or the pass the next-event block names', () => {
+  it('never leaves out the ISS; the next-event pass only while the faint ones are shown (D-1374)', () => {
     const faintIss = pass('iss', 25544, 'ISS (Zarya)', 2, 4.5);
     const faintNext = pass('faint-next', 8, 'Faint next', 0.5, 4.5);
     withRun([faintNext, faintIss, brightLast, faintTomorrow]);
     renderIn();
-    expect(cardNames()).toEqual(['Faint next', 'ISS (Zarya)', 'Bright last']);
-    expect(screen.getByTestId('faint-toggle')).toHaveTextContent(/^show 1 faint$/);
+    // Hidden, the next-event block picks among the bright passes, so the faint next pass is hidden like any other.
+    expect(cardNames()).toEqual(['ISS (Zarya)', 'Bright last']);
+    expect(screen.getByTestId('faint-toggle')).toHaveTextContent(/^show 2 faint$/);
+    // Shown, it is the next event's pass again, untagged (FR-FAINT-1); the switch counts the same two.
+    act(() => {
+      appStore.getState().setShowFaint(true);
+    });
+    const next = screen.getAllByRole('article').find((card) => card.dataset.passId === 'faint-next');
+    expect(within(next as HTMLElement).queryByTestId('card-faint')).toBeNull();
+    expect(screen.getByTestId('faint-toggle')).toHaveTextContent(/^hide 2 faint$/);
   });
 
   it('keeps the open pass, faint or not', () => {

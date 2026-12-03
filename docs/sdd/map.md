@@ -86,8 +86,6 @@ Tests, `.d.ts` files and snapshots are left out.
 - `src/i18n/en/globe.ts` — exports: globe — R170 (FR-GLOBE-1, FR-GLOBE-5, FR-GLOBE-7..10, FR-GLOBE-12, FR-GLOBE-16; PLAN D-1035, D-1042): the words of the stars page's globe rail — th…
 - `src/i18n/en/home.ts` — exports: home — R130 (FR-FLOW-1, FR-FLOW-2; D-843, D-844): the home's three doors and the folded Where line.
 - `src/i18n/en/live.ts` — exports: ChipWords, live
-- `src/i18n/en/live.ts` — exports: ChipWords, live
-- `src/i18n/en/live.ts` — exports: ChipWords, live
 - `src/i18n/en/sheet.ts` — exports: sheet — FR-I18N-2 (D-199 (2)): the controls sheet's own section of the English catalog.
 - `src/i18n/en/stars.ts` — exports: stars — FR-I18N-2, FR-STAR-10 (R115, D-756, D-777): the stars page's words that the main chunk draws.
 - `src/i18n/en/starsPage.ts` — exports: starsPage
@@ -121,7 +119,7 @@ Tests, `.d.ts` files and snapshots are left out.
 - `src/lib/declination.ts` — exports: DeclinationSite, declinationDeg — R44 (FR-WIN-3, FR-LIVE-8 as amended, US-21 AC6; F-41, D-185): the local magnetic declination, the angle from true north to magnetic north,…
 - `src/lib/elementsAge.ts` — exports: EPOCH_WARN_MS, newestEpoch, epochIsOld, AgeParts, ageParts — FR-SAT-4: the epoch age of the elements in use, and the 5 day warning.
 - `src/lib/exampleOutcome.ts` — exports: EXAMPLE_WAIT_MS, ExampleOutcome, ExampleOutcomeInput, exampleOutcome — R199 (FR-OPEN-4, FR-OPEN-6, D-1177): what the example first run came to, as one pure function of what the page holds and the clock.
-- `src/lib/faint.ts` — exports: FAINT_MAG, FAINT_MAG_MOON, FaintExemptions, faintLimit, isFaint, splitFaint — R97 (FR-FAINT-1, D-623): which passes the list leaves out by default.
+- `src/lib/faint.ts` — exports: FAINT_MAG, FAINT_MAG_MOON, FaintExemptions, faintLimit, isFaint, nextEventCandidates, splitFaint — R97 (FR-FAINT-1, D-623): which passes the list leaves out by default.
 - `src/lib/flags.ts` — exports: MOON_LORE, IS_PROD — FR-FLAG-1, D-183: the only module that reads `import.meta.env`.
 - `src/lib/format.ts` — exports: degrees, formatDuration, formatMagnitude, formatSignedDegrees, formatList, formatRange, formatClockDuration, DETAIL_TIMES_CELLS, +3 — Number formatting shared by the pass card and the detail screen (R6 moved these out of `PassCard.tsx`).
 - `src/lib/fullscreen.ts` — exports: fullscreenSupported, enterFullscreen, exitFullscreen, fullscreenElement — R189 (FR-WIDE-10, D-1103): the browser's Fullscreen API behind three functions, so the layout holds no vendor detail and the e2e spec can s…
