@@ -104,20 +104,20 @@ describe('<ContextLine>', () => {
     expect(screen.getByTestId('context-line')).toHaveTextContent(/^ISS · se pone NE 1:12$/);
   });
 
-  it('is the sky, the cloud and the next rise', () => {
+  it('is the cloud and the next rise, with no sky word (FR-DARK-3 as amended)', () => {
     const { rerender } = render(<ContextLine parts={{ kind: 'sky', sky: 'dark', cloud: 'clear', nextAt: NOW + 9 * H + 47 * MIN }} timeZone={ZONE} />);
-    expect(screen.getByTestId('context-line')).toHaveTextContent(/^Dark · Clear · next 21:47$/);
+    expect(screen.getByTestId('context-line')).toHaveTextContent(/^Clear · next 21:47$/);
     rerender(<ContextLine parts={{ kind: 'sky', sky: null, cloud: 'partly', nextAt: NOW + 9 * H + 47 * MIN }} timeZone={ZONE} />);
-    expect(screen.getByTestId('context-line')).toHaveTextContent(/^… · Partly · next 21:47$/);
+    expect(screen.getByTestId('context-line')).toHaveTextContent(/^Partly · next 21:47$/);
     rerender(es(<ContextLine parts={{ kind: 'sky', sky: 'dark', cloud: 'clear', nextAt: NOW + 9 * H + 47 * MIN }} timeZone={ZONE} />));
-    expect(screen.getByTestId('context-line')).toHaveTextContent(/^Oscuro · Limpio · próximo 21:47$/);
+    expect(screen.getByTestId('context-line')).toHaveTextContent(/^Limpio · próximo 21:47$/);
   });
 
   it('draws S/d and says sin datos', () => {
     render(es(<ContextLine parts={{ kind: 'sky', sky: 'bright-twilight', cloud: 'unknown', nextAt: NOW + 9 * H + 47 * MIN }} timeZone={ZONE} />));
     const line = screen.getByTestId('context-line');
-    expect(line.querySelector('[aria-hidden="true"]')).toHaveTextContent(/^Crepúsculo · S\/d · próximo 21:47$/);
-    expect(line).toHaveTextContent(/Crepúsculo · sin datos · próximo 21:47$/);
+    expect(line.querySelector('[aria-hidden="true"]')).toHaveTextContent(/^S\/d · próximo 21:47$/);
+    expect(line).toHaveTextContent(/sin datos · próximo 21:47$/);
   });
 
   it('says the two no-pass sentences in both languages', () => {

@@ -100,17 +100,20 @@ describe('<App> and the live route', () => {
     // R92 (FR-A11Y-1, F-71): nothing of another page, and the live page's own landmarks — its top row the
     // banner, the rest the main, no footer on compact (D-1023: the footer's row is the sheet's last, a `div`).
     // R129 (D-845): the header is the live page's own, told its page, inside the page's banner.
-    // R148 (FR-FULL-2, D-920): on compact the banner is the head over the sky, and the `h1` the page's name with the place.
-    expect(screen.queryByTestId('header')).toBeNull();
-    expect(screen.getByRole('banner')).toContainElement(screen.getByTestId('live-head'));
+    // R148 (FR-FULL-2, D-920): the `h1` is the page's name with the place. R232 (FR-REV-1, D-1325): the banner is the
+    // header, the mark and the three tabs with live current; the head over the sky is in the main.
+    expect(screen.getByRole('banner')).toBe(screen.getByTestId('header'));
+    expect(screen.getByTestId('live-link')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('main')).toContainElement(screen.getByTestId('live-head'));
     expect(screen.getByRole('main')).toContainElement(screen.getByTestId('live-dome'));
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('live · −38.93, −67.99');
     expect(screen.queryByRole('contentinfo')).toBeNull();
     // R144 (FR-TONIGHT-6): on compact the conditions are the context line under the shown time.
     expect(await screen.findByTestId('live-context')).toBeInTheDocument();
-    // FR-LAND-6: the phone's way to the list is the sheet's head.
-    expect(screen.getByTestId('sheet-satellites')).toHaveAttribute('href', '#pass');
-    // R222 (D-1230): live is a tab, opened from the list or not — no Back; the list is the sheet's head's link.
+    // FR-LAND-6, R232 (FR-REV-1): the phone's way to the list is the header's tab; the sheet has no page link.
+    expect(screen.getByTestId('pass-link')).toHaveAttribute('href', expect.stringMatching(/^#pass/));
+    expect(screen.queryByTestId('sheet-satellites')).toBeNull();
+    // R222 (D-1230): live is a tab, opened from the list or not — no Back.
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
   });
 

@@ -469,7 +469,13 @@ describe('<LivePage>', () => {
     const head = screen.getByTestId('live-head');
     expect(within(head).queryByRole('button')).toBeNull();
     expect(within(head).getByTestId('shown-time')).toBeInTheDocument();
-    expect(screen.getByRole('banner')).toContainElement(head);
+    // R232 (FR-REV-1, D-1325): the banner is the header — the mark and the three tabs, live current — and the head is in the main, over the sky.
+    const banner = screen.getByRole('banner');
+    expect(banner).toBe(screen.getByTestId('header'));
+    expect(within(banner).getByTestId('mark')).toBeInTheDocument();
+    expect(within(banner).getAllByRole('link').map((link) => link.getAttribute('data-testid'))).toEqual(['pass-link', 'settings-link']);
+    expect(within(banner).getByTestId('live-link')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('main')).toContainElement(head);
     expect(screen.queryByTestId('live-top-row')).toBeNull();
     expect(screen.queryByTestId('live-state-mark')).toBeNull();
     expect(screen.queryByTestId('header-page')).toBeNull();
@@ -1374,7 +1380,10 @@ describe('<LivePage>', () => {
     }
     const toggle = within(facing).getByTestId('sky-readout-toggle');
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(toggle).toHaveAccessibleName(within(facing).getByTestId(readoutId).textContent ?? '');
+    // R232 (FR-REV-11, D-1325): named for the picker it opens, the readout's words its description, `▸` then a space.
+    expect(toggle).toHaveAccessibleName(en.live.facingPicker);
+    expect(toggle).toHaveAccessibleDescription(within(facing).getByTestId(readoutId).textContent ?? '');
+    expect(toggle).toHaveTextContent(/^▸$/);
     expect(screen.queryByTestId('live-facing-picker')).toBeNull();
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
@@ -1588,7 +1597,12 @@ describe('<LivePage>', () => {
           expect(screen.getByTestId('live-page').querySelector(shell === 'compact' ? '[data-testid="context-line"]' : '[data-testid="live-moon"]')).not.toHaveTextContent('…');
           expect(screen.queryByTestId('daytime-line') !== null, when).toBe(drawn);
         });
-        if (drawn && shell === 'compact') expect(screen.getByTestId('live-context')).toContainElement(screen.getByTestId('daytime-line'));
+        // R232 (FR-DARK-3 as amended, D-1325): on compact the line is the overlay's, in the sky's box with the sheet closed, never the sheet's.
+        if (drawn && shell === 'compact') {
+          expect(screen.getByTestId('live-hint-area')).toContainElement(screen.getByTestId('daytime-line'));
+          expect(screen.getByTestId('live-sheet')).not.toHaveTextContent(es.live.daytime);
+          expect(screen.getByTestId('live-sheet')).not.toHaveTextContent(en.live.daytime);
+        }
         page.unmount();
       }
     });
@@ -1793,7 +1807,8 @@ describe('<LivePage>', () => {
     media.setReducedMotion(true);
     render(<LivePage link={null} />);
     expect(screen.queryByTestId('live-state-mark')).toBeNull();
-    expect(screen.queryByTestId('mark')).toBeNull();
+    // R232 (FR-REV-1): the one mark is the header's.
+    expect(screen.getAllByTestId('mark')).toEqual([within(screen.getByTestId('header')).getByTestId('mark')]);
     expect(chip()).toHaveTextContent(/^● live$/);
     hold();
     expect(chip()).toHaveTextContent(/^[+−]0 min$/);
