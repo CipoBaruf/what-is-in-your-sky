@@ -70,11 +70,11 @@ export interface UseMyLocationProps {
    * accessible name stays "Use my location".
    */
   primary?: boolean;
-  /** R104: with `primary`, the input group's look (R76, board 1B) — `boxed` on a phone, `plain` in the wide pane — which the group used to hand down as `data-look`. */
-  look?: 'boxed' | 'plain';
+  /** Placement only (D-704): the place form makes this block's button and lines items of its actions row (R231). */
+  className?: string | undefined;
 }
 
-export function UseMyLocation({ onObserver, env, primary = false, look = 'boxed' }: UseMyLocationProps) {
+export function UseMyLocation({ onObserver, env, primary = false, className }: UseMyLocationProps) {
   const t = useT();
   const { geolocation, secure } = env ?? browserGeolocationEnv();
   const [locating, setLocating] = useState(false);
@@ -111,23 +111,22 @@ export function UseMyLocation({ onObserver, env, primary = false, look = 'boxed'
   // R218 (FR-CTRL-4, US-65 AC3): the label never changes, so the box keeps its width before, during and after.
   const label = t.location.useMyLocation;
   return (
-    <Stack gap="row" className={primary ? `${styles.field} ${styles.primary}` : styles.field} data-testid={primary ? 'use-my-location-primary' : undefined}>
-      {primary ? (
-        // R76 (FR-FIRST-2, at the owner's gate): the primary action is the whole box — the label and its note
-        // are one control, so the note is as much a place to tap as the words. The name stays the label alone
-        // and the note is its description, as they were when the note sat under the button. R104 (D-704): the
-        // box, the note and the two looks are `TextButton`'s.
-        <TextButton box="accent" fill note={t.location.useMyLocationNote} look={look} label={label} aria-label={label} onClick={locate} busy={locating} />
-      ) : (
-        <TextButton label={label} className={styles.device} onClick={locate} busy={locating} />
-      )}
+    <Stack gap="row" className={[styles.field, className].filter(Boolean).join(' ')} data-testid={primary ? 'use-my-location-primary' : undefined}>
+      {/* R231 (FR-OPEN-5 as amended, FR-CTRL-1): the primary form is the button with the accent's edge, its own width
+          beside the coordinates disclosure; the note it carried inside its box went with the dialog's framed choices. */}
+      <TextButton label={label} {...(primary ? { box: 'accent' as const } : {})} className={styles.device} onClick={locate} busy={locating} />
       {/* FR-CTRL-4: the progress words go under the control, never into its label; FR-CTRL-17: a failure in the same place. */}
       {/* FR-CTRL-17: the status line is mounted before its words arrive, so a reader announces them; empty, it
-          stands out of the Stack's flow (`.status`) and takes no row. */}
-      <StatusLine tone="progress" className={styles.status}>
+          stands out of the Stack's flow (`.status`) and takes no row. R231 (FR-REV-19, D-1373): `under` measures both
+          from the button's drawn box. */}
+      <StatusLine tone="progress" under className={styles.status}>
         {locating && t.location.locating}
       </StatusLine>
-      {error !== null && <StatusLine tone="failure">{error}</StatusLine>}
+      {error !== null && (
+        <StatusLine tone="failure" under>
+          {error}
+        </StatusLine>
+      )}
     </Stack>
   );
 }

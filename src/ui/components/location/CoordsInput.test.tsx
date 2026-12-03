@@ -163,7 +163,7 @@ describe('<CoordsInput>', () => {
   it('the placeholders are the format and 0, the label carries the example, and an empty altitude submits 0', async () => {
     const onObserver = vi.fn();
     const user = userEvent.setup();
-    render(<CoordsInput onObserver={onObserver} look="boxed" />);
+    render(<CoordsInput onObserver={onObserver} look="plain" />);
     const input = screen.getByLabelText('Coordinates · e.g. -38.93, -67.99');
     const alt = screen.getByLabelText('Altitude (m)');
     expect(input).toHaveValue('');

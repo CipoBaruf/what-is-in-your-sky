@@ -5,7 +5,6 @@ import type { Observer } from '../../../model';
 import { searchPlaces, useActiveObserver, useAppStore } from '../../../state';
 import { count } from '../../../state/measure';
 import { sameLocation } from '../../../state/slices/location';
-import { useLayoutMode } from '../../hooks/useLayoutMode';
 import { useOwnObserver, usePageObserver } from '../../hooks/useOwnObserver';
 import { closePlaceRequest, usePlaceRequested } from '../../screens/home/placeRequest';
 import { Close } from '../primitives/Close';
@@ -21,7 +20,8 @@ import styles from './PlaceDialog.module.css';
  * the focus in the group on open and back to the opener on close. A place set by any way in closes it — a searched
  * or the device's place as it arrives, a saved place as the store takes it, a typed pair on `continue` (the fields
  * emit as they are typed, so the pair is held until then). `Esc` and `×` leave it with nothing changed.
- * `where_shown` is counted as it opens (FR-MEAS-2 as amended, D-1242).
+ * `where_shown` is counted as it opens (FR-MEAS-2 as amended, D-1242). R231 (FR-OPEN-5 as amended, V301-21): the group is
+ * the settings page's one form at every width, no framed choice; `continue` stands at the column's edge under the fields.
  */
 export interface PlaceDialogProps {
   onClose: () => void;
@@ -32,7 +32,6 @@ export interface PlaceDialogProps {
 
 export function PlaceDialog({ onClose, search = searchPlaces, geolocation }: PlaceDialogProps) {
   const t = useT();
-  const mode = useLayoutMode();
   const headingId = useId();
   const frame = useRef<HTMLDivElement>(null);
   const own = useOwnObserver();
@@ -132,7 +131,6 @@ export function PlaceDialog({ onClose, search = searchPlaces, geolocation }: Pla
           search={search}
           {...(geolocation ? { geolocation } : {})}
           variant="group"
-          look={mode === 'compact' ? 'boxed' : 'plain'}
           labelledBy={headingId}
           afterCoords={<TextButton label={t.location.continue} disabled={typed === null} data-testid="place-dialog-continue" onClick={commitTyped} />}
         />

@@ -47,6 +47,7 @@ describe('<StatusLine under> (R231; FR-REV-19, D-1373)', () => {
     );
     expect(screen.getByRole('status').className).toMatch(/under/);
     const css = readFileSync('src/ui/components/primitives/StatusLine.module.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(css).toMatch(/@media \(width < 964px\) \{\s*\.under \{\s*margin-block-start: calc\(-1 \* \(var\(--tap\) - var\(--control-h\)\) \/ 2\);/);
+    expect(css).toMatch(/\.under \{\s*margin-block-start: calc\(-1 \* \(var\(--tap\) - var\(--control-h\)\) \/ 2\);\s*\}/);
+    expect(css).toMatch(/@media \(width >= 964px\) \{\s*\.under \{\s*margin-block-start: 0;/);
   });
 });

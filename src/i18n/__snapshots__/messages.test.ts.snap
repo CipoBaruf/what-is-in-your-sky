@@ -361,6 +361,7 @@ exports[`the two catalogs (FR-I18N-2) > keeps the same flattened key set the sin
   ".location.placeLabel:string",
   ".location.placeList:string",
   ".location.placePlaceholder:string",
+  ".location.placeRow:string",
   ".location.positionTimeout:string",
   ".location.positionUnavailable:string",
   ".location.precisionNote:string",

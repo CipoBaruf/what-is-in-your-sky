@@ -1,5 +1,4 @@
-import { useEffect, useId, useState, type MouseEvent, type RefObject } from 'react';
-import { flushSync } from 'react-dom';
+import { useEffect, useId, type RefObject } from 'react';
 import { useT } from '../../i18n/useT';
 import { searchPlaces, useAppStore } from '../../state';
 import { InstallAction } from '../components/common/InstallAction';
@@ -11,8 +10,7 @@ import { Stack } from '../components/primitives/Stack';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 import { ClearSavedLocation } from '../components/location/ClearSavedLocation';
 import { Favourites } from '../components/location/Favourites';
-import { COORDS_INPUT_ID, LocationInput } from '../components/location/LocationInput';
-import { TextButton } from '../components/primitives/TextButton';
+import { LocationInput } from '../components/location/LocationInput';
 import { useOwnObserver } from '../hooks/useOwnObserver';
 import styles from './Settings.module.css';
 
@@ -42,8 +40,9 @@ import styles from './Settings.module.css';
  * coordinates, since those fields are then what the reader set. Its fields stay
  * mounted while it is closed, so what was typed survives closing it, and the
  * place picker's "enter coordinates instead" link opens it before it focuses the
- * field (the capture listener below), rather than falling through to a
- * `#coords` hash the router would read as leaving the page.
+ * field, rather than falling through to a `#coords` hash the router would read
+ * as leaving the page. R231 (FR-OPEN-5 as amended, V301-21): that form, the
+ * disclosure with it, is `LocationInput`'s now, the place dialog's too.
  *
  * The install row (FR-OFF-6 as amended v1.1.2, V11-16, D-260) is the offer with
  * no decline beside it. It asks the browser and not the answer, so it is here
@@ -72,8 +71,7 @@ export function SettingsPage({ backRef, installEnv }: SettingsPageProps) {
   // R203 (FR-OPEN-7, D-1205): the location section shows no place under the example.
   const observer = useOwnObserver();
   const browserId = useId();
-  const coordsRegionId = useId();
-  const [coordsOpen, setCoordsOpen] = useState(() => observer?.source === 'coords');
+  const favourites = useAppStore((s) => s.favourites);
   const { available: canInstall } = useInstallOffer(installEnv);
 
   /*
@@ -89,52 +87,18 @@ export function SettingsPage({ backRef, installEnv }: SettingsPageProps) {
     backRef.current?.focus();
   }, [backRef]);
 
-  /** The picker's "enter coordinates instead" link: open the fields first, so its own handler finds one to focus. */
-  const openCoordsForLink = (event: MouseEvent<HTMLDivElement>): void => {
-    if (coordsOpen || !(event.target instanceof Element)) return;
-    if (event.target.closest(`a[href="#${COORDS_INPUT_ID}"]`)) {
-      flushSync(() => {
-        setCoordsOpen(true);
-      });
-    }
-  };
-
   return (
     <Stack gap="group">
-        <div className={styles.location} data-rhythm="group" onClickCapture={openCoordsForLink}>
-          <LocationInput
-            observer={observer}
-            onObserver={setObserver}
-            onClear={clearSavedObserver}
-            search={searchPlaces}
-            showClear={false}
-            showSavedHere={false}
-            showFavourites={false}
-            arrangeInputs={({ coords, device }) => (
-              <>
-                <div className={styles.controlRow} data-testid="location-actions">
-                  {device}
-                  <TextButton
-                    label={t.settings.coordinates}
-                    aria-expanded={coordsOpen}
-                    aria-controls={coordsRegionId}
-                    data-testid="coords-disclosure"
-                    onClick={() => {
-                      setCoordsOpen((open) => !open);
-                    }}
-                  />
-                </div>
-                <div id={coordsRegionId} hidden={!coordsOpen} className={styles.coords}>
-                  {coords}
-                </div>
-              </>
-            )}
-          />
+        <div data-rhythm="group">
+          <LocationInput observer={observer} onObserver={setObserver} onClear={clearSavedObserver} search={searchPlaces} showClear={false} showSavedHere={false} showFavourites={false} />
         </div>
 
-        <div data-rhythm="group">
-          <Favourites titled limit="empty-or-full" footer={<ClearSavedLocation short />} />
-        </div>
+        {/* R231 (FR-REV-3): the saved places' group only when it draws something — an empty slot doubled the gap above the browser group. */}
+        {(observer !== null || favourites.length > 0) && (
+          <div data-rhythm="group">
+            <Favourites titled limit="empty-or-full" footer={<ClearSavedLocation short />} />
+          </div>
+        )}
 
         <section aria-labelledby={browserId} className={styles.browser} data-testid="settings-browser" data-rhythm="group">
           <SectionHeading id={browserId}>{t.settings.browser}</SectionHeading>

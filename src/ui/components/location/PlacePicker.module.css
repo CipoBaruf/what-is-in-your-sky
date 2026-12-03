@@ -73,7 +73,9 @@
   cursor: pointer;
 }
 
+/* R231 (FR-REV-18, D-1373): the active row is FR-CTRL-2's block, an option that is on, with its radius. */
 .optionActive {
+  border-radius: var(--radius-2);
   background: var(--fg);
   color: var(--bg);
 }

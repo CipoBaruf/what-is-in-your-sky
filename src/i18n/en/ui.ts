@@ -180,6 +180,8 @@ export const ui = {
   location: {
     heading: 'Location',
     placeLabel: 'Place name',
+    /** R231 (FR-OPEN-5 as amended, V301-21): the place form's `SettingRow` label; the input keeps `placeLabel` as its name. */
+    placeRow: 'Place',
     placePlaceholder: 'e.g. Buenos Aires', // R218 (FR-CTRL-7)
     placeList: 'Matching places',
     searching: (query: string) => `Searching for “${query}”…`,

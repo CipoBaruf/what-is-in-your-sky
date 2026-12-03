@@ -148,7 +148,6 @@ export const PRIMITIVES: readonly PrimitiveEntry[] = [
     size: { type: "'body' | 'small'", text: 'The label’s type and the space under it: the body half a row over the input, or `--small` in the dim ink a third of a row over it (the home group).' },
     cells: { type: 'number', text: 'The input’s width in cells; left out, the width of the column it stands in.' },
     unit: { type: 'string', text: 'A unit drawn inside the input’s box a cell after the value or the placeholder, `0 m`.' },
-    box: { type: 'boolean', text: 'A box ruled in `--rule` round the field, half a row by a cell inside and a third of a row on a short screen (the phone’s input group).' },
     trailing: { type: 'ReactNode', text: 'A control or a field on the input’s row: a `Field` here joins this one’s grid, its control in the second column and its rows across both.' },
     children: { type: 'ReactNode', text: 'The rows under the input: a validation message (a `Line`), a status, a pick list.' },
     className: PLACEMENT,
@@ -196,6 +195,7 @@ export const PRIMITIVES: readonly PrimitiveEntry[] = [
   entry<StatusLineOwnProps>('StatusLine', 'The one line of feedback under or after a control: progress, an error, success, or an empty list.', ['rest', 'error'], {
     tone: { type: "'progress' | 'failure' | 'ok' | 'empty'", text: 'What it reports: dim progress or emptiness, success in `--ok` (all three `role="status"`), or a failure in `--danger` (`role="alert"`).' },
     children: { type: 'ReactNode', text: 'The sentence.' },
+    under: { type: 'boolean', text: 'Right after a control in a host whose rows are `--gap-row` apart: pulled up by the control’s hit extension on compact, so the line stands `--gap-row` under the drawn box (D-1373).' },
     className: PLACEMENT,
   }),
   // R107 (FR-DS-4 item 8; D-725): the layout helpers and the hidden-text block.

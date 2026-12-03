@@ -52,8 +52,8 @@ export interface PlacePickerProps {
   initialText?: string;
   /** The field's id, so the container can move focus to it; generated when absent. */
   inputId?: string;
-  /** R76 (FR-FIRST-2, board 1B): `panel` is the settings page's field; on the home page the label is small and dim over a full-width field, in a ruled box on a phone (`boxed`) and without one in the wide pane (`plain`). */
-  look?: 'panel' | 'boxed' | 'plain';
+  /** `panel`, the field with its own label over 32 cells; R231 (FR-OPEN-5 as amended, V301-21): `row`, the place form's, whose `SettingRow` draws the label, so the field's is read and not drawn and the input takes the row's width. */
+  look?: 'panel' | 'row';
 }
 
 type ListState = { kind: 'idle' } | { kind: 'searching'; query: string } | { kind: 'results'; query: string; places: Place[] } | { kind: 'error'; query: string; failure: Failure };
@@ -249,18 +249,18 @@ export function PlacePicker({ search, onObserver, observer, coordsInputId, initi
 
   const activeId = showList && active >= 0 ? `${listId}-${String(active)}` : undefined;
   const confirming = observer?.source === 'geocode' ? observer : null;
-  const home = look !== 'panel';
+  const inRow = look === 'row';
 
   // R106 (D-722): the field is a `Field` — the panel's 32 cells with a row of
-  // space under, or the home group's small label over the column's width, in
-  // a box on a phone — and the pick list, the status, the failure and the
+  // space under, or the place form's row width with the label read and not
+  // drawn (R231) — and the pick list, the status, the failure and the
   // confirmation are its rows.
   return (
     <Field
       ref={inputRef}
       id={inputId}
       label={t.location.placeLabel}
-      {...(home ? { size: 'small' as const, box: look === 'boxed' } : { cells: PANEL_CELLS, className: styles.panel })}
+      {...(inRow ? { labelHidden: true } : { cells: PANEL_CELLS, className: styles.panel })}
       role="combobox"
       inputMode="text"
       autoComplete="off"
@@ -275,7 +275,7 @@ export function PlacePicker({ search, onObserver, observer, coordsInputId, initi
       aria-activedescendant={activeId}
       aria-describedby={confirming ? noteId : undefined}
     >
-      <div className={home ? styles.anchor : `${styles.anchor} ${styles.anchorPanel}`} hidden={!showList}>
+      <div className={inRow ? styles.anchor : `${styles.anchor} ${styles.anchorPanel}`} hidden={!showList}>
       <ul id={listId} role="listbox" aria-label={t.location.placeList} className={styles.list} hidden={!showList}>
         {showList &&
           places.map((place, i) => {
@@ -310,7 +310,7 @@ export function PlacePicker({ search, onObserver, observer, coordsInputId, initi
       </ul>
       </div>
       {/* FR-CTRL-17: mounted before its words arrive, so they are announced; empty, it takes no row (`.status`). */}
-      <StatusLine tone={list.kind === 'searching' ? 'progress' : 'empty'} className={styles.status} data-testid="place-search-status">
+      <StatusLine tone={list.kind === 'searching' ? 'progress' : 'empty'} under className={styles.status} data-testid="place-search-status">
         {offline && linked(t.location.searchOffline)}
         {!offline && list.kind === 'searching' && t.location.searching(list.query)}
         {!offline && list.kind === 'results' && list.places.length === 0 && linked(t.location.noMatch(list.query))}
