@@ -132,7 +132,7 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Out of scope:** `Up now` in the sheet (R237); the sheet's headings and gaps (R239).
   - **Done when:** `live-compact.spec.ts` at 390 × 844 and 360 × 740 (header visible, `en vivo` current, no page link in the sheet); `dark-sky.spec.ts` (the day line in the box with the sheet closed, absent at twilight, no `De día` in the sheet); `controlRows.test.ts`; `npm run check` green.
 
-- [ ] **R233 — `Legend`'s one form, the Sun and the Moon always**
+- [x] **R233 — `Legend`'s one form, the Sun and the Moon always**
   - **Lane:** chart
   - **Tier:** standard
   - **Turns:** 300

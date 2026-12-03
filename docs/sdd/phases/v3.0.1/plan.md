@@ -76,6 +76,10 @@ Phase file of PLAN.md (FR-SDD-3); ids resolve through `docs/sdd/ids.md`.
 - **D-1334 — Only a card that is a control loses its frame.** *(R228; FR-REV-17.)*
   FR-REV-17 names `emphasis`'s `--edge` frame and the accent on hover; a `button` or `a` card now draws no frame and takes `--hover-ground` under the pointer. A card that is no control (the next event's `section`, the place group) keeps its `--rule` frame: a divider, not a control's edge.
   `ZoomKeys`' disabled face is dashed on its own edges; its end edge is the next key's start edge and stays solid.
+- **D-1347 — The one form has no row for a hidden object.** *(R233; FR-REV-2, D-1326.)*
+  `upNowRows` already left FR-LIVE-6's hidden objects out of wide's `Up now` (R217: not a visible satellite); with the compact branch gone, the compact sheet and the pass sheet lose their `Envisat · in shadow` rows too. The drawing keeps the dimmed marker and its key; the reason's words now live nowhere, a follow-up for R237 or a spec change.
+- **D-1348 — `SkyChart`'s `moonPhase` and `legendUpOnly` go, and `Live.tsx` with them.** *(R233; D-1326.)*
+  With one form there is nothing for either prop to choose, so they are deleted rather than ignored; the two lines of `Live.tsx` that passed them go too, the only edit to a live screen (§16.39's wave-2 note says R233 edits none). `bodies.ts`'s `sunListed` goes: `bodyLines` lists both bodies at every altitude.
 
 ### 8.23 The review's fixes *(v3.0.1, FR-STRIP, FR-PHONE-17, FR-REV, FR-DS-12, FR-CTRL-17, FR-I18N-4)*
 
