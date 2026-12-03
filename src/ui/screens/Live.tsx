@@ -950,10 +950,10 @@ function LiveSky({ observer, link, wakeLock, escRef, visitHand }: { observer: Ob
   );
 
   /*
-   * R148 (FR-FULL-2, FR-FLOW-3 as amended v2.8; D-920, D-934): on compact the top row and the mark leave the page.
-   * The head over the sky — `[ ← ]` and the shown time on the 1 s clock — is the page's banner still (FR-A11Y-1,
-   * F-71), fixed at the box's top-left inside the safe area by `Live.module.css`, with R89's link notes under it;
-   * the page's name and the place are the `h1`, visually hidden. Wide keeps R129's top row.
+   * R148 (FR-FULL-2, FR-FLOW-3 as amended v2.8; D-920, D-934): on compact the head over the sky — the shown time on
+   * the 1 s clock — is fixed at the box's top-left by `Live.module.css`, with R89's link notes under it; the page's
+   * name and the place are the `h1`, visually hidden. R232 (FR-REV-1, D-1325): the header is the banner again, drawn
+   * over the box by `FullPage`, and this head stands in the `main`. Wide keeps R129's top row.
    */
   const top = compact ? (
     <div className={styles.fullTop} data-testid="live-top-area">
