@@ -157,7 +157,8 @@ export const COMPACT_SHEET: readonly LiveRow[] = ['context', 'view-row', 'share'
  *   row in both states and asks with the default; a test asks for the reachable rows with `false`.
  * - **Wide** (R186, FR-WIDE-1, D-1098): the page's one-row top row is gone — the app's header is the page's.
  * - **Wide, watching:** the box, and the rail — the indicator with the clock,
- *   the strip round the next-event block (R213, FR-STRIP-1: in both states), the conditions line, the overview and
+ *   the strip round the next-event block (R213, FR-STRIP-1: in both states), the conditions line, the overview, the
+ *   playback row (R236, FR-REV-13: `❚❚ pause` and the speeds at real time) and
  *   `[ scrub the night ] [ Hidden ] [ Share this sky ]`.
  * - **Wide, scrubbing:** the box with the scrub block under it — the time row
  *   with the playback controls, the overview, the stripe and the step row —
@@ -168,7 +169,7 @@ export function rowsFor(state: LiveState, mode: LayoutMode, shape: LiveShape, sh
   if (mode === 'compact') return sheetOpen ? [...COMPACT_OVERLAY, ...COMPACT_SHEET] : COMPACT_OVERLAY;
   if (shape === 'short') return shortRowsFor(state);
   return state === 'watching'
-    ? ['box', 'indicator', 'clock', 'strip', 'next-event', 'conditions', 'overview', 'actions', 'scrub', 'hidden', 'share']
+    ? ['box', 'indicator', 'clock', 'strip', 'next-event', 'conditions', 'overview', 'playback', 'actions', 'scrub', 'hidden', 'share']
     : ['box', 'time-row', 'playback', 'overview', 'stripe', 'steps', 'indicator', 'strip', 'next-event', 'back-to-live', 'conditions', 'actions', 'hidden', 'share'];
 }
 
@@ -251,6 +252,6 @@ export function inventoryClip(entryRows: readonly number[], budgetRows: number):
 
 function shortRowsFor(state: LiveState): readonly LiveRow[] {
   return state === 'watching'
-    ? ['box', 'indicator', 'clock', 'strip', 'next-event', 'conditions', 'overview', 'actions', 'scrub', 'hidden', 'share']
+    ? ['box', 'indicator', 'clock', 'strip', 'next-event', 'conditions', 'overview', 'playback', 'actions', 'scrub', 'hidden', 'share']
     : ['box', 'time-row', 'playback', 'stripe', 'steps', 'indicator', 'strip', 'next-event', 'back-to-live', 'conditions', 'overview', 'actions', 'hidden', 'share'];
 }

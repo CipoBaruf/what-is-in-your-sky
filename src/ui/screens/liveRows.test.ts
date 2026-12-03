@@ -72,23 +72,26 @@ describe('rowsFor (FR-WATCH-4)', () => {
     }
   });
 
-  it('wide, watching: the box and the rail — the indicator with the clock, the strip round the next event, the conditions, the overview, [ scrub the night ] [ Hidden ] [ Share this sky ]', () => {
-    expect(rowsFor('watching', 'wide', 'tall')).toEqual(['box', 'indicator', 'clock', 'strip', 'next-event', 'conditions', 'overview', 'actions', 'scrub', 'hidden', 'share']);
+  it('wide, watching: the box and the rail — the indicator with the clock, the strip round the next event, the conditions, the overview, the playback row (FR-REV-13), [ scrub the night ] [ Hidden ] [ Share this sky ]', () => {
+    expect(rowsFor('watching', 'wide', 'tall')).toEqual(['box', 'indicator', 'clock', 'strip', 'next-event', 'conditions', 'overview', 'playback', 'actions', 'scrub', 'hidden', 'share']);
   });
 
   it('wide, scrubbing: the scrub block under the box, and the rail with the strip and its [ back to live ] under the indicator', () => {
     expect(rowsFor('scrubbing', 'wide', 'tall')).toEqual(['box', 'time-row', 'playback', 'overview', 'stripe', 'steps', 'indicator', 'strip', 'next-event', 'back-to-live', 'conditions', 'actions', 'hidden', 'share']);
   });
 
-  it('wide renders no timeline but the overview while watching, and every one of them while scrubbing', () => {
+  it('wide renders no timeline but the overview and the playback row while watching, and every one of them while scrubbing', () => {
     const watching = rowsFor('watching', 'wide', 'tall');
     const scrubbing = rowsFor('scrubbing', 'wide', 'tall');
     for (const row of TIMELINE) {
-      expect(watching).not.toContain(row);
+      if (row !== 'playback') expect(watching).not.toContain(row);
       expect(scrubbing).toContain(row);
     }
-    expect(watching).toContain('overview');
-    expect(scrubbing).toContain('overview');
+    // FR-REV-13 (R236): at real time `Time` holds `❚❚ pause` and the speeds.
+    for (const row of ['overview', 'playback'] as const) {
+      expect(watching).toContain(row);
+      expect(scrubbing).toContain(row);
+    }
     // R213 (FR-STRIP-1): the strip round the next event is the rail's head in both states; `[ scrub ]` and `[ back to live ]` are the two states' ways out.
     for (const row of ['strip', 'next-event'] as const) {
       expect(watching).toContain(row);

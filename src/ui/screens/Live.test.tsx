@@ -1074,9 +1074,12 @@ describe('<LivePage>', () => {
     // R144: the chosen speeds are wide's; compact plays at the automatic rate from the taps (below).
     media = stubMatchMedia(1280, 800);
     render(<LivePage link={null} />);
-    // R77 (FR-WATCH-4, FR-LIVE-5 as amended): playback is reachable only while scrubbing — watching renders no
-    // play, no speeds and no `back to live`.
-    for (const testid of ['live-play', 'playback-controls', 'live-now']) expect(screen.queryByTestId(testid)).toBeNull();
+    // R236 (FR-REV-13): at real time `Time` holds `❚❚ pause` and the speeds, `1×` pressed; still no `back to live` (R77).
+    expect(screen.getByTestId('time-control')).toHaveAttribute('data-state', 'watching');
+    expect(screen.getByTestId('live-play')).toHaveAttribute('data-playing', 'true');
+    expect(screen.getByRole('button', { name: '1×' })).toHaveAttribute('aria-pressed', 'true');
+    for (const speed of ['60×', '600×', '3600×']) expect(screen.getByRole('button', { name: speed })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByTestId('live-now')).toBeNull();
     scrub();
     const stripe = screen.getByTestId('time-stripe');
     expect(screen.queryByTestId('live-speed')).toBeNull();
