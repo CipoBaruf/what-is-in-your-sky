@@ -172,7 +172,8 @@ for (const locale of LOCALES) {
       for (const gap of measured.sectionGaps) expect(Math.abs(gap - tokens.group), `a section gap of ${String(gap)} px`).toBeLessThanOrEqual(1);
       expect(measured.headings).toHaveLength(3);
       for (const gap of measured.headings) expect(Math.abs(gap - tokens.s2), `a heading gap of ${String(gap)} px`).toBeLessThanOrEqual(1);
-      expect(measured.rows.length).toBeGreaterThan(3);
+      // R231 (V301-21): the place group is one form, its rows `--gap-row` apart (FR-DS-12, measured in the one place form's case below).
+      expect(measured.rows.length).toBeGreaterThanOrEqual(3);
       for (const gap of measured.rows) expect(Math.abs(gap - tokens.s3), `a row gap of ${String(gap)} px`).toBeLessThanOrEqual(1);
       expect(measured.foot).toBeGreaterThanOrEqual(tokens.s5 - 1);
       // The page itself does not scroll: the pane does, where a short window asks it to.
@@ -202,21 +203,26 @@ for (const locale of LOCALES) {
       await openFlowPage(page, 'settings', locale);
       const input = page.locator('#root > main input').first();
       await input.focus();
-      // The field's rows (its label, its box, the help line once a place is picked) stand its row gap apart.
+      // The field's rows (its box, the help line once a place is picked) stand its row gap apart. R231 (V301-21): its
+      // label is the place row's, in the label column beside it.
       const clear = await input.evaluate((el) => {
         const style = getComputedStyle(el);
         // R209 (D-1226): the input stands in its box, which is the field's row.
         const box = el.parentElement;
         const field = box?.parentElement;
         if (!field) throw new Error('the input has no field');
+        // The label's words, not its column: the column runs to the control.
+        const label = el.closest('[data-setting-row]')?.firstElementChild;
+        const words = document.createRange();
+        if (label) words.selectNodeContents(label);
         return {
           ring: parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset),
           gap: parseFloat(getComputedStyle(field).rowGap),
-          above: el.getBoundingClientRect().top - (box?.previousElementSibling?.getBoundingClientRect().bottom ?? -Infinity),
+          beside: el.getBoundingClientRect().left - (label ? words.getBoundingClientRect().right : Infinity),
         };
       });
       expect(clear.ring).toBeGreaterThan(0);
-      expect(clear.above, 'the ring lies over the label').toBeGreaterThanOrEqual(clear.ring);
+      expect(clear.beside, 'the ring lies over the label').toBeGreaterThanOrEqual(clear.ring);
       expect(clear.gap, 'the ring lies over the help line').toBeGreaterThanOrEqual(clear.ring);
     });
   });
