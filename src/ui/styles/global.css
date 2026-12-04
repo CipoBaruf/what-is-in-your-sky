@@ -197,7 +197,7 @@ p {
   outline-offset: var(--focus-offset);
 }
 
-/* R239 (FR-REV-9, D-1374): the sky itself — the dome's stage, the window's box, the globe — fills the chart's box,
+/* R239 (FR-REV-9, D-1367): the sky itself — the dome's stage, the window's box, the globe — fills the chart's box,
    which clips it, so its ring is drawn inside its own edge, `--ring-room` in, where the walk finds it whole. */
 [data-testid='chart-box'] [tabindex='0']:focus-visible,
 [data-testid='globe-box']:focus-visible {
@@ -285,7 +285,7 @@ a:focus-visible,
   z-index: 100;
 }
 
-/* R239 (FR-REV-9, D-1374): `--ring-room` down, so its ring stays inside a page that clips at its top (the pass's dialog). */
+/* R239 (FR-REV-9, D-1367): `--ring-room` down, so its ring stays inside a page that clips at its top (the pass's dialog). */
 .skip-link:focus {
   top: var(--ring-room);
   left: calc(2 * var(--cell));

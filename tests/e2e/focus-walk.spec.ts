@@ -1,5 +1,5 @@
 /**
- * R239 (FR-REV-9's walk, FR-CTRL-17; D-1330, D-1373): the keyboard walks every page. `Tab` from the top of `#live`,
+ * R239 (FR-REV-9's walk, FR-CTRL-17; D-1330, D-1373, D-1367): the keyboard walks every page. `Tab` from the top of `#live`,
  * `#pass` and `#settings` at 1280 × 800 and 390 × 844 (on the phone the live page's and the pass's sheet open and
  * closed) until the focus comes round; fields excepted (FR-CTRL-7: one line, not a ring), every stop has the ring, the
  * ring stands within 6 px of what the stop draws, no scrolling ancestor clips it, and `controls` is a stop on compact

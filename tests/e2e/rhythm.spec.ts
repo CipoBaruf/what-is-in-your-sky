@@ -596,7 +596,7 @@ for (const size of FORM_SIZES) {
 }
 
 /**
- * R239 (FR-REV-3, V301-9; D-1374): one rhythm, measured where it broke. A group's extent is what it draws — its words'
+ * R239 (FR-REV-3, V301-9; D-1365): one rhythm, measured where it broke. A group's extent is what it draws — its words'
  * line boxes, its rules and drawings, a control's drawn box (`ring-box`), never a hit box (FR-DS-12: the hit area
  * aside) — and two consecutive groups are `--gap-group` apart, extent to extent: the compact sheet's groups at
  * 390 × 844, and every pair of the wide live rail at 1280 × 800 and 1024 × 768, with nothing up and with a pass up.

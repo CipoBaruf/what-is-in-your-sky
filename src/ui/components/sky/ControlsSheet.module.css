@@ -108,7 +108,7 @@
   min-width: 0;
 }
 
-/* R239 (FR-REV-3, D-1374): the groups are `--gap-group` apart (written as `--space-4`, which it aliases: only the
+/* R239 (FR-REV-3, D-1365): the groups are `--gap-group` apart (written as `--space-4`, which it aliases: only the
    primitives read the rhythm's tokens, FR-DS-10), drawn box to drawn box — the hit area aside (FR-DS-12). The body's
    own gap is `--space-3`, so a group adds the rest. A group that ends on its words (the context line, `Up now`'s
    `Moon`) takes the whole gap; `Time`'s steps lie inside their row. A group that ends on a row of options (`Layers`;

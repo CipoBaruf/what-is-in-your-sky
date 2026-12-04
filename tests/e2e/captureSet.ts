@@ -376,7 +376,7 @@ export const SCREENS: readonly CaptureScreen[] = [
   {
     name: 'live-rail',
     widths: [1024, 1280],
-    what: "The desk's live rail scrolled to its end with nothing up (FR-REV-3, FR-DS-12, R239, D-1374): `Layers`, `Up now` and `Up from <place>` a group apart (`--gap-group`, drawn box to drawn box), the swatches of `Up now` and the names of `Up from` on the column's edge under the headings, the rows' grounds hung a cell into the gutter. `live-tonight` at 1280 is the same rail at its top.",
+    what: "The desk's live rail scrolled to its end with nothing up (FR-REV-3, FR-DS-12, R239, D-1365): `Layers`, `Up now` and `Up from <place>` a group apart (`--gap-group`, drawn box to drawn box), the swatches of `Up now` and the names of `Up from` on the column's edge under the headings, the rows' grounds hung a cell into the gutter. `live-tonight` at 1280 is the same rail at its top.",
   },
   {
     name: 'live-sheet',

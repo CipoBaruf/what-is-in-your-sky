@@ -51,7 +51,7 @@ import styles from './ControlsSheet.module.css';
  * R216 (FR-NOW-1, D-1239): the sheet holds the wide rail's groups in the rail's order — `groups`, rendered in
  * `SLOT_ORDER`, each a `data-group` wrapper, before any `children` (the pages not yet moved to groups).
  *
- * R239 (FR-REV-3, D-1374): `View` and `Time` open on their `SectionHeading`, and the groups are `--gap-group` apart, drawn box to drawn box.
+ * R239 (FR-REV-3, D-1365): `View` and `Time` open on their `SectionHeading`, and the groups are `--gap-group` apart, drawn box to drawn box.
  */
 export interface ControlsSheetProps {
   open: boolean;
@@ -118,7 +118,7 @@ export function ControlsSheet({ open, onOpenChange, place, groups, children, bes
   const sheetId = useId();
   // R219 (FR-LAND-4, D-1238): the head's first line is the place line, read as the header reads it.
   const pagePlace = useHeaderPlace();
-  // R239 (FR-REV-3, D-1374): `View` and `Time` take their headings here, as the rail's `View` takes it from the layout
+  // R239 (FR-REV-3, D-1365): `View` and `Time` take their headings here, as the rail's `View` takes it from the layout
   // (the wide `Time` is `TimeControl`'s own); the other groups bring theirs.
   const headings = { view: t.skyView.view, time: t.skyView.time };
   const shownPlace = place === undefined ? pagePlace : place;

@@ -17,7 +17,7 @@
   margin: 0;
 }
 
-/* R239 (FR-REV-3, D-1374): a row starts at the column's edge, its swatch first: the `PickRow` hangs its padding, a
+/* R239 (FR-REV-3, D-1366): a row starts at the column's edge, its swatch first: the `PickRow` hangs its padding, a
    cell (`--control-pad`), into the gutter the rail and the sheet leave for it (D-1330), as an option's block does. */
 .item > .row {
   width: calc(100% + var(--cell));

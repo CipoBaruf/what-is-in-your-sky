@@ -156,6 +156,15 @@ Phase file of PLAN.md (FR-SDD-3); ids resolve through `docs/sdd/ids.md`.
 - **D-1375 — The desk's Space key pauses real time as the row's `❚❚` does.** *(R236, the review's finding on `skyKeys.ts`; FR-WIDE-9, FR-REV-13.)*
   At real time `skyKeys`' `togglePlay` passes the kept speed 1× to `playback.pause`, so Space and D-1356's `❚❚` leave the same state: paused, 1× pressed, and a resume at 1×, not at a saved 60×.
   Off real time Space is unchanged. `skyKeys.ts` is the second file outside R236's named scope, after D-1357's `liveRows.ts`; a later change to either control changes both.
+- **D-1365 — A group gap is measured drawn box to drawn box, and the margin gives back the hit box under a closing row.** *(R239; FR-REV-3, FR-DS-12.)*
+  `rhythm.spec.ts` takes a group's extent from what it draws (its words' line boxes, rules and drawings, a primitive's `ring-box`), never a hit box; that reading reproduces the review's 59 px for `Layers` → `Up now`.
+  On wide every rail slot after the first stands `--gap-group` less (`--tap` − `--control-h`) / 2 under the one before, since every group but `Up now` (and the strip with nothing to watch) ends on a row of controls; after those two it is the whole `--gap-group`.
+  The sheet's groups add the rest of `--gap-group` to the body's `--space-3`, less the same half for `Layers` and a following `View`, and less what the facing disclosure's drawn box leaves of its `--target` row for `View` with the readout. The rhythm tokens are written as what they alias (`--space-4`, `--row` and two hairlines), since FR-DS-10 keeps them to the primitives.
+  FR-FLOW-10's measure takes a sheet group as a scope of its own; the gaps between groups are FR-REV-3's.
+- **D-1366 — A row of `Up now` and `Up from` hangs its padding; the dense pass card is `--control-h` tall.** *(R239; FR-REV-3, D-1330.)*
+  `Legend`'s and `FieldList`'s `PickRow` is a cell wider and a cell left (`--control-pad`), into the gutter D-1333 leaves at the rail's and the sheet's start, so the swatch or the name stands on the column's edge and the ground still has its padding; a body line (the Moon, the Sun) has no padding of its own. The dense pass card's block padding is a hairline, so its one line makes `--control-h`.
+- **D-1367 — The walk's fixes: the sky's ring inside its box, the skip link, the numbers' region.** *(R239; FR-REV-9.)*
+  `focus-walk.spec.ts` holds a stop to what it draws: a `ring-box`, a card, a picked row and a scrolling region draw their box, words their line boxes. It found the sky (the dome's stage, the window, the globe) ringed outside the chart's box that clips it, so global.css draws that ring `--ring-room` inside; the skip link's ring past the pass dialog's top, so it stands `--ring-room` down; and the phone's numbers region a column wide round a narrower table, so it is the table's width at most. `controls` was already a stop on compact `#live` (R232's header put it in the order).
 
 ### 8.23 The review's fixes *(v3.0.1, FR-STRIP, FR-PHONE-17, FR-REV, FR-DS-12, FR-CTRL-17, FR-I18N-4)*
 

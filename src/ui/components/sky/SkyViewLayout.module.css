@@ -213,7 +213,7 @@
   flex: none;
 }
 
-/* R239 (FR-REV-3, D-1374): every pair of the rail's groups is `--gap-group` apart, drawn box to drawn box (FR-DS-12: the
+/* R239 (FR-REV-3, D-1365): every pair of the rail's groups is `--gap-group` apart, drawn box to drawn box (FR-DS-12: the
    hit area aside). Every group but `Up now` ends on a row of controls whose hit box stands half of `--tap` less
    `--control-h` under its drawn box, so the margin gives that back; `Up now` ends on its words (`Moon`), and so does
    the strip with nothing to watch at real time, so the group after either takes the whole gap. Written in what the two alias (`--space-4`; `--row` and two hairlines), since only

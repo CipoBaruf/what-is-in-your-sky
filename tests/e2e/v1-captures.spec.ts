@@ -901,7 +901,7 @@ const REACH: Record<string, Reach> = {
     await page.mouse.move(0, 0);
   },
 
-  /** R239 (FR-REV-3, D-1374): the desk's rail with nothing up, scrolled to its end — `Layers`, `Up now` and `Up from`. */
+  /** R239 (FR-REV-3, D-1365): the desk's rail with nothing up, scrolled to its end — `Layers`, `Up now` and `Up from`. */
   async 'live-rail'(page, width, theme, locale) {
     await liveOpening(page, width, theme, locale);
     await expect(page.getByTestId('chart-legend').getByTestId('legend-up-none')).toBeVisible();

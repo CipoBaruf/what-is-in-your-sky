@@ -131,7 +131,7 @@ describe('the v1 capture set', () => {
       ['first-live', [390, 1024, 1280]],
       ['first-sheet', [390]],
     ]);
-    // R239 (FR-REV-3, D-1374): the desk's rail scrolled to its end, nothing up, at the two desk sizes FR-REV-3 measures.
+    // R239 (FR-REV-3, D-1365): the desk's rail scrolled to its end, nothing up, at the two desk sizes FR-REV-3 measures.
     const RAIL: ReadonlyMap<string, readonly number[]> = new Map([['live-rail', [1024, 1280]]]);
     expect(SCREENS.filter((screen) => screen.height !== undefined).map((screen) => [screen.name, screen.height])).toEqual([['guide-short', 667]]);
     for (const screen of SCREENS) {
@@ -232,7 +232,7 @@ describe('the v1 capture set', () => {
     // R231 (FR-OPEN-5 as amended, FR-REV-18, FR-REV-3): + 8 each for `place-dialog`, `place-suggest` and `settings-example` (390, 1280).
     // R229 (FR-STRIP-1 as amended, D-1323): + 4 `live-strip-watch` (390).
     // R232 (FR-REV-1, FR-DARK-3 as amended, D-1325): + 4 `live-first` (390), + 8 `live-day` (390, 1280).
-    // R239 (FR-REV-3, D-1374): + 8 `live-rail` (1024, 1280).
+    // R239 (FR-REV-3, D-1365): + 8 `live-rail` (1024, 1280).
     expect(captureSet()).toHaveLength(336);
   });
 
