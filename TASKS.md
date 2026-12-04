@@ -251,7 +251,7 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Out of scope:** the bar's code (unchanged unless the test finds a bug, which becomes a finding).
   - **Done when:** `update-banner.spec.ts` green at 390 × 844 and 1280 × 800, or its real-worker case skipped with the browser's reason and the fallback green; `npm run check` green.
 
-- [ ] **R239 — One rhythm, measured where it broke**
+- [x] **R239 — One rhythm, measured where it broke** — a group gap is drawn box to drawn box (D-1365); the walk's fixes were the sky's ring, the skip link and the phone's numbers region, and `controls` was already a stop (D-1367).
   - **Lane:** ui
   - **Tier:** standard
   - **Turns:** 400
