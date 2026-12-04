@@ -259,8 +259,9 @@ describe('the release budget table (FR-STAR-9, D-759, R118; FR-SKY-10, D-799, R1
   // R191: §26.2 (`docs/sdd/phases/v2.14/release.md`) is that table now, `facts` among its rows; §25.2 is v2.12's as it was measured.
   // R203: §30.2 (`docs/sdd/phases/v2.16/release.md`) is that table now, `zones` among its rows; §26.2 is v2.14's as it was measured.
   // R227: §31.2 (`docs/sdd/phases/v3.0/release.md`) is that table now, `catalog` among its rows and `stars` gone (D-1246); §30.2 is v2.16's as it was measured.
-  it("§31.2's budget column is the script's rows, one row each and no other", () => {
-    const budget = record('v3.0').split('### 31.2')[1]?.split('### 31.3')[0] ?? '';
+  // R241: §32.2 (`docs/sdd/phases/v3.0.1/release.md`) is that table now, no row moved (D-1331); §31.2 is v3.0's as it was measured.
+  it("§32.2's budget column is the script's rows, one row each and no other", () => {
+    const budget = record('v3.0.1').split('### 32.2')[1]?.split('### 32.3')[0] ?? '';
     const rows = budget
       .split('\n')
       .filter((line) => line.startsWith('| ') && !line.startsWith('| Chunk'))
@@ -363,5 +364,19 @@ describe('the 3.0.0 record names how a look change is checked (FR-DS-14, D-1245,
     expect(captures).toContain('`docs/screenshots/design/`');
     expect(device).toContain('**The gallery:**');
     expect(device).toContain('(FR-DS-14)');
+  });
+});
+
+describe('the 3.0.1 record (FR-DS-14, D-1331, R241)', () => {
+  const text = record('v3.0.1');
+  it('§32.1 leaves the set to captures.yml against f7ca9988 and names the moves by requirement', () => {
+    const captures = text.split('### 32.1')[1]?.split('### 32.2')[0] ?? '';
+    expect(captures).toContain('`captures.yml` against `f7ca9988`');
+    expect(captures).toContain('`docs/screenshots/design/`');
+    for (const id of ['FR-STRIP-1', 'FR-REV-1', 'FR-DARK-3', 'FR-OPEN-5', 'FR-REV-3', 'FR-I18N-4']) expect(captures).toContain(id);
+  });
+  it('§32.4 lists F-104..F-106 as open', () => {
+    const owner = text.split('### 32.4')[1]?.split('### 32.5')[0] ?? '';
+    for (const id of ['F-104', 'F-105', 'F-106']) expect(owner).toMatch(new RegExp(`- \\[ \\] ${id} stays open`));
   });
 });
