@@ -901,6 +901,17 @@ const REACH: Record<string, Reach> = {
     await page.mouse.move(0, 0);
   },
 
+  /** R239 (FR-REV-3, D-1374): the desk's rail with nothing up, scrolled to its end — `Layers`, `Up now` and `Up from`. */
+  async 'live-rail'(page, width, theme, locale) {
+    await liveOpening(page, width, theme, locale);
+    await expect(page.getByTestId('chart-legend').getByTestId('legend-up-none')).toBeVisible();
+    await page.getByTestId('live-layout').locator('[data-rail]').evaluate((rail) => {
+      rail.scrollTop = rail.scrollHeight;
+    });
+    await blurFocus(page);
+    await page.mouse.move(0, 0);
+  },
+
   /** R149 (FR-FULL-9): the sheet open over the sky, and the sheet with the list open. */
   async 'live-sheet'(page, width, theme, locale) {
     await liveSheet(page, width, theme, locale, false);
