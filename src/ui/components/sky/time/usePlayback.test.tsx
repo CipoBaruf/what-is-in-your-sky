@@ -565,6 +565,37 @@ describe('usePlayback', () => {
       expect(result.current).toMatchObject({ realTime: false, playing: false });
     });
 
+    it('FR-REV-13: a pause at real time that keeps 1× resumes at 1×; the saved speed is untouched, back at now and after a plain pause', () => {
+      appStore.setState({ playSpeed: 60 });
+      const { raf, tick } = scriptedRaf();
+      const { result } = renderHook(() => usePlayback({ span: spanAt(NOW), realNow: NOW, initial: null, opening: LIVE, raf }));
+      expect(result.current).toMatchObject({ realTime: true, playing: true, speed: 1 });
+      act(() => {
+        result.current.pause(undefined, 1);
+      });
+      expect(result.current).toMatchObject({ playing: false, speed: 1 });
+      act(() => {
+        result.current.play();
+      });
+      tick(0);
+      tick(1_000);
+      expect(result.current).toMatchObject({ playing: true, speed: 1, t: NOW + 1_000 });
+      expect(appStore.getState().playSpeed).toBe(60);
+      act(() => {
+        result.current.toNow();
+      });
+      // `scrub the night`'s pause keeps nothing: the saved speed is the next play's.
+      act(() => {
+        result.current.pause();
+      });
+      expect(result.current.speed).toBe(60);
+      act(() => {
+        result.current.setSpeed(600);
+      });
+      expect(result.current.speed).toBe(600);
+      expect(appStore.getState().playSpeed).toBe(600);
+    });
+
     it('FR-STRIP-4: a move holds it paused, and now runs again from the second it is', () => {
       const { result } = live();
       act(() => {

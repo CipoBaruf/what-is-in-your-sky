@@ -64,9 +64,10 @@ for (const which of DESK_PAGES) {
       await layout.locator('[data-slot="view"]').getByRole('button', { name: 'Window', exact: true }).focus();
       await page.keyboard.press(' ');
       await expect.poll(() => shownView(layout), { timeout: 30_000 }).toBe('window');
-      // The key was the button's alone: the instant is still real time (no playback row) — on the pass page, still playing as it opened (R208, FR-STRIP-4), where the page's Space pauses.
-      if (which === 'pass') await expect(layout.getByTestId('live-play')).toHaveAttribute('data-playing', 'true');
-      else await expect(layout.getByTestId('live-play')).toHaveCount(0);
+      // The key was the button's alone: still playing as the page opened (R208, FR-STRIP-4) — on the live page real time,
+      // whose `Time` holds `❚❚ pause` since R236 (FR-REV-13), so Space would have paused it.
+      await expect(layout.getByTestId('live-play')).toHaveAttribute('data-playing', 'true');
+      if (which !== 'pass') await expect(timeState(layout)).toHaveAttribute('data-state', 'watching');
 
       await page.keyboard.press('?');
       const overlay = page.getByTestId('shortcuts-overlay');

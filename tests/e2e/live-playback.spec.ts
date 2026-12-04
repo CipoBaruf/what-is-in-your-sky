@@ -122,8 +122,9 @@ test.describe('the live page: stripe, playback and hidden objects', () => {
     await page.getByTestId('live-link').click();
     await domeDrawn(page);
     await stripFilled(page);
-    // R77 (FR-WATCH-4): playback is the scrubbing state's; `[ scrub ]` holds the instant on screen and writes it.
-    await expect(speedButton(page, 60)).toHaveCount(0);
+    // R236 (FR-REV-13): at real time the speeds are there, `1×` pressed; `[ scrub ]` holds the instant on screen and writes it.
+    await expect(speedButton(page, 1)).toHaveAttribute('aria-pressed', 'true');
+    await expect(speedButton(page, 60)).toHaveAttribute('aria-pressed', 'false');
     await enterScrubbing(page);
     await page.clock.runFor(600);
     const heldUrl = page.url();

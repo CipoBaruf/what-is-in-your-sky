@@ -144,6 +144,18 @@ Phase file of PLAN.md (FR-SDD-3); ids resolve through `docs/sdd/ids.md`.
   `COMPACT_SHEET` ends on `conditions` (`live-sky-rows`), so the page's one `has('conditions')` draws `LiveSkyRows` at both widths and FR-WATCH-4's inventory test counts the rows. The compact sheet carries no facts: it picks nothing.
 - **D-1360 — `Up from`'s count lines follow its heading in the DOM.** *(R237; FR-REV-2.)*
   `UpFromField` draws the heading, then the count and the planets line, then the list: one order at both widths, read by `live-rail.spec.ts`'s comparison of the rail at 1280 × 800 with the 390 × 844 sheet, both on the stored run at one fixed instant, in Spanish.
+- **D-1356 — At real time `TimeControl` draws the same playback row, under the overview; a speed other than 1× plays from now.** *(R236; FR-REV-13, FR-STRIP-4, FR-STRIP-6.)*
+  The row is `PlaybackControls` as off real time, so `❚❚ pause`, `1×` pressed (the hook's `following` speed) and D-1327's no-pressed-speed during a watch come with it; `Live.tsx` is unchanged.
+  A pause holds the second on screen (D-1253) and the group turns to the scrubbing block, where the readout carries the offset.
+  Pressing 60×, 600× or 3600× at real time would otherwise change nothing visible (real time runs at 1×), so it saves the speed and plays from now at it.
+  The row is a new element in the new state, so the group remembers the focused row in `data-refocus` and the new `❚❚`/`▶` takes the focus back, as the overview already did (R78).
+  The pass page's `[ now ]` state gains the same row.
+- **D-1357 — `rowsFor`'s wide watching inventory lists `playback`.** *(R236; FR-WATCH-4, FR-REV-13.)*
+  The inventory is what the page renders, so the watching lists (tall and short) gain `playback` after `overview`; `liveRows.ts` is outside the task's named scope and changed only there.
+  The stripe, the steps and the time row stay the scrubbing state's: the task's goal and `Done when` name the button and the speeds, and the steps at real time would need `Live.tsx`'s `has('steps')`.
+- **D-1375 — The desk's Space key pauses real time as the row's `❚❚` does.** *(R236, the review's finding on `skyKeys.ts`; FR-WIDE-9, FR-REV-13.)*
+  At real time `skyKeys`' `togglePlay` passes the kept speed 1× to `playback.pause`, so Space and D-1356's `❚❚` leave the same state: paused, 1× pressed, and a resume at 1×, not at a saved 60×.
+  Off real time Space is unchanged. `skyKeys.ts` is the second file outside R236's named scope, after D-1357's `liveRows.ts`; a later change to either control changes both.
 
 ### 8.23 The review's fixes *(v3.0.1, FR-STRIP, FR-PHONE-17, FR-REV, FR-DS-12, FR-CTRL-17, FR-I18N-4)*
 

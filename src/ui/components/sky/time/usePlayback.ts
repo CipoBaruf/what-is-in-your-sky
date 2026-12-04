@@ -67,7 +67,8 @@ export interface Playback {
   stepTo: (t: EpochMs, origin?: WriteOrigin) => void;
   /** `speed` is this run's own, never saved (R213, FR-STRIP-2: `▶ watch` at 60×). */
   play: (origin?: WriteOrigin, speed?: Speed) => void;
-  pause: (origin?: WriteOrigin) => void;
+  /** `keep`: from real time, the speed the paused row keeps as this run's own, never saved (R236: the `Time` row's 1×). */
+  pause: (origin?: WriteOrigin, keep?: Speed) => void;
   setSpeed: (speed: Speed) => void;
   /** R235 (FR-STRIP-2, D-1327): lands on the loop's start and plays it at its own rate, over again, until a pause, a move or `toNow`. */
   watch: (loop: Required<Loop>) => void;
@@ -327,11 +328,15 @@ export function usePlayback({ span: base, realNow, initial, speed: speedOption, 
     [live, span, spanEnd, auto, setHeld, mark, anchorStop, publishRate],
   );
   const pause = useCallback(
-    (origin?: WriteOrigin) => {
+    (origin?: WriteOrigin, keep?: Speed) => {
       mark(origin);
       setPlaying(false);
       // D-1253: pausing real time holds the second on screen (FR-LIVE-5's pause at now).
-      if (following) setHeld(clampToSpan(realNowRef.current, span));
+      if (!following) return;
+      setHeld(clampToSpan(realNowRef.current, span));
+      // R236 (FR-REV-13): a pause from the row that showed real time's 1× pressed keeps that speed as this run's own
+      // (unsaved, as `play`'s), so the row stays on it and play resumes at it; `toNow` brings the saved one back.
+      if (keep !== undefined) setChosen(keep);
     },
     [mark, following, span, setHeld],
   );

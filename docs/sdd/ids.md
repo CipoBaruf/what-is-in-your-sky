@@ -2301,6 +2301,9 @@ D-1354	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02-d-1373-from-
 D-1355	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02-d-1373-from-the-controls-addendum	2.56 v3.0.1 decisions (2026-12-02; D-1373 from the controls addendum)
 D-1359	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02-d-1373-from-the-controls-addendum	2.56 v3.0.1 decisions (2026-12-02; D-1373 from the controls addendum)
 D-1360	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02-d-1373-from-the-controls-addendum	2.56 v3.0.1 decisions (2026-12-02; D-1373 from the controls addendum)
+D-1356	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02-d-1373-from-the-controls-addendum	2.56 v3.0.1 decisions (2026-12-02; D-1373 from the controls addendum)
+D-1357	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02-d-1373-from-the-controls-addendum	2.56 v3.0.1 decisions (2026-12-02; D-1373 from the controls addendum)
+D-1375	docs/sdd/phases/v3.0.1/plan.md#256-v301-decisions-2026-12-02-d-1373-from-the-controls-addendum	2.56 v3.0.1 decisions (2026-12-02; D-1373 from the controls addendum)
 OQ-1	docs/sdd/decisions.md#12-decision-log	12. Decision Log
 OQ-3	docs/sdd/decisions.md#12-decision-log	12. Decision Log
 OQ-4	docs/sdd/decisions.md#12-decision-log	12. Decision Log
