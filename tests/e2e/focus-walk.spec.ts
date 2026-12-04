@@ -9,7 +9,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openDeskPage } from './deskPages';
 import { openFlowPage, PHONE, type SheetState } from './flowPages';
-import { closeSheet, openSheet, seedStoredRun } from './liveHelpers';
+import { closeSheet, openSheet } from './liveHelpers';
 
 /** What one `Tab` lands on: the ring's rectangle, the box the stop draws, and every clip the ring meets. */
 interface Stop {
@@ -143,9 +143,8 @@ async function openPage(page: Page, which: 'live' | 'pass' | 'settings', sheet: 
     return;
   }
   if (sheet === null) {
-    // The desk's pass page, a pass picked from its list.
-    await seedStoredRun(page, { settled: true });
-    await expect(page.locator('article[data-pass-id]').first()).toBeVisible({ timeout: 30_000 });
+    // The desk's pass page, a pass picked from its list by its Open guide.
+    await openDeskPage(page, 'pass');
     return;
   }
   await openFlowPage(page, 'detail', 'en', 'window', sheet);
