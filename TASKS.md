@@ -268,7 +268,7 @@ R235 D-1353..D-1355, R236 D-1356..D-1358, R237 D-1359..D-1361, R238 D-1362..D-13
   - **Out of scope:** the release (R241).
   - **Done when:** `rhythm.spec.ts` and `focus-walk.spec.ts` green on every case; `one-scroll.spec.ts` still green; `npm run check` green.
 
-- [ ] **R241 — 3.0.1**
+- [x] **R241 — 3.0.1**
   - **Lane:** docs
   - **Tier:** standard
   - **Turns:** 300
