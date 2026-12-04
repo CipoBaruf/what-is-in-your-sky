@@ -55,7 +55,8 @@ async function measure(root: Locator, tokenNames: Record<Rhythm, string>): Promi
     const blocks = Array.from(el.querySelectorAll('[data-rhythm]')).filter(drawn);
     const scopes = new Map<Element | null, Element[]>();
     for (const b of blocks) {
-      const scope = b.parentElement?.closest('[data-rhythm]') ?? null;
+      // R239 (FR-REV-3): a sheet's group (`data-group`) is a scope of its own; the gaps between groups are FR-REV-3's case below.
+      const scope = b.parentElement?.closest('[data-rhythm], [data-group]') ?? null;
       scopes.set(scope, [...(scopes.get(scope) ?? []), b]);
     }
     const gaps: { above: string; below: string; rhythm: 'row' | 'group' | 'section'; gap: number }[] = [];

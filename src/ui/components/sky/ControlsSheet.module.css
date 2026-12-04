@@ -108,6 +108,26 @@
   min-width: 0;
 }
 
+/* R239 (FR-REV-3, D-1374): the groups are `--gap-group` apart (written as `--space-4`, which it aliases: only the
+   primitives read the rhythm's tokens, FR-DS-10), drawn box to drawn box — the hit area aside (FR-DS-12). The body's
+   own gap is `--space-3`, so a group adds the rest. A group that ends on its words (the context line, `Up now`'s
+   `Moon`) takes the whole gap; `Time`'s steps lie inside their row. A group that ends on a row of options (`Layers`;
+   `View` while following, `follow the phone` last) gives back the hit box's half under the drawn box,
+   (`--tap` − `--control-h`) / 2; `View` ending on the facing readout gives back what its disclosure's drawn box leaves
+   of the `--target` row. */
+.body > .group + .group {
+  margin-top: calc(var(--space-4) - var(--space-3));
+}
+
+.body > .group[data-group='layers'] + .group,
+.body > .group[data-group='view']:not(:has([data-testid='sky-readout-toggle'])) + .group {
+  margin-top: calc(var(--space-4) - var(--space-3) - (var(--tap) - var(--row)) / 2 + var(--hairline));
+}
+
+.body > .group[data-group='view']:has([data-testid='sky-readout-toggle']) + .group {
+  margin-top: calc(var(--space-4) - var(--space-3) - var(--target) + (var(--tap) + var(--row)) / 2 + var(--hairline));
+}
+
 /* D-1023: the footer's one row closes the body. The sheet already draws the two cells of side padding the frame's
    footer carries (global.css), so the row takes none of its own, no cap, and its rule does not reach out past the
    body (`Footer.module.css`'s `.rule`), which would scroll the body sideways. The sheet's own bottom padding is
