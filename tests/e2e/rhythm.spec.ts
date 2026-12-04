@@ -579,6 +579,18 @@ for (const size of FORM_SIZES) {
         await deviceLines(page, main);
         await searchLine(page, main);
       });
+
+      test('FR-REV-3: settings with a place — every pair of groups --gap-group apart, saved places drawn or not', async ({ page }) => {
+        await openFlowPage(page, 'settings', locale);
+        const main = page.locator('#root > main');
+        const group = await cssPx(page, 'var(--gap-group)');
+        const boxes = await main.locator('[data-rhythm="group"]').evaluateAll((els) => els.filter((g) => g.getBoundingClientRect().height > 0).map((g) => ({ name: g.getAttribute('data-testid') ?? '', top: g.getBoundingClientRect().top, bottom: g.getBoundingClientRect().bottom })));
+        expect(boxes.length, 'the place and browser groups at least').toBeGreaterThanOrEqual(2);
+        for (let i = 1; i < boxes.length; i++) {
+          const gap = (boxes[i]?.top ?? 0) - (boxes[i - 1]?.bottom ?? 0);
+          expect(Math.abs(gap - group), `${boxes[i - 1]?.name ?? ''} → ${boxes[i]?.name ?? ''}: ${gap.toFixed(1)} px`).toBeLessThanOrEqual(1);
+        }
+      });
     });
   }
 }
