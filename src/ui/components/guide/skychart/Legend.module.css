@@ -2,7 +2,7 @@
    swatch (`LegendSwatch`, which owns the `--chart-*` mapping for the list and the pass detail's table alike), the
    name, then the compass point and the height in two columns as wide as their widest entry (`upNowColumns`, in
    characters of the mono face), so a point and a height start at one x on every line. No line is indented past the
-   column's edge: a row is a `PickRow`, a body line sits in the rows' padding, its swatch under theirs.
+   column's edge: a row is a `PickRow` hung by its padding (R239), a body line has none, its swatch under theirs.
 
    R51 (FR-LEG-3): with a lead block — the pass detail's numeric table — the list opens with it. */
 .legend {
@@ -15,6 +15,13 @@
 
 .item {
   margin: 0;
+}
+
+/* R239 (FR-REV-3, D-1374): a row starts at the column's edge, its swatch first: the `PickRow` hangs its padding, a
+   cell (`--control-pad`), into the gutter the rail and the sheet leave for it (D-1330), as an option's block does. */
+.item > .row {
+  width: calc(100% + var(--cell));
+  margin-inline-start: calc(-1 * var(--cell));
 }
 
 /* R188 (FR-WIDE-7): the row under the pointer or the focus, or whose arc the pointer is on, reads at full ink. */
@@ -54,7 +61,7 @@
   display: flex;
   align-items: center;
   min-height: var(--row);
-  padding: 0 var(--cell);
+  padding: 0;
   color: var(--fg-dim);
 }
 

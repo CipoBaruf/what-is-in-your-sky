@@ -72,9 +72,11 @@
   color: var(--fg-dim);
 }
 
-/* v2.14.1 (V214-38, D-1135): the pass page's list in the rail — one line a pass, the card's padding closer in. */
+/* v2.14.1 (V214-38, D-1135): the pass page's list in the rail — one line a pass, the card's padding closer in.
+   R239 (FR-REV-3, FR-DS-12): the row is `--control-h` tall, its one line and a hairline over and
+   under it (`--control-h` itself is the primitives' alone, FR-DS-10). */
 .card.dense {
-  padding: calc(var(--space-1) / 2) var(--space-2);
+  padding: var(--hairline) var(--space-2);
 }
 
 /* The detail is the part that stays (it says where and how bright); the name gives, with its ellipsis. */

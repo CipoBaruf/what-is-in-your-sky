@@ -6,6 +6,7 @@ import { PlaceLine, useHeaderPlace, type HeaderPlace } from '../common/PlaceLine
 import { REDUCED_MOTION, useMediaQuery } from '../../hooks/useMediaQuery';
 import { useOpenerFocus } from '../../hooks/useOpenerFocus';
 import { Close } from '../primitives/Close';
+import { SectionHeading } from '../primitives/SectionHeading';
 import { TextButton } from '../primitives/TextButton';
 import { SLOT_ORDER, type SkyViewRailSlot } from './SkyViewLayout';
 import styles from './ControlsSheet.module.css';
@@ -49,6 +50,8 @@ import styles from './ControlsSheet.module.css';
  *
  * R216 (FR-NOW-1, D-1239): the sheet holds the wide rail's groups in the rail's order — `groups`, rendered in
  * `SLOT_ORDER`, each a `data-group` wrapper, before any `children` (the pages not yet moved to groups).
+ *
+ * R239 (FR-REV-3, D-1374): `View` and `Time` open on their `SectionHeading`, and the groups are `--gap-group` apart, drawn box to drawn box.
  */
 export interface ControlsSheetProps {
   open: boolean;
@@ -115,6 +118,9 @@ export function ControlsSheet({ open, onOpenChange, place, groups, children, bes
   const sheetId = useId();
   // R219 (FR-LAND-4, D-1238): the head's first line is the place line, read as the header reads it.
   const pagePlace = useHeaderPlace();
+  // R239 (FR-REV-3, D-1374): `View` and `Time` take their headings here, as the rail's `View` takes it from the layout
+  // (the wide `Time` is `TimeControl`'s own); the other groups bring theirs.
+  const headings = { view: t.skyView.view, time: t.skyView.time };
   const shownPlace = place === undefined ? pagePlace : place;
   const buttonRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLElement>(null);
@@ -229,6 +235,7 @@ export function ControlsSheet({ open, onOpenChange, place, groups, children, bes
               const node = groups[name];
               return node === undefined || node === null || node === false ? null : (
                 <div key={name} className={styles.group} data-group={name}>
+                  {(name === 'view' || name === 'time') && <SectionHeading id={`${sheetId}-${name}`}>{headings[name]}</SectionHeading>}
                   {node}
                 </div>
               );

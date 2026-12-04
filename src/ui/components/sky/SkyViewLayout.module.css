@@ -213,6 +213,19 @@
   flex: none;
 }
 
+/* R239 (FR-REV-3, D-1374): every pair of the rail's groups is `--gap-group` apart, drawn box to drawn box (FR-DS-12: the
+   hit area aside). Every group but `Up now` ends on a row of controls whose hit box stands half of `--tap` less
+   `--control-h` under its drawn box, so the margin gives that back; `Up now` ends on its words (`Moon`), so the group
+   after it takes the whole gap. Written in what the two alias (`--space-4`; `--row` and two hairlines), since only
+   the primitives read the control tokens (FR-DS-10). The slots' own rhythm (D-851) stays the compact forms'. */
+.rail > .slot + .slot {
+  margin-top: calc(var(--space-4) - (var(--tap) - var(--row)) / 2 + var(--hairline));
+}
+
+.rail > .upNow + .slot {
+  margin-top: var(--space-4);
+}
+
 /* R216 (FR-CTRL-10, D-1239): no group scrolls inside the rail and no list is capped (V214-33's 7.5 rows are gone).
    A list's group is the containing block of what it places absolutely (the cards' stretched buttons, the hidden
    headings), so the rail's scroll clips them: without it they ran the page 358 px past a 1280 × 800 window. */

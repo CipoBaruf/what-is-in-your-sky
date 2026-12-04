@@ -18,6 +18,13 @@
   align-items: baseline;
 }
 
+/* R239 (FR-REV-3, D-1374): the row starts at the column's edge — the `PickRow` hangs its padding, a cell
+   (`--control-pad`), into the gutter the rail and the sheet leave for it (D-1330), so the name stands on the edge. */
+.item > .row {
+  width: calc(100% + var(--cell));
+  margin-inline-start: calc(-1 * var(--cell));
+}
+
 .name {
   min-width: 0;
   overflow: hidden;

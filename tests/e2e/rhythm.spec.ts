@@ -21,7 +21,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { openDeskPage } from './deskPages';
 import { caseName, FLOW_CASES, LOCALES, openFlowPage, PHONE, SHEET_CASES, TURNED, type Locale, type SheetState } from './flowPages';
-import { NINE_DAYS_ON, stubNetwork } from './liveHelpers';
+import { enterScrubbing, NINE_DAYS_ON, seedStoredRun, stubNetwork } from './liveHelpers';
 
 type Rhythm = 'row' | 'group' | 'section';
 const TOKEN: Record<Rhythm, string> = { row: '--space-1', group: '--space-3', section: '--space-5' };
@@ -580,4 +580,175 @@ for (const size of FORM_SIZES) {
       });
     });
   }
+}
+
+/**
+ * R239 (FR-REV-3, V301-9; D-1374): one rhythm, measured where it broke. A group's extent is what it draws — its words'
+ * line boxes, its rules and drawings, a control's drawn box (`ring-box`), never a hit box (FR-DS-12: the hit area
+ * aside) — and two consecutive groups are `--gap-group` apart, extent to extent: the compact sheet's groups at
+ * 390 × 844, and every pair of the wide live rail at 1280 × 800 and 1024 × 768, with nothing up and with a pass up.
+ * Each row of `Up now` and of `Up from` has its first drawn box (the swatch) at the column's edge, and on wide a row
+ * of the pass list is `--control-h` tall.
+ */
+interface Extent {
+  name: string;
+  top: number;
+  bottom: number;
+}
+
+async function extents(column: Locator, groups: string): Promise<{ group: number; extents: Extent[] }> {
+  return column.evaluate((col, groups) => {
+    const probe = document.createElement('div');
+    probe.style.height = 'var(--gap-group)';
+    document.body.append(probe);
+    const group = probe.getBoundingClientRect().height;
+    probe.remove();
+    const shown = (el: Element): boolean => el.checkVisibility({ visibilityProperty: true });
+    const leaves = (el: Element, out: DOMRect[]): DOMRect[] => {
+      if (!shown(el)) return out;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 1 || r.height === 0) return out;
+      if (el.classList.contains('ring-host')) {
+        const box = el.querySelector(':scope > .ring-box');
+        if (box && shown(box)) out.push(box.getBoundingClientRect());
+        return out;
+      }
+      if (el.matches('svg, hr, img, canvas, pre, input')) {
+        out.push(r);
+        return out;
+      }
+      if (Array.from(el.childNodes).some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '')) out.push(r);
+      for (const child of Array.from(el.children)) leaves(child, out);
+      return out;
+    };
+    const found: { name: string; top: number; bottom: number }[] = [];
+    for (const g of Array.from(col.querySelectorAll(groups))) {
+      const rects = leaves(g, []);
+      if (rects.length === 0) continue;
+      found.push({ name: g.getAttribute('data-slot') ?? g.getAttribute('data-group') ?? g.tagName, top: Math.min(...rects.map((r) => r.top)), bottom: Math.max(...rects.map((r) => r.bottom)) });
+    }
+    return { group, extents: found };
+  }, groups);
+}
+
+function gapProblems({ group, extents: list }: { group: number; extents: Extent[] }): string[] {
+  const problems: string[] = [];
+  for (let i = 1; i < list.length; i++) {
+    const above = list[i - 1] as Extent;
+    const below = list[i] as Extent;
+    const gap = below.top - above.bottom;
+    if (Math.abs(gap - group) > 1) problems.push(`${above.name} → ${below.name}: ${gap.toFixed(1)} px, --gap-group is ${String(group)} px`);
+  }
+  return problems;
+}
+
+/** Each row of `Up now` and of `Up from` under `column`: its first drawn box (a swatch, or its first words) against the column's edge. */
+async function rowEdges(column: Locator, groups: string): Promise<{ rows: number; problems: string[] }> {
+  return column.evaluate((col, groups) => {
+    const left = col.getBoundingClientRect().left + parseFloat(getComputedStyle(col).paddingLeft);
+    const problems: string[] = [];
+    let rows = 0;
+    for (const row of Array.from(col.querySelectorAll(groups)).flatMap((g) => Array.from(g.querySelectorAll('li, [data-setting-row]')))) {
+      if (!row.checkVisibility() || row.getBoundingClientRect().height === 0) continue;
+      const walker = document.createTreeWalker(row, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+      let x: number | null = null;
+      for (let node = walker.nextNode(); node && x === null; node = walker.nextNode()) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          if ((node.textContent ?? '').trim() === '' || !node.parentElement?.checkVisibility()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const r = range.getBoundingClientRect();
+          if (r.width > 1) x = r.left;
+        } else {
+          const el = node as Element;
+          const r = el.getBoundingClientRect();
+          // A box that draws and holds nothing: the swatch.
+          const empty = el.children.length === 0 && (el.textContent ?? '').trim() === '';
+          if ((el.matches('svg, canvas') || empty) && r.width > 1 && r.height > 1 && el.checkVisibility()) x = r.left;
+        }
+      }
+      if (x === null) continue;
+      rows += 1;
+      if (Math.abs(x - left) > 1) problems.push(`${(row.textContent ?? '').trim().slice(0, 24)}: starts ${(x - left).toFixed(1)} px in`);
+    }
+    return { rows, problems };
+  }, groups);
+}
+
+/** On the wide live page: a pass's rise, then two minutes on, so `Up now` lists the pass (as `live-rail.spec.ts` does). */
+async function passUp(page: Page): Promise<void> {
+  await enterScrubbing(page);
+  await page.getByRole('button', { name: 'Next pass' }).click();
+  await page.getByTestId('time-stripe').focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByTestId('chart-legend').locator('[data-pass-id]').first()).toBeVisible();
+  await page.evaluate(() => {
+    (document.activeElement as HTMLElement | null)?.blur();
+  });
+}
+
+async function cssPx(page: Page, value: string): Promise<number> {
+  return page.evaluate((value) => {
+    const probe = document.createElement('div');
+    probe.style.height = value;
+    document.body.append(probe);
+    const h = probe.getBoundingClientRect().height;
+    probe.remove();
+    return h;
+  }, value);
+}
+
+for (const size of [
+  { width: 1280, height: 800 },
+  { width: 1024, height: 768 },
+] as const) {
+  test.describe(`FR-REV-3 the wide rail at ${String(size.width)} × ${String(size.height)}`, () => {
+    test.use({ viewport: size, hasTouch: false });
+
+    for (const state of ['nothing up', 'a pass up'] as const) {
+      test(`FR-REV-3: with ${state}, every pair of groups is --gap-group apart and the rows of Up now and Up from start at the edge`, async ({ page }) => {
+        const layout = await openDeskPage(page, 'live');
+        if (state === 'a pass up') await passUp(page);
+        else await expect(page.getByTestId('chart-legend').getByTestId('legend-up-none')).toBeVisible();
+        const rail = layout.locator('[data-rail]');
+        const measured = await extents(rail, ':scope > [data-slot]');
+        expect(measured.extents.map((e) => e.name)).toEqual(expect.arrayContaining(['strip', 'view', 'time', 'layers', 'upNow', 'upFrom']));
+        expect(gapProblems(measured)).toEqual([]);
+        const edges = await rowEdges(rail, ':scope > [data-slot="upNow"], :scope > [data-slot="upFrom"]');
+        expect(edges.problems).toEqual([]);
+        expect(edges.rows, 'the sky rows and Up from’s list at least').toBeGreaterThanOrEqual(4);
+      });
+    }
+
+    test('FR-REV-3: a row of the pass list is --control-h tall', async ({ page }) => {
+      await seedStoredRun(page, { settled: true });
+      const rows = page.locator('[data-rail] li:has(> article[data-card])');
+      await expect(rows.first()).toBeVisible({ timeout: 30_000 });
+      const heights = await rows.evaluateAll((els) => els.filter((el) => el.checkVisibility()).map((el) => el.getBoundingClientRect().height));
+      const controlH = await cssPx(page, 'var(--control-h)');
+      expect(heights.length).toBeGreaterThanOrEqual(2);
+      for (const h of heights) expect(Math.abs(h - controlH), `a row ${h.toFixed(1)} px tall, --control-h is ${String(controlH)} px`).toBeLessThanOrEqual(0.5);
+    });
+  });
+}
+
+for (const locale of LOCALES) {
+  test.describe(`FR-REV-3 the compact sheet at 390 × 844, ${locale}`, () => {
+    test.use({ viewport: PHONE, hasTouch: true, isMobile: true });
+
+    test('FR-REV-3: View and Time have their headings, the groups --gap-group apart, the rows of Up now and Up from at the edge', async ({ page }) => {
+      await openFlowPage(page, 'live', locale, 'window');
+      const body = page.getByTestId('sheet-body');
+      const words = locale === 'en' ? { view: 'View', time: 'Time' } : { view: 'Vista', time: 'Hora' };
+      await expect(body.locator('[data-group="view"]').getByRole('heading', { name: new RegExp(`^[─ ]*${words.view}[─ ]*$`) })).toBeVisible();
+      await expect(body.locator('[data-group="time"]').getByRole('heading', { name: new RegExp(`^[─ ]*${words.time}[─ ]*$`) })).toBeVisible();
+      const measured = await extents(body, ':scope > [data-group]');
+      expect(measured.extents.length).toBeGreaterThanOrEqual(4);
+      expect(gapProblems(measured)).toEqual([]);
+      const edges = await rowEdges(body, ':scope > [data-group="upNow"], :scope > [data-group="upFrom"]');
+      expect(edges.problems).toEqual([]);
+      expect(edges.rows).toBeGreaterThanOrEqual(2);
+    });
+  });
 }
