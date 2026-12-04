@@ -10,6 +10,10 @@
 
 .scroll {
   overflow-x: auto;
+  /* R239 (FR-REV-9, D-1374): the region is a Tab stop, so its box is the table's width (the column's at most), and the
+     ring stands round the table rather than the column's whole width. */
+  justify-self: start;
+  max-width: 100%;
 }
 
 .table {

@@ -7,6 +7,7 @@
  * boxes; a stop that draws nothing of its own (the sky) is held to its own box.
  */
 import { expect, test, type Page } from '@playwright/test';
+import { openDeskPage } from './deskPages';
 import { openFlowPage, PHONE, type SheetState } from './flowPages';
 import { closeSheet, openSheet, seedStoredRun } from './liveHelpers';
 
@@ -65,9 +66,11 @@ async function stopHere(page: Page): Promise<Stop | null> {
         } else if (node instanceof Element) walk(node);
       }
     };
-    // A primitive's drawn box (D-1330), a card, and a row you pick (`PickRow`, its ground under the pointer and the pick) draw their box.
+    // A primitive's drawn box (D-1330), a card, a scrolling region, and a row you pick (`PickRow`, its ground under the pointer and the pick) draw their box.
     const row = el.matches('button[class*="_row_"], a[class*="_row_"]');
-    if (target !== el || row || paints(target)) rects.push(r);
+    // A region that scrolls (the pass's numbers on a phone) shows its box's worth of what it holds.
+    const scrolls = /(auto|scroll)/.test(style.overflowX + style.overflowY);
+    if (target !== el || row || scrolls || paints(target)) rects.push(r);
     else walk(target);
     const drawn = rects.length === 0 ? [r.left, r.top, r.right, r.bottom] : [Math.min(...rects.map((b) => b.left)), Math.min(...rects.map((b) => b.top)), Math.max(...rects.map((b) => b.right)), Math.max(...rects.map((b) => b.bottom))];
     const clipped: string[] = [];
@@ -127,6 +130,11 @@ function holds(stops: readonly Stop[]): string[] {
 async function openPage(page: Page, which: 'live' | 'pass' | 'settings', sheet: SheetState | null): Promise<void> {
   if (which === 'settings') {
     await openFlowPage(page, 'settings', 'en');
+    return;
+  }
+  if (which === 'live' && sheet === null) {
+    // The desk's live page, on the globe a fresh desk opens.
+    await openDeskPage(page, 'live');
     return;
   }
   if (which === 'live') {
