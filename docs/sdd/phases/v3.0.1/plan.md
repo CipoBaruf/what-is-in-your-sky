@@ -164,7 +164,10 @@ Phase file of PLAN.md (FR-SDD-3); ids resolve through `docs/sdd/ids.md`.
 - **D-1366 — A row of `Up now` and `Up from` hangs its padding; the dense pass card is `--control-h` tall.** *(R239; FR-REV-3, D-1330.)*
   `Legend`'s and `FieldList`'s `PickRow` is a cell wider and a cell left (`--control-pad`), into the gutter D-1333 leaves at the rail's and the sheet's start, so the swatch or the name stands on the column's edge and the ground still has its padding; a body line (the Moon, the Sun) has no padding of its own. The dense pass card's block padding is a hairline, so its one line makes `--control-h`.
 - **D-1367 — The walk's fixes: the sky's ring inside its box, the skip link, the numbers' region.** *(R239; FR-REV-9.)*
-  `focus-walk.spec.ts` holds a stop to what it draws: a `ring-box`, a card, a picked row and a scrolling region draw their box, words their line boxes. It found the sky (the dome's stage, the window, the globe) ringed outside the chart's box that clips it, so global.css draws that ring `--ring-room` inside; the skip link's ring past the pass dialog's top, so it stands `--ring-room` down; and the phone's numbers region a column wide round a narrower table, so it is the table's width at most. `controls` was already a stop on compact `#live` (R232's header put it in the order).
+  `focus-walk.spec.ts` holds a stop to what it draws: a `ring-box`, a card, a picked row and a scrolling region draw their box, words their line boxes.
+  It found the sky (the dome's stage, the window, the globe) ringed outside the chart's box that clips it, so global.css draws that ring `--ring-room` inside.
+  It found the skip link's ring past the pass dialog's top, so the link stands `--ring-room` down, and the phone's numbers region a column wide round a narrower table, so it is the table's width at most.
+  `controls` was already a stop on compact `#live`.
 
 ### 8.23 The review's fixes *(v3.0.1, FR-STRIP, FR-PHONE-17, FR-REV, FR-DS-12, FR-CTRL-17, FR-I18N-4)*
 

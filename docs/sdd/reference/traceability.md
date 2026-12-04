@@ -614,7 +614,7 @@
 | FR-REV-6 | `tests/e2e/pass-page.spec.ts` |
 | FR-REV-7 | `tests/e2e/pass-page.spec.ts` |
 | FR-REV-8 | `tests/e2e/pass-page.spec.ts` |
-| FR-REV-9 | `src/ui/components/primitives/Close.test.tsx`, `src/ui/components/primitives/Disclosure.test.tsx`, `src/ui/components/primitives/OptionToggle.test.tsx`, `src/ui/components/primitives/TextButton.test.tsx`, `src/ui/components/primitives/ZoomKeys.test.tsx`, `tests/e2e/focus.spec.ts` |
+| FR-REV-9 | `src/ui/components/primitives/Close.test.tsx`, `src/ui/components/primitives/Disclosure.test.tsx`, `src/ui/components/primitives/OptionToggle.test.tsx`, `src/ui/components/primitives/TextButton.test.tsx`, `src/ui/components/primitives/ZoomKeys.test.tsx`, `tests/e2e/focus-walk.spec.ts`, `tests/e2e/focus.spec.ts` |
 | FR-REV-10 | `src/ui/components/common/PlaceLine.test.tsx` |
 | FR-REV-11 | `src/ui/screens/Live.test.tsx` |
 | FR-REV-12 | `src/ui/components/common/Header.test.tsx` |
