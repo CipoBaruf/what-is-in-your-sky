@@ -51,6 +51,7 @@
     "live-strip-watch": {"route": "live", "extras": []},
     "live-first": {"route": "live", "extras": []},
     "live-day": {"route": "live", "extras": []},
+    "live-rail": {"route": "live", "extras": []},
     "live-sheet": {"route": "live", "extras": []},
     "live-sheet-list": {"route": "live", "extras": []},
     "live-following": {"route": "live", "extras": []},

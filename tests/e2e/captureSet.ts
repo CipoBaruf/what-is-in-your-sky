@@ -374,6 +374,11 @@ export const SCREENS: readonly CaptureScreen[] = [
     what: "The live page by day with nothing up (FR-DARK-3 as amended, US-67 AC4, R232, D-1325): at 390 the touch phone with the sheet closed, the header over the box and `Daytime · satellites show after dusk` / `De día · los satélites se ven al anochecer` in the box's lower-left corner over the strip, above the drag hint; at 1280 the desk's rail with the line under the strip (D-1270). `live-tonight` is the same instant.",
   },
   {
+    name: 'live-rail',
+    widths: [1024, 1280],
+    what: "The desk's live rail scrolled to its end with nothing up (FR-REV-3, FR-DS-12, R239, D-1365): `Layers`, `Up now` and `Up from <place>` a group apart (`--gap-group`, drawn box to drawn box), the swatches of `Up now` and the names of `Up from` on the column's edge under the headings, the rows' grounds hung a cell into the gutter. `live-tonight` at 1280 is the same rail at its top.",
+  },
+  {
     name: 'live-sheet',
     touch: true,
     widths: [390, 844],

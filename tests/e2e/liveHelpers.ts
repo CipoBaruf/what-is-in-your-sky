@@ -522,9 +522,9 @@ export async function openLegend(page: Page): Promise<void> {
  * context line, the track, the taps, the view row, the facing row, Share and the satellites stand. A no-op on a
  * page with no `[ controls ]` (wide, the stars page, the pass detail) and on a sheet already open.
  */
-/** R216 (FR-NOW-1, D-1239): the sheet's rows in order — each group's rows, then the footer — by their test ids. */
+/** R216 (FR-NOW-1, D-1239): the sheet's rows in order — each group's rows, then the footer — by their test ids; R239: not the groups' headings. */
 export async function sheetOrder(page: Page): Promise<(string | null)[]> {
-  return page.getByTestId('sheet-body').evaluate((el) => [...el.children].flatMap((child) => (child.hasAttribute('data-group') ? [...child.children] : [child]).map((row) => row.getAttribute('data-testid'))));
+  return page.getByTestId('sheet-body').evaluate((el) => [...el.children].flatMap((child) => (child.hasAttribute('data-group') ? [...child.children] : [child]).filter((row) => !/^H[23]$/.test(row.tagName)).map((row) => row.getAttribute('data-testid'))));
 }
 
 /**

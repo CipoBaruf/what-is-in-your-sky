@@ -49,7 +49,8 @@ function PlaceProbe() {
 
 const pass = goldenPassFixture();
 /** R216 (FR-NOW-1, D-1239): the sheet's rows — each group's rows in order, then the footer — and its groups. */
-const sheetRows = (body: Element): (string | null)[] => [...body.children].flatMap((el) => (el.hasAttribute('data-group') ? [...el.children].map((row) => row.getAttribute('data-testid')) : [el.getAttribute('data-testid')]));
+// R239 (FR-REV-3, D-1365): a group's `SectionHeading` (`View`, `Time`) is not one of its rows.
+const sheetRows = (body: Element): (string | null)[] => [...body.children].flatMap((el) => (el.hasAttribute('data-group') ? [...el.children].filter((row) => !/^H[23]$/.test(row.tagName)).map((row) => row.getAttribute('data-testid')) : [el.getAttribute('data-testid')]));
 const sheetGroups = (body: Element): (string | null)[] => [...body.querySelectorAll(':scope > [data-group]')].map((el) => el.getAttribute('data-group'));
 const NOW = goldenWindowStart();
 const observer: Observer = { lat: -38.93, lon: -67.99, altM: 0, label: '−38.93, −67.99', source: 'coords', timeZone: null };
@@ -1409,7 +1410,7 @@ describe('<LivePage>', () => {
     expect(within(screen.getByTestId('live-view-row')).getByRole('group', { name: en.chart.viewGroup })).toBeInTheDocument();
     expect(screen.getByTestId('live-view-row').lastElementChild).toBe(screen.getByTestId('live-share'));
     // Every row a group apart, the rows inside the timeline a row apart (FR-FLOW-10); R216: the rows are the groups'.
-    for (const child of body.querySelectorAll(':scope > [data-group] > *')) expect(child).toHaveAttribute('data-rhythm', 'group');
+    for (const child of body.querySelectorAll(':scope > [data-group] > :not(h2)')) expect(child).toHaveAttribute('data-rhythm', 'group');
     for (const child of screen.getByTestId('live-timeline').children) expect(child).toHaveAttribute('data-rhythm', 'row');
     const facing = screen.getByTestId('live-facing');
     if (view === 'window') {
