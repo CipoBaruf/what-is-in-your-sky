@@ -153,6 +153,9 @@ Phase file of PLAN.md (FR-SDD-3); ids resolve through `docs/sdd/ids.md`.
 - **D-1357 — `rowsFor`'s wide watching inventory lists `playback`.** *(R236; FR-WATCH-4, FR-REV-13.)*
   The inventory is what the page renders, so the watching lists (tall and short) gain `playback` after `overview`; `liveRows.ts` is outside the task's named scope and changed only there.
   The stripe, the steps and the time row stay the scrubbing state's: the task's goal and `Done when` name the button and the speeds, and the steps at real time would need `Live.tsx`'s `has('steps')`.
+- **D-1375 — The desk's Space key pauses real time as the row's `❚❚` does.** *(R236, the review's finding on `skyKeys.ts`; FR-WIDE-9, FR-REV-13.)*
+  At real time `skyKeys`' `togglePlay` passes the kept speed 1× to `playback.pause`, so Space and D-1356's `❚❚` leave the same state: paused, 1× pressed, and a resume at 1×, not at a saved 60×.
+  Off real time Space is unchanged. `skyKeys.ts` is the second file outside R236's named scope, after D-1357's `liveRows.ts`; a later change to either control changes both.
 
 ### 8.23 The review's fixes *(v3.0.1, FR-STRIP, FR-PHONE-17, FR-REV, FR-DS-12, FR-CTRL-17, FR-I18N-4)*
 
